@@ -1,0 +1,1614 @@
+import { useState, useEffect } from 'react';
+import { apiRequest } from '../../../lib/apiRequest';
+import {
+  ClipboardDocumentListIcon,
+  FlagIcon,
+  StarIcon,
+  ClockIcon,
+  CheckIcon,
+  XMarkIcon,
+  ArchiveBoxIcon,
+  PencilIcon,
+  PlusIcon,
+  TrashIcon,
+  ExclamationCircleIcon,
+  ExclamationTriangleIcon,
+  ShieldCheckIcon,
+} from '@heroicons/react/24/outline';
+import { toast } from 'react-hot-toast';
+import Swal from 'sweetalert2';
+import { Link } from 'react-router-dom';
+
+const DemoModeration = () => {
+  const [activeTab, setActiveTab] = useState('listings');
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedPosts, setSelectedPosts] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+  const [currentPost, setCurrentPost] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [postToDelete, setPostToDelete] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [formData, setFormData] = useState({
+    title: '',
+    price: '',
+    address: '',
+    city: '',
+    type: 'buy',
+    property: 'single',
+    bedrooms: 1,
+    bathrooms: 1,
+    size: 0,
+    latitude: '',
+    longitude: '',
+  });
+
+  // Moderation filters
+  const [filters, setFilters] = useState({
+    region: '',
+    agentId: '',
+    postType: '',
+    flagged: '',
+  });
+
+  const filterOptions = {
+    type: ['buy', 'rent'],
+    property: ['All Properties', 'single', 'apartment', 'condo'],
+    city: ['All Cities', 'Zurich', 'Geneva', 'Basel'],
+  };
+
+  const [reviews, setReviews] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [logsLoading, setLogsLoading] = useState(false);
+
+  // Add new states for Edit Review feature
+  const [isEditingReview, setIsEditingReview] = useState(false);
+  const [editingReview, setEditingReview] = useState(null);
+  const [reviewForm, setReviewForm] = useState({ content: '', rating: 1 });
+
+  // Add at the top, after other useState hooks:
+  const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+
+  // Add these state variables after your existing useState declarations
+  const [flaggedItems, setFlaggedItems] = useState([]);
+  const [flagFilters, setFlagFilters] = useState({
+    type: 'all', // 'all', 'user-reported', 'ai-flagged'
+    status: 'all' // 'all', 'pending', 'resolved'
+  });
+
+  // Add a placeholder for currentUser if not already present
+  // Replace with your actual user context/auth logic
+  const currentUser = { id: 'user-123', username: 'Moderator' };
+
+  // In your useEffect for fetching data, reset page on tab/filter change:
+  useEffect(() => {
+    setPage(1); // Reset page on tab/filter change
+    if (activeTab === 'flagged') {
+      fetchFlaggedItems();
+    } else if (activeTab === 'reviews') {
+      fetchReviews();
+    } else if (activeTab === 'logs') {
+      fetchLogs();
+    } else {
+      fetchPosts();
+    }
+  }, [filters, activeTab, flagFilters]);
+
+  // Update fetchPosts to use SweetAlert2
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (filters.region) params.append('region', filters.region);
+      if (filters.agentId) params.append('agentId', filters.agentId);
+      if (filters.postType) params.append('type', filters.postType);
+      if (filters.flagged) params.append('flagged', filters.flagged);
+      const response = await apiRequest.get(`/posts?${params.toString()}`);
+      setPosts(response.data);
+      setLoading(false);
+    } catch (err) {
+      console.error('Error fetching posts:', err);
+      setError('Failed to load posts');
+      setLoading(false);
+      toast.error('Failed to load posts');
+      Swal.fire({
+        icon: 'error',
+        title: 'Error!',
+        text: 'Failed to load posts'
+      });
+    }
+  };
+
+
+
+
+  // Fetch reviews
+  const fetchReviews = async () => {
+    try {
+      const res = await apiRequest.get('/review');
+      setReviews(res.data.data || []);
+    } catch (err) {
+      console.error('Error fetching reviews:', err);
+    }
+  };
+
+  const fetchLogs = async () => {
+    setLogsLoading(true);
+    try {
+      const res = await apiRequest.get('/auditlog/');
+      console.log('Audit logs response:', res.data);
+      setLogs(res.data.data || []);
+    } catch (err) {
+      toast.error('Failed to load audit logs');
+      setLogs([]);
+    }
+    setLogsLoading(false);
+  };
+
+  // Handle form input changes
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: name === 'price' || name === 'bedrooms' || name === 'bathrooms' || name === 'size'
+        ? Number(value)
+        : value,
+    });
+  };
+
+  // Update handleUpdatePost
+  const handleUpdatePost = async (e) => {
+    e.preventDefault();
+    try {
+      setLoading(true);
+      await apiRequest.put(`/posts/${currentPost.id}`, formData);
+      setPosts(posts.map(post => post.id === currentPost.id ? { ...post, ...formData } : post));
+      setIsEditing(false);
+      setCurrentPost(null);
+      toast.success('Property updated successfully');
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Property updated successfully',
+        timer: 1500,
+        showConfirmButton: false
+      });
+      fetchPosts(); // Remove unnecessary refresh
+    } catch (err) {
+      console.error('Error updating post:', err);
+      toast.error('Failed to update property');
+      Swal.fire({
+        icon: 'error',
+        title: 'Error!',
+        text: 'Failed to update property'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Delete post
+  const handleDeletePost = async (postId) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to delete this property?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await apiRequest.delete(`/posts/${postId}`);
+        // Remove the post from the array immediately
+        setPosts(posts.filter(post => post.id !== postId));
+        fetchPosts();
+        setSelectedPosts([]);
+        setShowDeleteModal(false);
+        setPostToDelete(null);
+        toast.success('Property deleted successfully');
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'Property has been deleted.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error deleting post:', err);
+        toast.error('Failed to delete property');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to delete property'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Edit post
+  const handleEditClick = (post) => {
+    setCurrentPost(post);
+    setFormData({
+      title: post.title,
+      price: post.price,
+      address: post.address,
+      city: post.city,
+      type: post.type,
+      property: post.property,
+      bedrooms: post.bedrooms,
+      bathrooms: post.bathrooms,
+      size: post.size,
+      latitude: post.latitude,
+      longitude: post.longitude,
+    });
+    setIsEditing(true);
+  };
+
+  // Approve post
+  const handleApprovePost = async (postId) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to approve this property?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await apiRequest.put(`/posts/${postId}/approve`);
+        // Update the posts array immediately
+        setPosts(posts.map(post =>
+          post.id === postId ? { ...post, status: 'approved' } : post
+        ));
+        toast.success('Property approved successfully');
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Property approved successfully',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error approving post:', err);
+        toast.error('Failed to approve property');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to approve property'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Suspend post
+  const handleSuspendPost = async (postId) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to suspend this property?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await apiRequest.put(`/posts/${postId}/suspend`);
+        // Update the posts array immediately
+        setPosts(posts.map(post =>
+          post.id === postId ? { ...post, status: 'suspended' } : post
+        ));
+        toast.success('Property suspended successfully');
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Property suspended successfully',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error suspending post:', err);
+        toast.error('Failed to suspend property');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to suspend property'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Archive post
+  const handleArchivePost = async (postId) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to archive this property?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await apiRequest.put(`/posts/${postId}/archive`);
+        // Update the posts array immediately
+        setPosts(posts.map(post =>
+          post.id === postId ? { ...post, status: 'archived' } : post
+        ));
+        toast.success('Property archived successfully');
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Property archived successfully',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error archiving post:', err);
+        toast.error('Failed to archive property');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to archive property'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Handle bulk selection
+  const handleSelectPost = (postId) => {
+    if (selectedPosts.includes(postId)) {
+      setSelectedPosts(selectedPosts.filter(id => id !== postId));
+    } else {
+      setSelectedPosts([...selectedPosts, postId]);
+    }
+  };
+
+  // Bulk actions
+  const handleBulkApprove = async () => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to approve these properties?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      if (selectedPosts.length === 0) {
+        toast.error('Please select at least one property');
+        Swal.fire({
+          icon: 'warning',
+          title: 'Warning!',
+          text: 'Please select at least one property'
+        });
+        return;
+      }
+
+      try {
+        setLoading(true);
+        await Promise.all(selectedPosts.map(postId =>
+          apiRequest.put(`/posts/${postId}/approve`)
+        ));
+        // Update the posts array immediately
+        setPosts(posts.map(post =>
+          selectedPosts.includes(post.id) ? { ...post, status: 'approved' } : post
+        ));
+        setSelectedPosts([]);
+        toast.success('Selected properties approved successfully');
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Selected properties approved successfully',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error approving posts:', err);
+        toast.error('Failed to approve selected properties');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to approve selected properties'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Suspend posts
+  const handleBulkSuspend = async () => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to suspend these properties?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await Promise.all(selectedPosts.map(postId => apiRequest.put(`/posts/${postId}/suspend`)));
+
+        // Update the posts array with the suspended posts
+        setPosts(posts.map(post => selectedPosts.includes(post.id) ? { ...post, status: 'suspended' } : post));
+
+        setSelectedPosts([]);
+        toast.success('Selected properties suspended');
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Selected properties suspended successfully',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error suspending posts:', err);
+        toast.error('Failed to suspend selected properties');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to suspend selected properties'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Archive posts
+  const handleBulkArchive = async () => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to archive these properties?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await Promise.all(selectedPosts.map(postId => apiRequest.put(`/posts/${postId}/archive`)));
+
+        // Update the posts array with the archived posts
+        setPosts(posts.map(post => selectedPosts.includes(post.id) ? { ...post, status: 'archived' } : post));
+
+        setSelectedPosts([]);
+        toast.success('Selected properties archived');
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Selected properties archived successfully',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error archiving posts:', err);
+        toast.error('Failed to archive selected properties');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to archive selected properties'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Delete posts
+  const handleBulkDelete = async () => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to delete these properties?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await Promise.all(selectedPosts.map(postId => apiRequest.delete(`/posts/${postId}`)));
+        setPosts(posts.filter(post => !selectedPosts.includes(post.id)));
+        setSelectedPosts([]);
+        toast.success('Selected properties deleted');
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: 'Selected properties deleted successfully',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        console.error('Error deleting posts:', err);
+        toast.error('Failed to delete selected properties');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error!',
+          text: 'Failed to delete selected properties'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  // Select all posts 
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedPosts(posts.map(post => post.id));
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'All properties selected',
+        timer: 1500,
+        showConfirmButton: false
+      });
+    } else {
+      setSelectedPosts([]);
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'All properties deselected',
+        timer: 1500,
+        showConfirmButton: false
+      });
+    }
+  };
+  const tabs = [
+    { id: 'listings', name: 'Listings Audit', icon: ClipboardDocumentListIcon },
+    { id: 'flagged', name: 'Flagged Content', icon: FlagIcon },
+    { id: 'reviews', name: 'Review Moderation', icon: StarIcon },
+    { id: 'logs', name: 'Audit Logs', icon: ClockIcon },
+  ];
+
+  // Moderation filter UI
+  const renderFilters = () => (
+    <div className="bg-white shadow rounded-lg p-4 mb-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        {/* Region Filter */}
+        <div>
+          <label htmlFor="region" className="block text-sm font-medium text-[#416577]">Region</label>
+          <select
+            name="region"
+            id="region"
+            value={filters.region}
+            onChange={e => setFilters({ ...filters, region: e.target.value })}
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+          >
+            <option value="">All Regions</option>
+            {filterOptions.city.map(city => (
+              <option key={city} value={city}>{city}</option>
+            ))}
+          </select>
+        </div>
+        {/* Agent ID Filter */}
+        <div>
+          <label htmlFor="agentId" className="block text-sm font-medium text-[#416577]">Agent ID</label>
+          <input
+            type="text"
+            name="agentId"
+            id="agentId"
+            value={filters.agentId}
+            onChange={e => setFilters({ ...filters, agentId: e.target.value })}
+            placeholder="Agent/User ID"
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+          />
+        </div>
+        {/* Post Type Filter */}
+        <div>
+          <label htmlFor="postType" className="block text-sm font-medium text-[#416577]">Post Type</label>
+          <select
+            name="postType"
+            id="postType"
+            value={filters.postType}
+            onChange={e => setFilters({ ...filters, postType: e.target.value })}
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+          >
+            <option value="">All Types</option>
+            {filterOptions.type.map(type => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+        {/* Flagged Filter */}
+        <div>
+          <label htmlFor="flagged" className="block text-sm font-medium text-[#416577]">Flagged</label>
+          <select
+            name="flagged"
+            id="flagged"
+            value={filters.flagged}
+            onChange={e => setFilters({ ...filters, flagged: e.target.value })}
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+          >
+            <option value="">All</option>
+            <option value="true">Flagged</option>
+            <option value="false">Not Flagged</option>
+          </select>
+        </div>
+      </div>
+      <div className="flex justify-end mt-4">
+        <button
+          className="px-3 py-1 bg-gray-200 text-[#416577] rounded"
+          onClick={() => setFilters({ region: '', agentId: '', postType: '', flagged: '' })}
+          type="button"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </div>
+  );
+
+  // Add handlers for flag/report/AI-flag
+  const handleFlagPost = async (id) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to flag this property?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      const reason = prompt('Enter flag reason:');
+      if (!reason) return;
+      await apiRequest.put(`/posts/${id}/flag`, { flagReason: reason });
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Property flagged successfully',
+        timer: 1500,
+        showConfirmButton: false
+      });
+      fetchFlaggedItems();
+    }
+  };
+
+  const handleReportPost = async (id) => {
+    try {
+      const result = await Swal.fire({
+        title: 'Report Property',
+        input: 'textarea',
+        inputLabel: 'Reason for reporting',
+        inputPlaceholder: 'Enter your reason...',
+        showCancelButton: true,
+        confirmButtonColor: '#4C924D',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Submit Report'
+      });
+
+      if (result.isConfirmed && result.value) {
+        await apiRequest.put(`/posts/${id}/report`, {
+          userId: currentUser.id,
+          reportReason: result.value
+        });
+        toast.success('Property reported successfully');
+        fetchFlaggedItems();
+      }
+    } catch (err) {
+      console.error('Error reporting post:', err);
+      toast.error('Failed to report property');
+    }
+  };
+
+  // Add this function after your existing fetch functions
+  const fetchFlaggedItems = async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (flagFilters.type !== 'all') params.append('type', flagFilters.type);
+      if (flagFilters.status !== 'all') params.append('status', flagFilters.status);
+
+      const response = await apiRequest.get(`/posts/flagged?${params.toString()}`);
+      // Only show items with flagStatus === 'pending' OR reportedBy is a non-empty array
+      const filtered = (response.data.data || []).filter(
+        item =>
+          item.flagStatus === 'pending' ||
+          (Array.isArray(item.reportedBy) && item.reportedBy.length > 0)
+      );
+      setFlaggedItems(filtered);
+      setLoading(false);
+    } catch (err) {
+      console.error('Error fetching flagged items:', err);
+      toast.error('Failed to load flagged items');
+      setLoading(false);
+    }
+  };
+
+  // Approve a flagged item
+  const handleFlagActionApprove = async (id) => { 
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You want to approve this property?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+    });
+    if (result.isConfirmed) {
+      const reason = prompt('Enter flag reason:');
+      if (!reason) return;
+      await apiRequest.put(`/posts/${id}/flag/approve`, { flagReason: reason, });  
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: 'Property approved successfully',
+        timer: 1500,
+        showConfirmButton: false
+      });
+      fetchFlaggedItems();
+    }
+  };
+
+  // Edit flagged item (open modal or inline edit as needed)
+  const handleEditFlagged = (item) => {
+    setIsEditing(true);
+    setCurrentPost(item);
+    setFormData({
+      title: item.title,
+      price: item.price,
+      address: item.address,
+      city: item.city,
+      type: item.type,
+      property: item.property,
+      bedrooms: item.bedrooms,
+      bathrooms: item.bathrooms,
+      size: item.size,
+      latitude: item.latitude,
+      longitude: item.longitude,
+    });
+  };
+
+  useEffect(() => {
+    if (showCreateModal) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [showCreateModal]);
+
+  useEffect(() => {
+    if (activeTab === 'reviews') fetchReviews();
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'logs') fetchLogs();
+  }, [activeTab]);
+
+  // Add this helper and pagination logic after your fetch functions:
+  const getCurrentData = () => {
+    if (activeTab === 'listings' || activeTab === 'flagged') return posts;
+    if (activeTab === 'reviews') return reviews;
+    if (activeTab === 'logs') return logs;
+    return [];
+  };
+  const currentData = getCurrentData();
+  const totalPages = Math.ceil(currentData.length / pageSize);
+  const paginatedData = currentData.slice((page - 1) * pageSize, page * pageSize);
+
+  if (loading && posts.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+      </div>
+    );
+  }
+
+  if (error && posts.length === 0) {
+    return (
+      <div className="text-center text-[#E91D24] p-4">
+        {error}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {renderFilters()}
+      {/* Tabs */}
+      <div className="border-b border-[#416577]/20">
+        <nav className="-mb-px flex space-x-8">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`${activeTab === tab.id
+                ? 'border-[#4C924D] text-[#4C924D]'
+                : 'border-transparent text-[#416577]/60 hover:text-[#416577] hover:border-[#416577]/30'
+                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}
+            >
+              <tab.icon className="h-5 w-5 mr-2" />
+              {tab.name}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Create New Property Button */}
+      <div className="flex justify-end">
+        <Link to="/new-post">
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#4C924D] hover:bg-[#4C924D]/90"
+          >
+            <PlusIcon className="h-5 w-5 mr-2" />
+            Add New Property
+          </button>
+        </Link>
+      </div>
+
+      {/* Bulk Actions */}
+      <div className="flex gap-2 mb-2">
+        <button
+          className="flex items-center px-3 py-1 bg-green-600 text-white rounded disabled:opacity-50"
+          disabled={selectedPosts.length === 0}
+          onClick={handleBulkApprove}
+        >
+          <CheckIcon className="h-5 w-5 mr-2" />
+          Approve Selected
+        </button>
+        <button
+          className="flex items-center px-3 py-1 bg-red-600 text-white rounded disabled:opacity-50"
+          disabled={selectedPosts.length === 0}
+          onClick={handleBulkArchive}
+        >
+          <ArchiveBoxIcon className="h-5 w-5 mr-2" />
+          Archive Selected
+        </button>
+        <button
+          className="flex items-center px-3 py-1 bg-red-600 text-white rounded disabled:opacity-50"
+          disabled={selectedPosts.length === 0}
+          onClick={handleBulkSuspend}
+        >
+          <XMarkIcon className="h-5 w-5 mr-2" />
+          Suspend Selected
+        </button>
+        <button
+          className="flex items-center px-3 py-1 bg-red-700 text-white rounded disabled:opacity-50"
+          disabled={selectedPosts.length === 0}
+          onClick={handleBulkDelete}
+        >
+          <TrashIcon className="h-5 w-5 mr-2" />
+          Delete Selected
+        </button>
+      </div>
+
+      {/* Content Area */}
+      {activeTab === 'listings' && (
+        <div className="bg-white rounded-lg shadow">
+          <div className="px-4 py-5 sm:px-6">
+            <h3 className="text-lg leading-6 font-medium text-[#416577]">
+              Property Listings
+            </h3>
+          </div>
+          <div className="border-t border-[#416577]/20">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#416577]/20">
+                <thead className="bg-[#416577]/5">
+                  <tr>
+                    <th className="px-4 py-2 text-center">
+                      <input
+                        type="checkbox"
+                        checked={selectedPosts.length === posts.length && posts.length > 0}
+                        onChange={handleSelectAll}
+                      />
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      Listing
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      Type
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      City
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      Price
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      Flag/Report
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-[#416577]/20">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={8} className="text-center py-8">Loading...</td>
+                    </tr>
+                  ) : paginatedData.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="text-center py-8">No listings found.</td>
+                    </tr>
+                  ) : (
+                    paginatedData.map((post) => (
+                      <tr key={post.id}>
+                        <td className="px-4 py-2 text-center">
+                          <input
+                            type="checkbox"
+                            checked={selectedPosts.includes(post.id)}
+                            onChange={() => handleSelectPost(post.id)}
+                          />
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm font-medium text-[#416577]">{post.title}</div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${post.type === 'buy' ? 'bg-[#4C924D]/10 text-[#4C924D]' : 'bg-[#E1C521]/10 text-black '}`} >
+                            {post.type}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#416577]/60">
+                          {post.city}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#416577]/60">
+                          ${post.price?.toLocaleString()}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${post.status === 'approved' ? 'bg-[#4C924D]/10 text-[#4C924D]' : post.status === 'suspended'
+                            ? 'bg-[#E91D24]/10 text-[#E91D24]'
+                            : post.status === 'archived'
+                              ? 'bg-[#416577]/10 text-[#416577]'
+                              : 'bg-[#E1C521]/10 text-[#E1C521]'
+                            }`}>
+                            {post.status || 'Active'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#416577]/60">
+                          {post.aiFlagged ? 'Flagged' : post.reportedBy?.length > 0 ? 'Reported' : 'None'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#416577]/60">
+                          {new Date(post.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <div className="flex space-x-2">
+                            <button
+                              className="text-[#4C924D] hover:text-[#4C924D]/80"
+                              onClick={() => handleApprovePost(post.id)}
+                              title="Approve"
+                            >
+                              <CheckIcon className="h-5 w-5" />
+                            </button>
+                            <button
+                              className="text-[#E91D24] hover:text-[#E91D24]/80"
+                              onClick={() => handleSuspendPost(post.id)}
+                              title="Suspend"
+                            >
+                              <XMarkIcon className="h-5 w-5" />
+                            </button>
+                            <button
+                              className="text-[#416577] hover:text-[#416577]/80"
+                              onClick={() => handleArchivePost(post.id)}
+                              title="Archive"
+                            >
+                              <ArchiveBoxIcon className="h-5 w-5" />
+                            </button>
+                            <button
+                              className="text-[#E1C521] hover:text-[#E1C521]/80"
+                              onClick={() => handleEditClick(post)}
+                              title="Edit"
+                            >
+                              <PencilIcon className="h-5 w-5" />
+                            </button>
+                            <button
+                              className="text-[#E91D24] hover:text-[#E91D24]/80"
+                              onClick={() => {
+                                setPostToDelete(post);
+                                setShowDeleteModal(true);
+                              }}
+                              title="Delete"
+                            >
+                              <TrashIcon className="h-5 w-5" />
+                            </button>
+                            <button
+                              className="text-blue-500 hover:text-blue-700"
+                              onClick={() => handleFlagPost(post.id)}
+                              title="Flag (System)"
+                            >
+                              <ExclamationCircleIcon className="h-5 w-5" />
+                            </button>
+                            <button
+                              onClick={() => handleReportPost(post.id)}
+                              className="text-red-600 hover:text-red-800"
+                              title="Report"
+                            >
+                              <FlagIcon className="h-5 w-5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'flagged' && (
+        <div className="bg-white rounded-lg shadow">
+          <div className="p-4">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold">Flagged Content</h2>
+              <div className="flex gap-4">
+                <select
+                  value={flagFilters.type}
+                  onChange={e => setFlagFilters(f => ({ ...f, type: e.target.value }))}
+                  className="border rounded px-2 py-1"
+                >
+                  <option value="all">All Types</option>
+                  <option value="user-reported">User Reported</option>
+                  <option value="ai-flagged">AI Flagged</option>
+                </select>
+                <select
+                  value={flagFilters.status}
+                  onChange={e => setFlagFilters(f => ({ ...f, status: e.target.value }))}
+                  className="border rounded px-2 py-1"
+                >
+                  <option value="all">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </div>
+            </div>
+            <table className="min-w-full">
+              <thead className="bg-[#416577]/5">
+                <tr>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Type</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Content</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Reason</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Flagged By</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Status</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Actions</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Report</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={7} className="text-center py-8">Loading...</td>
+                  </tr>
+                ) : flaggedItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="text-center py-8">No flagged items found.</td>
+                  </tr>
+                ) : (
+                  flaggedItems.map(item => (
+                    <tr key={item.id} className="border-t">
+                      <td className="px-4 py-2">
+                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${item.aiFlagged
+                          ? 'bg-purple-100 text-purple-800'
+                          : 'bg-red-100 text-red-800'
+                          }`}>
+                          {item.aiFlagged ? (
+                            <ExclamationTriangleIcon className="h-4 w-4 mr-1" />
+                          ) : (
+                            <FlagIcon className="h-4 w-4 mr-1" />
+                          )}
+                          {item.aiFlagged ? 'AI Flagged' : 'User Reported'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2">
+                        <div className="max-w-md truncate text-sm text-[#416577]">
+                          {item.title}
+                        </div>
+                      </td>
+                      <td className="px-4 py-2">
+                        <div className="max-w-md truncate text-sm text-[#416577]">
+                          {item.flagReason || item.reportReason}
+                        </div>
+                      </td>
+                      <td className="px-4 py-2 text-sm text-[#416577]">
+                        {item.reportedBy?.length > 0 ? `${item.reportedBy.length} users` : 'System'}
+                      </td>
+                      <td className="px-4 py-2">
+                        <span className={`px-2 py-1 rounded-full text-xs ${item.flagStatus === 'pending'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : item.flagStatus === 'approved'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-red-100 text-red-800' 
+                          }`}>
+                          {item.flagStatus || 'pending'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2">
+                        <div className="flex space-x-2">
+                          {(!item.flagStatus || item.flagStatus === 'pending') && (
+                            <>
+                              <button
+                                onClick={() => handleFlagActionApprove(item.id)}
+                                className="text-green-600 hover:text-green-800"
+                                title="Approve"
+                              >
+                                <CheckIcon className="h-5 w-5" />
+                              </button>
+                            </>
+                          )}
+                          <button
+                            onClick={() => handleEditFlagged(item)}
+                            className="text-blue-600 hover:text-blue-800"
+                            title="Edit"
+                          >
+                            <PencilIcon className="h-5 w-5" />
+                          </button>
+                          <button onClick={() => handleDeletePost(item.id)}
+                            className="text-red-600 hover:text-red-800"
+                            title="Delete"
+                          >
+                            <TrashIcon className="h-5 w-5" />
+                          </button>
+                        </div>
+                      </td>
+                      <td className="px-4 py-2">
+                        <button
+                          onClick={() => handleReportPost(item.id)}
+                          className="text-red-600 hover:text-red-800"
+                          title="Report"
+                        >
+                          <FlagIcon className="h-5 w-5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Create Modal */}
+      {showCreateModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40"
+          style={{ overflowY: 'auto' }}
+          onClick={() => setShowCreateModal(false)}
+          tabIndex={-1}
+          aria-modal="true"
+          role="dialog"
+        >
+          <div
+            className="relative bg-white rounded-lg shadow-xl max-w-7xl w-full mx-4 my-8 flex flex-col max-h-[90vh] overflow-y-auto"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center px-6 py-4 border-b sticky top-0 bg-white z-10">
+              <h2 className="text-xl font-semibold text-[#416577]">Add New Property</h2>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="text-gray-400 hover:text-gray-500"
+                aria-label="Close modal"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-2 py-2">
+              <NewPostPage />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {isEditing && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-semibold text-[#416577]">Edit Property</h2>
+              <button
+                onClick={() => {
+                  setIsEditing(false);
+                  setCurrentPost(null);
+                }}
+                className="text-gray-400 hover:text-gray-500"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+            <form onSubmit={handleUpdatePost} className="space-y-6">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title</label>
+                  <input
+                    type="text"
+                    name="title"
+                    id="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="price" className="block text-sm font-medium text-gray-700">Price</label>
+                  <input
+                    type="number"
+                    name="price"
+                    id="price"
+                    value={formData.price}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="address" className="block text-sm font-medium text-[#416577]">Address</label>
+                  <input
+                    type="text"
+                    name="address"
+                    id="address"
+                    value={formData.address}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="city" className="block text-sm font-medium text-[#416577]">City</label>
+                  <input
+                    type="text"
+                    name="city"
+                    id="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="type" className="block text-sm font-medium text-[#416577]">Type</label>
+                  <select
+                    name="type"
+                    id="type"
+                    value={formData.type}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  >
+                    <option value="buy">Buy</option>
+                    <option value="rent">Rent</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="property" className="block text-sm font-medium text-[#416577]">Property Type</label>
+                  <select
+                    name="property"
+                    id="property"
+                    value={formData.property}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  >
+                    <option value="single">Single Family</option>
+                    <option value="apartment">Apartment</option>
+                    <option value="condo">Condo</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="bedrooms" className="block text-sm font-medium text-[#416577]">Bedrooms</label>
+                  <input
+                    type="number"
+                    name="bedrooms"
+                    id="bedrooms"
+                    value={formData.bedrooms}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="bathrooms" className="block text-sm font-medium text-[#416577]">Bathrooms</label>
+                  <input
+                    type="number"
+                    name="bathrooms"
+                    id="bathrooms"
+                    value={formData.bathrooms}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="size" className="block text-sm font-medium text-[#416577]">Size (sqft)</label>
+                  <input
+                    type="number"
+                    name="size"
+                    id="size"
+                    value={formData.size}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="latitude" className="block text-sm font-medium text-[#416577]">Latitude</label>
+                  <input
+                    type="text"
+                    name="latitude"
+                    id="latitude"
+                    value={formData.latitude}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="longitude" className="block text-sm font-medium text-[#416577]">Longitude</label>
+                  <input
+                    type="text"
+                    name="longitude"
+                    id="longitude"
+                    value={formData.longitude}
+                    onChange={handleInputChange}
+                    required
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                  />
+                </div>
+              </div>
+              <div className="mt-6 flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEditing(false);
+                    setCurrentPost(null);
+                  }}
+                  className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4C924D]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#4C924D] hover:bg-[#4C924D]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4C924D] disabled:opacity-50"
+                >
+                  {loading ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Delete Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold text-[#416577]">Delete Property</h2>
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="text-gray-400 hover:text-gray-500"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+            <p className="text-gray-600 mb-4">Are you sure you want to delete this property?</p>
+            <div className="mt-6 flex justify-end space-x-3">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeletePost}
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#4C924D] hover:bg-[#4C924D]/90"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Review Modal */}
+      {isEditingReview && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h2 className="text-xl font-semibold mb-4">Edit Review</h2>
+            <form onSubmit={async e => {
+              e.preventDefault();
+              await apiRequest.put(`/review/${editingReview.id}/edit`, reviewForm);
+              setIsEditingReview(false);
+              setEditingReview(null);
+              fetchReviews();
+            }}>
+              <div className="mb-2">
+                <label className="block text-sm font-medium">Content</label>
+                <textarea
+                  className="w-full border rounded p-2"
+                  value={reviewForm.content}
+                  onChange={e => setReviewForm(f => ({ ...f, content: e.target.value }))}
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium">Rating</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={5}
+                  className="w-full border rounded p-2"
+                  value={reviewForm.rating}
+                  onChange={e => setReviewForm(f => ({ ...f, rating: Number(e.target.value) }))}
+                  required
+                />
+              </div>
+              <div className="flex justify-end space-x-2">
+                <button type="button" onClick={() => setIsEditingReview(false)} className="px-3 py-1 bg-gray-200 rounded">Cancel</button>
+                <button type="submit" className="px-3 py-1 bg-[#4C924D] text-white rounded">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Audit Logs Tab */}
+      {activeTab === 'logs' && (
+        <div className="bg-white rounded-lg shadow">
+          <div className="p-4">
+            <h2 className="text-lg font-semibold mb-4">Audit Logs</h2>
+            <table className="min-w-full">
+              <thead className="bg-[#416577]/5">
+                <tr>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Time</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >User</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Action</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logsLoading ? (
+                  <tr>
+                    <td colSpan={4} className="text-center py-8">Loading...</td>
+                  </tr>
+                ) : logs.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="text-center py-8">No audit logs found.</td>
+                  </tr>
+                ) : (
+                  logs.map(log => (
+                    <tr key={log.id} className="border-t">
+                      <td className="px-4 py-2 text-sm text-gray-600">
+                        {log.createdAt ? new Date(log.createdAt).toLocaleString() : ''}
+                      </td>
+                      <td className="px-4 py-2 text-sm">
+                        {log.user?.username || log.user?.email || log.userId || 'System'}
+                      </td>
+                      <td className="px-4 py-2 text-sm">{log.action}</td>
+                      <td className="px-4 py-2 text-sm text-gray-500">{log.reason || '-'}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Review Moderation Tab */}
+      {activeTab === 'reviews' && (
+        <div className="bg-white rounded-lg shadow">
+          <div className="p-4">
+            <h2 className="text-lg font-semibold mb-4">Review Moderation</h2>
+            <table className="min-w-full">
+              <thead className="bg-[#416577]/5">
+                <tr>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Reviewer</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Property</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Rating</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Content</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Date</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reviews.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center py-8">No reviews found.</td>
+                  </tr>
+                ) : (
+                  reviews.map(review => (
+                    <tr key={review.id} className="border-t">
+                      <td className="px-4 py-2 text-sm">
+                        {review.user?.username || review.userId || 'Unknown'}
+                      </td>
+                      <td className="px-4 py-2 text-sm">
+                        {review.post?.title || review.postId || 'Unknown'}
+                      </td>
+                      <td className="px-4 py-2 text-sm">
+                        <span className="inline-block bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">
+                          {review.rating}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 text-sm text-gray-600">
+                        {review.content}
+                      </td>
+                      <td className="px-4 py-2 text-sm text-gray-500">
+                        {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ''}
+                      </td>
+                      <td className="px-4 py-2 text-sm">
+                        <button
+                          className="text-blue-600 hover:underline mr-2"
+                          onClick={() => {
+                            setIsEditingReview(true);
+                            setEditingReview(review);
+                            setReviewForm({ content: review.content, rating: review.rating });
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="text-red-600 hover:underline"
+                          onClick={async () => {
+                            if (window.confirm('Are you sure you want to delete this review?')) {
+                              console.log('Deleting review:', review.id);
+                              await apiRequest.delete(`/review/${review.id}`);
+                              fetchReviews();
+                            }
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      <div className="flex items-center justify-between px-4 py-2 border-t bg-gray-50">
+        <span className="text-sm text-gray-600">
+          Page {page} of {totalPages}
+        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Rows per page:</span>
+          <select
+            value={pageSize}
+            onChange={e => setPageSize(Number(e.target.value))}
+            className="border border-gray-300 rounded px-2 py-1 text-sm"
+          >
+            {PAGE_SIZE_OPTIONS.map(size => (
+              <option key={size} value={size}>{size}</option>
+            ))}
+          </select>
+          <button className="px-2 py-1 rounded border text-sm" disabled={page === 1} onClick={() => setPage(1)}>First</button>
+          <button className="px-2 py-1 rounded border text-sm" disabled={page === 1} onClick={() => setPage(page - 1)}>Prev</button>
+          <button className="px-2 py-1 rounded border text-sm" disabled={page === totalPages} onClick={() => setPage(page + 1)}>Next</button>
+          <button className="px-2 py-1 rounded border text-sm" disabled={page === totalPages} onClick={() => setPage(totalPages)}>Last</button>
+        </div>
+      </div>
+    </div>
+  )
+};
+
+export default DemoModeration;

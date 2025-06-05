@@ -1,0 +1,42 @@
+{
+  "common": {
+    "buy": "Kaufen",
+    "rent": "Mieten",
+    "sell": "Verkaufen",
+    "homeLoans": "Hypotheken",
+    "findAgent": "Makler finden"
+  },
+  "footer": {
+    "buyAndRent": {
+      "title": "Kaufen & Mieten",
+      "searchProperties": "Immobilien suchen",
+      "rentalListings": "Mietobjekte",
+      "mortgageCalculator": "Hypothekenrechner",
+      "findAgent": "Makler finden"
+    },
+    "sell": {
+      "title": "Verkaufen",
+      "listProperty": "Immobilie inserieren",
+      "propertyValuation": "Immobilienbewertung",
+      "agentDirectory": "Maklerverzeichnis",
+      "marketAnalysis": "Marktanalyse"
+    },
+    "resources": {
+      "title": "Ressourcen",
+      "blog": "Immobilienblog",
+      "buyingGuides": "Kaufratgeber",
+      "sellingTips": "Verkaufstipps",
+      "marketInsights": "Markteinblicke"
+    },
+    "legal": {
+      "privacyPolicy": "Datenschutz",
+      "termsOfUse": "Nutzungsbedingungen"
+    },
+    "company": {
+      "description": "Europas führende kostenlose Immobilienplattform",
+      "address": "AksumBase Hauptsitz, Schweiz",
+      "email": "info@aksumbase.com",
+      "phone": "+41 44 123 45 67"
+    }
+  }
+} 

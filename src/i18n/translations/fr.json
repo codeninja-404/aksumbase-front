@@ -1,0 +1,18 @@
+{
+  "common": {
+    "buy": "Acheter",
+    "rent": "Louer",
+    "sell": "Vendre",
+    "homeLoans": "Prêts Immobiliers",
+    "findAgent": "Trouver un Agent"
+  },
+  "footer": {
+    "buyAndRent": {
+      "title": "Acheter & Louer",
+      "searchProperties": "Rechercher des Biens",
+      "rentalListings": "Locations",
+      "mortgageCalculator": "Calculateur de Prêt",
+      "findAgent": "Trouver un Agent"
+    }
+  }
+} 

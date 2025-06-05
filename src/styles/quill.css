@@ -1,0 +1,42 @@
+.quill {
+  background: white;
+  border-radius: 0.375rem;
+  border-color: #8cb4d4;
+}
+
+.ql-container {
+  min-height: 150px;
+  font-size: 16px;
+  color: #2e261d;
+}
+
+.ql-editor {
+  min-height: 150px;
+}
+
+.ql-toolbar {
+  border-top-left-radius: 0.375rem;
+  border-top-right-radius: 0.375rem;
+  background: #f8f9fa;
+  border-color: #8cb4d4;
+}
+
+.ql-container {
+  border-bottom-left-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+}
+
+.ql-toolbar button:hover,
+.ql-toolbar button.ql-active {
+  color: #1e498c;
+}
+
+.ql-toolbar button:hover .ql-stroke,
+.ql-toolbar button.ql-active .ql-stroke {
+  stroke: #1e498c;
+}
+
+.ql-toolbar button:hover .ql-fill,
+.ql-toolbar button.ql-active .ql-fill {
+  fill: #1e498c;
+} 

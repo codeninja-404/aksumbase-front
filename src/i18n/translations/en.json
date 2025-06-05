@@ -1,0 +1,42 @@
+{
+  "common": {
+    "buy": "Buy",
+    "rent": "Rent",
+    "sell": "Sell",
+    "homeLoans": "Home Loans",
+    "findAgent": "Find an Agent"
+  },
+  "footer": {
+    "buyAndRent": {
+      "title": "Buy & Rent",
+      "searchProperties": "Search Properties",
+      "rentalListings": "Rental Listings",
+      "mortgageCalculator": "Mortgage Calculator",
+      "findAgent": "Find an Agent"
+    },
+    "sell": {
+      "title": "Sell",
+      "listProperty": "List Your Property",
+      "propertyValuation": "Property Valuation",
+      "agentDirectory": "Agent Directory",
+      "marketAnalysis": "Market Analysis"
+    },
+    "resources": {
+      "title": "Resources",
+      "blog": "Real Estate Blog",
+      "buyingGuides": "Buying Guides",
+      "sellingTips": "Selling Tips",
+      "marketInsights": "Market Insights"
+    },
+    "legal": {
+      "privacyPolicy": "Privacy Policy",
+      "termsOfUse": "Terms of Use"
+    },
+    "company": {
+      "description": "Europe's leading free real estate platform",
+      "address": "AksumBase Headquarters, Switzerland",
+      "email": "info@aksumbase.com",
+      "phone": "+41 44 123 45 67"
+    }
+  }
+} 

@@ -1,0 +1,328 @@
+import { createBrowserRouter } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import ErrorBoundary from "../shared/components/ErrorBoundary";
+import TermsOfUse from "../pages/TermsOfUse";
+import PrivacyPolicy from "../pages/PrivacyPolicy";
+import Press from "../pages/Press";
+import Blog from "../pages/Blog";
+import Guides from "../pages/Guides";
+import Tips from "../pages/Tips";
+import Insights from "../pages/Insights";
+import MarketAnalysis from "../pages/MarketAnalysis";
+
+// Lazy load components
+const MainLayout = lazy(() => import("../layouts/MainLayout"));
+const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
+const Home = lazy(() => import("../pages/Home/Home"));
+const Buy = lazy(() => import("../pages/Buy/Buy"));
+const Rent = lazy(() => import("../pages/Rent/Rent"));
+const Sell = lazy(() => import("../pages/Sell/Sell"));
+const HomeLoans = lazy(() => import("../pages/HomeLoans/HomeLoans"));
+const AgentFinder = lazy(() => import("../pages/AgentFinder/AgentFinder"));
+const Login = lazy(() => import("../features/auth/pages/Login"));
+const Register = lazy(() => import("../features/auth/pages/Register"));
+const NewPropertyListing = lazy(() =>
+  import("../pages/NewPropertyListing/NewPropertyListing")
+);
+const SinglePage = lazy(() => import("../pages/SinglePage/SinglePageDetails"));
+
+// Admin components
+const Dashboard = lazy(() => import("../features/admin/dashboard/Dashboard"));
+const Moderation = lazy(() =>
+  import("../features/admin/moderation/Moderation")
+);
+const Listings = lazy(() => import("../features/admin/listings/Listings"));
+const Advertising = lazy(() =>
+  import("../features/admin/advertising/Advertising")
+);
+const Newsletter = lazy(() =>
+  import("../features/admin/newsletter/Newsletter")
+);
+const Analytics = lazy(() => import("../features/admin/analytics/Analytics"));
+const Security = lazy(() => import("../features/admin/security/Security"));
+const Tools = lazy(() => import("../features/admin/tools/Tools"));
+const Settings = lazy(() => import("../features/admin/settings/Settings"));
+const UserManagement = lazy(() =>
+  import("../features/admin/users/UserManagement")
+);
+
+const Profile = lazy(() => import("../features/profile/pages/Profile"));
+const UserSettings = lazy(() => import("../features/settings/pages/Settings"));
+
+const LoadingSpinner = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+  </div>
+);
+
+const SuspenseWrapper = ({ children }) => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <ErrorBoundary>{children}</ErrorBoundary>
+  </Suspense>
+);
+
+export const router = createBrowserRouter([
+  {
+    path: "/",
+    element: (
+      <SuspenseWrapper>
+        <MainLayout />
+      </SuspenseWrapper>
+    ),
+    children: [
+      {
+        index: true,
+        element: (
+          <SuspenseWrapper>
+            <Home />
+          </SuspenseWrapper>
+        ),
+      },
+
+      {
+        path: "buy",
+        element: (
+          <SuspenseWrapper>
+            <Buy />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "property/:id",
+        element: (
+          <SuspenseWrapper>
+            <SinglePage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "rent",
+        element: (
+          <SuspenseWrapper>
+            <Rent />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "sell",
+        element: (
+          <SuspenseWrapper>
+            <Sell />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "home-loans",
+        element: (
+          <SuspenseWrapper>
+            <HomeLoans />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "find-agent",
+        element: (
+          <SuspenseWrapper>
+            <AgentFinder />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "profile",
+        element: (
+          <SuspenseWrapper>
+            <Profile />
+          </SuspenseWrapper>
+        ),
+      },
+
+      {
+        path: "settings",
+        element: (
+          <SuspenseWrapper>
+            <UserSettings />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "list-property",
+        element: (
+          <SuspenseWrapper>
+            <NewPropertyListing />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "terms",
+        element: (
+          <SuspenseWrapper>
+            <TermsOfUse />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "privacy",
+        element: (
+          <SuspenseWrapper>
+            <PrivacyPolicy />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "press",
+        element: (
+          <SuspenseWrapper>
+            <Press />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "blog",
+        element: (
+          <SuspenseWrapper>
+            <Blog />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "guides",
+        element: (
+          <SuspenseWrapper>
+            <Guides />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "tips",
+        element: (
+          <SuspenseWrapper>
+            <Tips />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "insights",
+        element: (
+          <SuspenseWrapper>
+            <Insights />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "market-analysis",
+        element: (
+          <SuspenseWrapper>
+            <MarketAnalysis />
+          </SuspenseWrapper>
+        ),
+      },
+    ],
+  },
+
+  {
+    path: "/login",
+    element: (
+      <SuspenseWrapper>
+        <Login />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/register",
+    element: (
+      <SuspenseWrapper>
+        <Register />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/admin",
+    element: (
+      <SuspenseWrapper>
+        <AdminLayout />
+      </SuspenseWrapper>
+    ),
+    children: [
+      {
+        index: true,
+        element: (
+          <SuspenseWrapper>
+            <Dashboard />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "moderation",
+        element: (
+          <SuspenseWrapper>
+            <Moderation />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "listings",
+        element: (
+          <SuspenseWrapper>
+            <Listings />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "advertising",
+        element: (
+          <SuspenseWrapper>
+            <Advertising />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "newsletter",
+        element: (
+          <SuspenseWrapper>
+            <Newsletter />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "analytics",
+        element: (
+          <SuspenseWrapper>
+            <Analytics />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "security",
+        element: (
+          <SuspenseWrapper>
+            <Security />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "tools",
+        element: (
+          <SuspenseWrapper>
+            <Tools />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "settings",
+        element: (
+          <SuspenseWrapper>
+            <Settings />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "users",
+        element: (
+          <SuspenseWrapper>
+            <UserManagement />
+          </SuspenseWrapper>
+        ),
+      },
+    ],
+  },
+]);
