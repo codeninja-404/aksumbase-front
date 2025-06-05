@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import TermsOfUse from "../pages/TermsOfUse";
-import PrivacyPolicy from "../pages/PrivacyPolicy";
+import PrivacyPolicys from "../pages/PrivacyPolicys";
 import Press from "../pages/Press";
 import Blog from "../pages/Blog";
 import Guides from "../pages/Guides";
@@ -164,7 +164,7 @@ export const router = createBrowserRouter([
         path: "privacy",
         element: (
           <SuspenseWrapper>
-            <PrivacyPolicy />
+            <PrivacyPolicys />
           </SuspenseWrapper>
         ),
       },
