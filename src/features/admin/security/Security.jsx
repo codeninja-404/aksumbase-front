@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   ShieldCheckIcon,
   UserGroupIcon,
@@ -8,45 +8,45 @@ import {
   PencilIcon,
   TrashIcon,
   PlusIcon,
-} from '@heroicons/react/24/outline';
+} from "@heroicons/react/24/outline";
 
 const Security = () => {
-  const [activeTab, setActiveTab] = useState('roles');
+  const [activeTab, setActiveTab] = useState("roles");
 
   const tabs = [
-    { id: 'roles', name: 'Role Management' },
-    { id: 'compliance', name: 'Compliance Logs' },
-    { id: 'audit', name: 'Security Audit' },
-    { id: 'sessions', name: 'Session Management' },
+    { id: "roles", name: "Role Management" },
+    { id: "compliance", name: "Compliance Logs" },
+    { id: "audit", name: "Security Audit" },
+    { id: "sessions", name: "Session Management" },
   ];
 
   const roles = [
     {
       id: 1,
-      name: 'Admin Superuser',
-      description: 'Full system access and permission editing',
-      permissions: ['All'],
+      name: "Admin Superuser",
+      description: "Full system access and permission editing",
+      permissions: ["All"],
       users: 5,
     },
     {
       id: 2,
-      name: 'Content Moderator',
-      description: 'Can suspend/delete listings or reviews',
-      permissions: ['Moderate Content', 'View Reports'],
+      name: "Content Moderator",
+      description: "Can suspend/delete listings or reviews",
+      permissions: ["Moderate Content", "View Reports"],
       users: 12,
     },
     {
       id: 3,
-      name: 'Support Agent',
-      description: 'Can reset passwords, respond to tickets',
-      permissions: ['Manage Users', 'View Tickets'],
+      name: "Support Agent",
+      description: "Can reset passwords, respond to tickets",
+      permissions: ["Manage Users", "View Tickets"],
       users: 8,
     },
     {
       id: 4,
-      name: 'Marketing Team',
-      description: 'Can build newsletters, manage banners',
-      permissions: ['Manage Newsletters', 'Manage Ads'],
+      name: "Marketing Team",
+      description: "Can build newsletters, manage banners",
+      permissions: ["Manage Newsletters", "Manage Ads"],
       users: 6,
     },
   ];
@@ -54,19 +54,19 @@ const Security = () => {
   const complianceLogs = [
     {
       id: 1,
-      type: 'GDPR Consent',
-      user: 'John Smith',
-      action: 'Updated Consent',
-      date: '2024-04-15 10:30',
-      details: 'Updated marketing preferences',
+      type: "GDPR Consent",
+      user: "John Smith",
+      action: "Updated Consent",
+      date: "2024-04-15 10:30",
+      details: "Updated marketing preferences",
     },
     {
       id: 2,
-      type: 'Data Deletion',
-      user: 'Jane Doe',
-      action: 'Requested Account Deletion',
-      date: '2024-04-15 09:15',
-      details: 'Full account deletion requested',
+      type: "Data Deletion",
+      user: "Jane Doe",
+      action: "Requested Account Deletion",
+      date: "2024-04-15 09:15",
+      details: "Full account deletion requested",
     },
     // Add more sample logs as needed
   ];
@@ -82,8 +82,8 @@ const Security = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`${
                 activeTab === tab.id
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? "border-indigo-500 text-indigo-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
             >
               {tab.name}
@@ -93,10 +93,12 @@ const Security = () => {
       </div>
 
       {/* Role Management */}
-      {activeTab === 'roles' && (
+      {activeTab === "roles" && (
         <div className="space-y-6">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-medium text-gray-900">Role Management</h3>
+            <h3 className="text-lg font-medium text-gray-900">
+              Role Management
+            </h3>
             <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
               <PlusIcon className="h-5 w-5 mr-2" />
               Create New Role
@@ -108,19 +110,34 @@ const Security = () => {
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Role
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Description
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Permissions
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Users
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Actions
                     </th>
                   </tr>
@@ -134,12 +151,16 @@ const Security = () => {
                             <ShieldCheckIcon className="h-10 w-10 text-gray-400" />
                           </div>
                           <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900">{role.name}</div>
+                            <div className="text-sm font-medium text-gray-900">
+                              {role.name}
+                            </div>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-500">{role.description}</div>
+                        <div className="text-sm text-gray-500">
+                          {role.description}
+                        </div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex flex-wrap gap-1">
@@ -176,7 +197,7 @@ const Security = () => {
       )}
 
       {/* Compliance Logs */}
-      {activeTab === 'compliance' && (
+      {activeTab === "compliance" && (
         <div className="space-y-6">
           <h3 className="text-lg font-medium text-gray-900">Compliance Logs</h3>
           <div className="bg-white shadow rounded-lg">
@@ -184,19 +205,34 @@ const Security = () => {
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Type
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       User
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Action
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Date
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Details
                     </th>
                   </tr>
@@ -231,20 +267,26 @@ const Security = () => {
       )}
 
       {/* Security Audit */}
-      {activeTab === 'audit' && (
+      {activeTab === "audit" && (
         <div className="space-y-6">
           <h3 className="text-lg font-medium text-gray-900">Security Audit</h3>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div className="bg-white shadow rounded-lg p-6">
-              <h4 className="text-sm font-medium text-gray-900 mb-4">Recent Security Events</h4>
+              <h4 className="text-sm font-medium text-gray-900 mb-4">
+                Recent Security Events
+              </h4>
               <div className="space-y-4">
                 <div className="flex items-start">
                   <div className="flex-shrink-0">
                     <LockClosedIcon className="h-5 w-5 text-gray-400" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-900">Failed Login Attempts</p>
-                    <p className="text-sm text-gray-500">5 attempts from unknown IP</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      Failed Login Attempts
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      5 attempts from unknown IP
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start">
@@ -252,25 +294,41 @@ const Security = () => {
                     <EyeIcon className="h-5 w-5 text-gray-400" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-900">Sensitive Data Access</p>
-                    <p className="text-sm text-gray-500">3 unauthorized access attempts</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      Sensitive Data Access
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      3 unauthorized access attempts
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
             <div className="bg-white shadow rounded-lg p-6">
-              <h4 className="text-sm font-medium text-gray-900 mb-4">System Health</h4>
+              <h4 className="text-sm font-medium text-gray-900 mb-4">
+                System Health
+              </h4>
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">SSL Certificate</p>
-                  <p className="text-sm text-green-600">Valid until 2025-01-01</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    SSL Certificate
+                  </p>
+                  <p className="text-sm text-green-600">
+                    Valid until 2025-01-01
+                  </p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Firewall Status</p>
-                  <p className="text-sm text-green-600">Active and up to date</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    Firewall Status
+                  </p>
+                  <p className="text-sm text-green-600">
+                    Active and up to date
+                  </p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Last Security Scan</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    Last Security Scan
+                  </p>
                   <p className="text-sm text-gray-500">Completed 2 hours ago</p>
                 </div>
               </div>
@@ -280,7 +338,7 @@ const Security = () => {
       )}
 
       {/* Session Management */}
-      {activeTab === 'sessions' && (
+      {activeTab === "sessions" && (
         <div className="space-y-6">
           <h3 className="text-lg font-medium text-gray-900">Active Sessions</h3>
           <div className="bg-white shadow rounded-lg">
@@ -288,19 +346,34 @@ const Security = () => {
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       User
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       IP Address
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Device
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Last Active
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
                       Actions
                     </th>
                   </tr>
@@ -313,7 +386,9 @@ const Security = () => {
                           <UserGroupIcon className="h-10 w-10 text-gray-400" />
                         </div>
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">John Smith</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            John Smith
+                          </div>
                           <div className="text-sm text-gray-500">Admin</div>
                         </div>
                       </div>
@@ -343,4 +418,4 @@ const Security = () => {
   );
 };
 
-export default Security; 
+export default Security;

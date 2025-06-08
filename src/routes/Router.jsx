@@ -9,6 +9,9 @@ import Guides from "../pages/Guides";
 import Tips from "../pages/Tips";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
+import PressManagement from "../features/admin/press/PressManagement";
+import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
+import BlogManagement from "../features/admin/blog/BlogManagement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -320,6 +323,31 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <UserManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "press",
+        element: (
+          <SuspenseWrapper>
+            <PressManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "marketanalysis",
+        element: (
+          <SuspenseWrapper>
+            <MarketAnalysisManage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "blogmanagement",
+
+        element: (
+          <SuspenseWrapper>
+            <BlogManagement />
           </SuspenseWrapper>
         ),
       },

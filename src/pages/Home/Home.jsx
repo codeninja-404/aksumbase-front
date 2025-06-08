@@ -155,7 +155,7 @@
 //                 <button
 //                   onClick={handleEstimateRequest}
 //                   disabled={isLoading}
-//                   className={`bg-[#1e498c] text-white px-6 py-3 rounded-lg font-semibold
+//                   className={`bg-[#1e498c] text-white px-4 py-2 rounded-lg font-semibold
 //           ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#c99133]'}`}
 //                 >
 //                   {isLoading ? 'Sending...' : 'Get Estimate'}
@@ -270,13 +270,13 @@
 //               </p>
 //               <div className="flex space-x-4">
 //                 <Link to={`https://play.google.com/store/apps?`} target='_blank'>
-//                   <button className="bg-[#2e261d] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#2e261d]/90">
+//                   <button className="bg-[#2e261d] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#2e261d]/90">
 //                     <DevicePhoneMobileIcon className="h-5 w-5 inline-block mr-2" />
 //                     Download for iOS
 //                   </button>
 //                 </Link>
 //                 <Link to={`https://play.google.com/store/apps?`} target='_blank'>
-//                   <button className="bg-[#2e261d] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#2e261d]/90">
+//                   <button className="bg-[#2e261d] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#2e261d]/90">
 //                     <DevicePhoneMobileIcon className="h-5 w-5 inline-block mr-2" />
 //                     Download for Android
 //                   </button>
@@ -564,7 +564,7 @@ const Home = () => {
                 <button
                   onClick={handleEstimateRequest}
                   disabled={isLoading}
-                  className={`bg-[#1e498c] text-white px-6 py-3 rounded-lg font-semibold 
+                  className={`bg-[#1e498c] text-white px-4 py-2 rounded-lg font-semibold 
                   ${
                     isLoading
                       ? "opacity-50 cursor-not-allowed"
@@ -763,13 +763,13 @@ const Home = () => {
               </p>
               <div className="flex space-x-4">
                 <Link to="https://play.google.com/store/apps?" target="_blank">
-                  <button className="bg-[#2e261d] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#2e261d]/90">
+                  <button className="bg-[#2e261d] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#2e261d]/90">
                     <DevicePhoneMobileIcon className="h-5 w-5 inline-block mr-2" />
                     Download for iOS
                   </button>
                 </Link>
                 <Link to="https://play.google.com/store/apps?" target="_blank">
-                  <button className="bg-[#2e261d] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#2e261d]/90">
+                  <button className="bg-[#2e261d] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#2e261d]/90">
                     <DevicePhoneMobileIcon className="h-5 w-5 inline-block mr-2" />
                     Download for Android
                   </button>
