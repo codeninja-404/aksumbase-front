@@ -7,7 +7,10 @@ import {
   DrawingManager,
   Polygon,
   HeatmapLayer,
+  OverlayView,
 } from "@react-google-maps/api";
+import { MapPinIcon } from "@heroicons/react/24/solid";
+import { LucideMapPinHouse, MapPin } from "lucide-react";
 
 const containerStyle = { width: "100%", height: "100%" };
 const defaultCenter = { lat: 46.0, lng: 8.8 }; // Switzerland
@@ -222,7 +225,7 @@ export default function GoogleMapComponent({
         )}
 
         {/* Markers */}
-        {filteredProperties.map((property) => (
+        {/* {filteredProperties.map((property) => (
           <Marker
             key={property.id}
             position={{
@@ -237,6 +240,34 @@ export default function GoogleMapComponent({
             }}
             onClick={() => setSelectedProperty(property)}
           />
+        ))} */}
+        {/* Markers */}
+        {filteredProperties.map((property) => (
+          <OverlayView
+            key={property.id}
+            position={{
+              lat: parseFloat(property.latitude),
+              lng: parseFloat(property.longitude),
+            }}
+            mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+          >
+            <div
+              onClick={() => setSelectedProperty(property)}
+              className="absolute left-0 top-0 transform -translate-x-1/2 -translate-y-1/2"
+            >
+              {/* Marker wrapper */}
+              <div className="relative flex items-center justify-center w-10 h-10">
+                {/* Pulse background */}
+                <span className="absolute w-6 h-6 rounded-full bg-red-400 opacity-75 animate-ping"></span>
+
+                {/* Fallback circle for testing */}
+                {/* <div className="z-10 w-6 h-6 bg-red-600 rounded-full" /> */}
+
+                {/* Lucide icon */}
+                <MapPin className="z-10 outline-none text-white fill-red-600 w-8 h-8" />
+              </div>
+            </div>
+          </OverlayView>
         ))}
 
         {/* InfoWindow */}
