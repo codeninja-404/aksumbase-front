@@ -121,7 +121,9 @@ export default function GoogleMapComponent({
     },
     [onAreaSelect]
   );
-
+  {
+    console.log(selectedProperty);
+  }
   // Filter properties inside polygon
   const filteredProperties = drawnPolygon
     ? properties.filter((p) => {
@@ -281,8 +283,12 @@ export default function GoogleMapComponent({
           >
             <div style={{ minWidth: 200 }}>
               <img
-                src={selectedProperty.image || "/placeholder.jpg"}
-                alt=""
+                src={
+                  selectedProperty.images && selectedProperty.images.length > 0
+                    ? selectedProperty.images[0]
+                    : "https://via.placeholder.com/300x200?text=No+Image"
+                }
+                alt={selectedProperty.title}
                 style={{
                   width: "100%",
                   borderRadius: 4,
@@ -301,8 +307,8 @@ export default function GoogleMapComponent({
                 {selectedProperty.address}
               </div>
               <div style={{ fontSize: 12, color: "#555" }}>
-                {selectedProperty.beds} bd | {selectedProperty.baths} ba |{" "}
-                {selectedProperty.sqft} sqft
+                {selectedProperty.bedrooms} bd | {selectedProperty.bathrooms} ba
+                | {selectedProperty.size || 0} sqft
               </div>
             </div>
           </InfoWindow>
