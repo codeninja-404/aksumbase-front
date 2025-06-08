@@ -5,7 +5,8 @@ export const config = {
     apiUrl: "https://aksumbase-server.vercel.app/api/",
   },
   production: {
-    apiUrl: "https://aksumbase-real-estate.onrender.com/api",
+    apiUrl: "https://aksumbase-server.vercel.app/api/",
+    // apiUrl: "https://aksumbase-real-estate.onrender.com/api",
   },
 };
 
