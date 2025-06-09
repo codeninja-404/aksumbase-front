@@ -1,61 +1,61 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 const AgentDirectory = () => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [status, setStatus] = useState('all');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [status, setStatus] = useState("all");
   const [selectedAgents, setSelectedAgents] = useState([]);
 
   // Mock data for agents
   const agents = [
     {
       id: 1,
-      name: 'Michael Brown',
-      email: 'michael.b@example.com',
-      phone: '+1 234 567 8901',
-      licenseNumber: 'AG123456',
-      status: 'active',
+      name: "Michael Brown",
+      email: "michael.b@example.com",
+      phone: "+1 234 567 8901",
+      licenseNumber: "AG123456",
+      status: "active",
       listings: 15,
       rating: 4.8,
-      joinDate: '2024-01-15',
-      verificationStatus: 'verified',
+      joinDate: "2024-01-15",
+      verificationStatus: "verified",
     },
     {
       id: 2,
-      name: 'Lisa Johnson',
-      email: 'lisa.j@example.com',
-      phone: '+1 234 567 8902',
-      licenseNumber: 'AG123457',
-      status: 'pending',
+      name: "Lisa Johnson",
+      email: "lisa.j@example.com",
+      phone: "+1 234 567 8902",
+      licenseNumber: "AG123457",
+      status: "pending",
       listings: 0,
       rating: 0,
-      joinDate: '2024-03-10',
-      verificationStatus: 'pending',
+      joinDate: "2024-03-10",
+      verificationStatus: "pending",
     },
     {
       id: 3,
-      name: 'David Wilson',
-      email: 'david.w@example.com',
-      phone: '+1 234 567 8903',
-      licenseNumber: 'AG123458',
-      status: 'suspended',
+      name: "David Wilson",
+      email: "david.w@example.com",
+      phone: "+1 234 567 8903",
+      licenseNumber: "AG123458",
+      status: "suspended",
       listings: 8,
       rating: 3.5,
-      joinDate: '2024-02-01',
-      verificationStatus: 'verified',
+      joinDate: "2024-02-01",
+      verificationStatus: "verified",
     },
   ];
 
   const handleAction = (action, agentId) => {
-    console.log('Action:', action, 'Agent:', agentId);
+    console.log("Action:", action, "Agent:", agentId);
     // Implement action handling logic here
   };
 
   const handleBulkAction = (action) => {
     if (selectedAgents.length === 0) {
-      alert('Please select agents to perform this action');
+      alert("Please select agents to perform this action");
       return;
     }
-    console.log('Bulk action:', action, 'Agents:', selectedAgents);
+    console.log("Bulk action:", action, "Agents:", selectedAgents);
     // Implement bulk action handling logic here
   };
 
@@ -69,27 +69,27 @@ const AgentDirectory = () => {
 
   const getStatusBadgeClass = (status) => {
     switch (status) {
-      case 'active':
-        return 'bg-green-100 text-green-800';
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'suspended':
-        return 'bg-red-100 text-red-800';
+      case "active":
+        return "bg-green-100 text-green-800";
+      case "pending":
+        return "bg-yellow-100 text-yellow-800";
+      case "suspended":
+        return "bg-red-100 text-red-800";
       default:
-        return 'bg-gray-100 text-gray-800';
+        return "bg-gray-100 text-gray-800";
     }
   };
 
   const getVerificationBadgeClass = (status) => {
     switch (status) {
-      case 'verified':
-        return 'bg-green-100 text-green-800';
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'rejected':
-        return 'bg-red-100 text-red-800';
+      case "verified":
+        return "bg-green-100 text-green-800";
+      case "pending":
+        return "bg-yellow-100 text-yellow-800";
+      case "rejected":
+        return "bg-red-100 text-red-800";
       default:
-        return 'bg-gray-100 text-gray-800';
+        return "bg-gray-100 text-gray-800";
     }
   };
 
@@ -100,19 +100,19 @@ const AgentDirectory = () => {
         <h1 className="text-2xl font-bold text-gray-900">Agent Directory</h1>
         <div className="flex space-x-2">
           <button
-            onClick={() => handleBulkAction('approve')}
+            onClick={() => handleBulkAction("approve")}
             className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
           >
             Approve Selected
           </button>
           <button
-            onClick={() => handleBulkAction('suspend')}
+            onClick={() => handleBulkAction("suspend")}
             className="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700"
           >
             Suspend Selected
           </button>
           <button
-            onClick={() => handleBulkAction('delete')}
+            onClick={() => handleBulkAction("delete")}
             className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
           >
             Delete Selected
@@ -158,7 +158,7 @@ const AgentDirectory = () => {
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 <input
                   type="checkbox"
                   onChange={(e) =>
@@ -169,19 +169,19 @@ const AgentDirectory = () => {
                   className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                 />
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Agent
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 License
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Performance
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
@@ -209,7 +209,9 @@ const AgentDirectory = () => {
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm text-gray-900">{agent.licenseNumber}</div>
+                  <div className="text-sm text-gray-900">
+                    {agent.licenseNumber}
+                  </div>
                   <span
                     className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getVerificationBadgeClass(
                       agent.verificationStatus
@@ -232,24 +234,24 @@ const AgentDirectory = () => {
                     {agent.listings} Listings
                   </div>
                   <div className="text-sm text-gray-500">
-                    Rating: {agent.rating > 0 ? agent.rating.toFixed(1) : 'N/A'}
+                    Rating: {agent.rating > 0 ? agent.rating.toFixed(1) : "N/A"}
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                   <button
-                    onClick={() => handleAction('view', agent.id)}
+                    onClick={() => handleAction("view", agent.id)}
                     className="text-blue-600 hover:text-blue-900"
                   >
                     View
                   </button>
                   <button
-                    onClick={() => handleAction('verify', agent.id)}
+                    onClick={() => handleAction("verify", agent.id)}
                     className="text-green-600 hover:text-green-900"
                   >
                     Verify
                   </button>
                   <button
-                    onClick={() => handleAction('suspend', agent.id)}
+                    onClick={() => handleAction("suspend", agent.id)}
                     className="text-red-600 hover:text-red-900"
                   >
                     Suspend
@@ -274,8 +276,8 @@ const AgentDirectory = () => {
             <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-gray-700">
-                  Showing <span className="font-medium">1</span> to{' '}
-                  <span className="font-medium">10</span> of{' '}
+                  Showing <span className="font-medium">1</span> to{" "}
+                  <span className="font-medium">10</span> of{" "}
                   <span className="font-medium">20</span> results
                 </p>
               </div>
@@ -306,4 +308,4 @@ const AgentDirectory = () => {
   );
 };
 
-export default AgentDirectory; 
+export default AgentDirectory;

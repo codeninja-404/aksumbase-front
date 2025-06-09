@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   UserGroupIcon,
   HomeIcon,
@@ -8,41 +8,41 @@ import {
   PencilIcon,
   TrashIcon,
   ArchiveBoxIcon,
-} from '@heroicons/react/24/outline';
+} from "@heroicons/react/24/outline";
 
 const DemoListing = () => {
-  const [activeTab, setActiveTab] = useState('users');
+  const [activeTab, setActiveTab] = useState("users");
 
   const tabs = [
-    { id: 'users', name: 'User Accounts' },
-    { id: 'agents', name: 'Agent Directory' },
-    { id: 'fsbo', name: 'FSBO Listings' },
+    { id: "users", name: "User Accounts" },
+    { id: "agents", name: "Agent Directory" },
+    { id: "fsbo", name: "FSBO Listings" },
   ];
 
   const filters = {
-    userType: ['All Types', 'Buyer', 'Seller', 'Renter', 'Agent', 'Landlord'],
-    status: ['All Status', 'Active', 'Pending', 'Suspended', 'Inactive'],
-    region: ['All Regions', 'New York', 'Los Angeles', 'Chicago', 'Miami'],
+    userType: ["All Types", "Buyer", "Seller", "Renter", "Agent", "Landlord"],
+    status: ["All Status", "Active", "Pending", "Suspended", "Inactive"],
+    region: ["All Regions", "New York", "Los Angeles", "Chicago", "Miami"],
   };
 
   const sampleUsers = [
     {
       id: 1,
-      name: 'John Smith',
-      email: 'john@example.com',
-      type: 'Agent',
-      status: 'Active',
-      region: 'New York',
+      name: "John Smith",
+      email: "john@example.com",
+      type: "Agent",
+      status: "Active",
+      region: "New York",
       listings: 25,
       verified: true,
     },
     {
       id: 2,
-      name: 'Jane Doe',
-      email: 'jane@example.com',
-      type: 'Buyer',
-      status: 'Active',
-      region: 'Los Angeles',
+      name: "Jane Doe",
+      email: "jane@example.com",
+      type: "Buyer",
+      status: "Active",
+      region: "Los Angeles",
       listings: 0,
       verified: false,
     },
@@ -60,8 +60,8 @@ const DemoListing = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`${
                 activeTab === tab.id
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? "border-indigo-500 text-indigo-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
             >
               {tab.name}
@@ -75,7 +75,10 @@ const DemoListing = () => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {Object.entries(filters).map(([key, options]) => (
             <div key={key}>
-              <label htmlFor={key} className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor={key}
+                className="block text-sm font-medium text-gray-700"
+              >
                 {key.charAt(0).toUpperCase() + key.slice(1)}
               </label>
               <select
@@ -98,9 +101,9 @@ const DemoListing = () => {
       <div className="bg-white shadow rounded-lg">
         <div className="px-4 py-5 sm:px-6">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {activeTab === 'users' && 'User Accounts'}
-            {activeTab === 'agents' && 'Agent Directory'}
-            {activeTab === 'fsbo' && 'FSBO Listings'}
+            {activeTab === "users" && "User Accounts"}
+            {activeTab === "agents" && "Agent Directory"}
+            {activeTab === "fsbo" && "FSBO Listings"}
           </h3>
         </div>
         <div className="border-t border-gray-200">
@@ -108,25 +111,46 @@ const DemoListing = () => {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     User
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Type
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Status
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Region
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Listings
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Verification
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Actions
                   </th>
                 </tr>
@@ -140,8 +164,12 @@ const DemoListing = () => {
                           <UserGroupIcon className="h-10 w-10 text-gray-400" />
                         </div>
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">{user.name}</div>
-                          <div className="text-sm text-gray-500">{user.email}</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {user.name}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {user.email}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -151,13 +179,15 @@ const DemoListing = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                        user.status === 'Active'
-                          ? 'bg-green-100 text-green-800'
-                          : user.status === 'Pending'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}>
+                      <span
+                        className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          user.status === "Active"
+                            ? "bg-green-100 text-green-800"
+                            : user.status === "Pending"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                        }`}
+                      >
                         {user.status}
                       </span>
                     </td>
@@ -222,4 +252,4 @@ const DemoListing = () => {
   );
 };
 
-export default DemoListing;     
+export default DemoListing;
