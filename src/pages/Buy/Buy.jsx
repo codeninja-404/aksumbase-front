@@ -740,69 +740,26 @@ const Buy = () => {
     },
   ];
 
-  useEffect(() => {
-    const fetchProperties = async () => {
-      setLoading(true);
-      try {
-        // Simulate filter processing (optional)
-        let filtered = staticProperties.filter((p) => p.type === "buy");
-
-        if (filters.query) {
-          const q = filters.query.toLowerCase();
-          filtered = filtered.filter(
-            (p) =>
-              p.title.toLowerCase().includes(q) ||
-              p.city.toLowerCase().includes(q) ||
-              p.address.toLowerCase().includes(q)
-          );
-        }
-
-        setProperties(filtered);
-      } catch (err) {
-        console.error("Error loading static properties:", err);
-        setProperties([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProperties();
-  }, [filters]);
-
-  // Fetch properties
   // useEffect(() => {
   //   const fetchProperties = async () => {
   //     setLoading(true);
   //     try {
-  //       const params = new URLSearchParams();
-  //       params.append('status', 'approved');
-  //       params.append('type', 'rent'); // Always use 'rent'
+  //       // Simulate filter processing (optional)
+  //       let filtered = staticProperties.filter((p) => p.type === "buy");
 
-  //       // Ensure amenities is always an array if present
-  //       const filtersToSend = { ...filters };
-  //       if (filtersToSend.amenities && !Array.isArray(filtersToSend.amenities)) {
-  //         filtersToSend.amenities = [filtersToSend.amenities];
+  //       if (filters.query) {
+  //         const q = filters.query.toLowerCase();
+  //         filtered = filtered.filter(
+  //           (p) =>
+  //             p.title.toLowerCase().includes(q) ||
+  //             p.city.toLowerCase().includes(q) ||
+  //             p.address.toLowerCase().includes(q)
+  //         );
   //       }
-  //       Object.entries(filtersToSend).forEach(([key, value]) => {
-  //         if (
-  //           value !== '' &&
-  //           value !== undefined &&
-  //           value !== null &&
-  //           key !== 'type' &&
-  //           key !== 'status'
-  //         ) {
-  //           // If value is array, append each value
-  //           if (Array.isArray(value)) {
-  //             value.forEach(v => params.append(key, v));
-  //           } else {
-  //             params.append(key, value);
-  //           }
-  //         }
-  //       });
 
-  //       const res = await apiRequest.get(`/posts/search?${params.toString()}`);
-  //       setProperties(res.data.data || []);
+  //       setProperties(filtered);
   //     } catch (err) {
-  //       console.error('Rent page - Error:', err);
+  //       console.error("Error loading static properties:", err);
   //       setProperties([]);
   //     } finally {
   //       setLoading(false);
@@ -810,6 +767,54 @@ const Buy = () => {
   //   };
   //   fetchProperties();
   // }, [filters]);
+
+  // Fetch properties
+  useEffect(() => {
+    const fetchProperties = async () => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams();
+        params.append("status", "approved");
+        params.append("type", "rent"); // Always use 'rent'
+
+        // Ensure amenities is always an array if present
+        const filtersToSend = { ...filters };
+        if (
+          filtersToSend.amenities &&
+          !Array.isArray(filtersToSend.amenities)
+        ) {
+          filtersToSend.amenities = [filtersToSend.amenities];
+        }
+        Object.entries(filtersToSend).forEach(([key, value]) => {
+          if (
+            value !== "" &&
+            value !== undefined &&
+            value !== null &&
+            key !== "type" &&
+            key !== "status"
+          ) {
+            // If value is array, append each value
+            if (Array.isArray(value)) {
+              value.forEach((v) => params.append(key, v));
+            } else {
+              params.append(key, value);
+            }
+          }
+        });
+
+        const res = await apiRequest.get(
+          `/property/search?${params.toString()}`
+        );
+        setProperties(res.data.data || []);
+      } catch (err) {
+        console.error("Rent page - Error:", err);
+        setProperties([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProperties();
+  }, [filters]);
 
   // Override the filter change handler to maintain 'rent' type
   const handleFilterChange = (update) => {
