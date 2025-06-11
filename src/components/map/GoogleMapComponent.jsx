@@ -11,7 +11,9 @@ import {
 } from "@react-google-maps/api";
 import { MapPinIcon } from "@heroicons/react/24/solid";
 import { LucideMapPinHouse, MapPin } from "lucide-react";
-
+import { Link } from "react-router-dom";
+import { FloatButton } from "antd";
+import { QuestionCircleOutlined } from "@ant-design/icons";
 const containerStyle = { width: "100%", height: "100%" };
 const defaultCenter = { lat: 46.0, lng: 8.8 }; // Switzerland
 
@@ -285,7 +287,7 @@ export default function GoogleMapComponent({
               <img
                 src={
                   selectedProperty.images && selectedProperty.images.length > 0
-                    ? selectedProperty.images[0]
+                    ? selectedProperty.images[0].url
                     : "https://via.placeholder.com/300x200?text=No+Image"
                 }
                 alt={selectedProperty.title}
@@ -297,6 +299,7 @@ export default function GoogleMapComponent({
                   objectFit: "cover",
                 }}
               />
+
               <div style={{ fontWeight: 700, color: "#b91c1c", fontSize: 18 }}>
                 ${selectedProperty.price?.toLocaleString()}
               </div>
@@ -310,6 +313,15 @@ export default function GoogleMapComponent({
                 {selectedProperty.bedrooms} bd | {selectedProperty.bathrooms} ba
                 | {selectedProperty.size || 0} sqft
               </div>
+              <Link to={`/property/${selectedProperty.slug}`}>
+                <FloatButton
+                  icon={<QuestionCircleOutlined />}
+                  type="default"
+                  style={{ insetInlineEnd: 94 }}
+                >
+                  View Details{" "}
+                </FloatButton>
+              </Link>
             </div>
           </InfoWindow>
         )}

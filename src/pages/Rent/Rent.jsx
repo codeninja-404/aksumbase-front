@@ -894,7 +894,7 @@ const Rent = () => {
             ) : (
               <div className="grid grid-cols-2 gap-4">
                 {properties.map((property) => (
-                  <Link key={property.id} to={`/property/${property.id}`}>
+                  <Link key={property.id} to={`/property/${property.slug}`}>
                     <PropertyCard property={property} />
                   </Link>
                 ))}
