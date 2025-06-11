@@ -284,7 +284,7 @@ import GoogleLoginCompo from "./GoogleLogin";
 const Register = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("user");
+  const activeTab = "user";
   const { register } = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -351,64 +351,6 @@ const Register = () => {
             Sign in
           </Link>
         </p>
-      </div>
-
-      {/* Tab Buttons */}
-      <div className="mt-6 flex justify-center gap-4">
-        <button
-          onClick={() => setActiveTab("user")}
-          className={`px-4 py-2 rounded-md font-medium ${
-            activeTab === "user"
-              ? "bg-[#1e498c] text-white"
-              : "bg-gray-200 text-gray-700"
-          }`}
-        >
-          User
-        </button>
-        <button
-          onClick={() => setActiveTab("seller")}
-          className={`px-4 py-2 rounded-md font-medium ${
-            activeTab === "seller"
-              ? "bg-[#1e498c] text-white"
-              : "bg-gray-200 text-gray-700"
-          }`}
-        >
-          Seller
-        </button>
-        <button
-          onClick={() => setActiveTab("admin")}
-          className={`px-4 py-2 rounded-md font-medium ${
-            activeTab === "admin"
-              ? "bg-[#1e498c] text-white"
-              : "bg-gray-200 text-gray-700"
-          }`}
-        >
-          Admin
-        </button>
-      </div>
-
-      <div className="mt-4 text-center">
-        {activeTab === "user" ? (
-          <>
-            <h3 className="text-xl font-semibold text-[#2e261d]">
-              Create your account
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              Sign up to get started as a regular user.
-            </p>
-          </>
-        ) : (
-          <>
-            <h3 className="text-xl font-semibold text-[#2e261d]">
-              Request to become a{" "}
-              {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              Submit your details to request access as a {activeTab}. An admin
-              will review your request.
-            </p>
-          </>
-        )}
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
