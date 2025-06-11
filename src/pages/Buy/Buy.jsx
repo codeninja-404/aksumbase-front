@@ -920,7 +920,7 @@ import PropertyFiltersPanel from "../../components/PropertyFiltersPanel";
 const DEFAULT_CENTER = [23.8103, 90.4125]; // Dhaka, Bangladesh
 
 const Buy = () => {
-  const { currentUser } = useContext(AuthContext);
+  // const { currentUser } = useContext(AuthContext);
   const [properties, setProperties] = useState([]);
   const [filters, setFilters] = useState({
     type: "buy",
@@ -1067,7 +1067,7 @@ const Buy = () => {
         />
       )}
       <div className="flex h-[calc(100vh-80px)]">
-        <div className="w-1/2 h-full sticky top-[80px] relative">
+        <div className="w-1/2 h-full top-[80px] relative">
           <GoogleMapComponent
             properties={properties}
             showLayers={showLayers}
