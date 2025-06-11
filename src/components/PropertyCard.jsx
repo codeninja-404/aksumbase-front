@@ -1,11 +1,11 @@
-import { Link } from 'react-router-dom';
-import { HeartIcon } from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
-import { useState } from 'react';
+import { Link } from "react-router-dom";
+import { HeartIcon } from "@heroicons/react/24/outline";
+import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
+import { useState } from "react";
 
 const PropertyCard = ({ property, onSave }) => {
   const [isSaved, setIsSaved] = useState(false);
-  
+
   const handleSave = (e) => {
     e.preventDefault();
     setIsSaved(!isSaved);
@@ -15,21 +15,25 @@ const PropertyCard = ({ property, onSave }) => {
   };
 
   // Add validation for property type
-  const propertyType = property.type === 'buy' ? 'For Sale' : 'For Rent';
-  const priceDisplay = property.type === 'rent' 
-    ? `$${property.price?.toLocaleString()}/mo`
-    : `$${property.price?.toLocaleString()}`;
+  const propertyType = property.type === "buy" ? "For Sale" : "For Rent";
+  const priceDisplay =
+    property.type === "rent"
+      ? `$${property.price?.toLocaleString()}/mo`
+      : `$${property.price?.toLocaleString()}`;
 
   return (
     <div className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow">
       <div className="relative">
         <img
-          src={property.images && property.images.length > 0 
-            ? property.images[0] 
-            : 'https://via.placeholder.com/300x200?text=No+Image'}
+          src={
+            property.images && property.images.length > 0
+              ? property.images[0].url
+              : "https://via.placeholder.com/300x200?text=No+Image"
+          }
           alt={property.title}
           className="h-48 w-full object-cover"
         />
+
         <button
           onClick={handleSave}
           className="absolute top-2 right-2 p-1.5 bg-white rounded-full shadow-sm hover:bg-gray-100"
@@ -45,10 +49,10 @@ const PropertyCard = ({ property, onSave }) => {
         </div>
       </div>
       <div className="p-4">
-        <h3 className="text-lg font-semibold text-[#416577] mb-1">{property.title}</h3>
-        <p className="text-xl font-bold text-[#4C924D] mb-2">
-          {priceDisplay}
-        </p>
+        <h3 className="text-lg font-semibold text-[#416577] mb-1">
+          {property.title}
+        </h3>
+        <p className="text-xl font-bold text-[#4C924D] mb-2">{priceDisplay}</p>
         <p className="text-sm text-gray-600 mb-2">{property.address}</p>
         <div className="flex items-center text-sm text-gray-500">
           <span className="mr-3">{property.bedrooms} bd</span>
@@ -60,4 +64,4 @@ const PropertyCard = ({ property, onSave }) => {
   );
 };
 
-export default PropertyCard; 
+export default PropertyCard;
