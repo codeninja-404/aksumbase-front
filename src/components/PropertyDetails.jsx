@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import axios from 'axios';
-import { toast } from 'react-hot-toast';
-
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-hot-toast";
 
 const PropertyDetails = () => {
   const { id } = useParams();
@@ -13,12 +12,14 @@ const PropertyDetails = () => {
   useEffect(() => {
     const fetchProperty = async () => {
       try {
-        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/posts/${id}`);
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_BASE_URL}/api/property-details/${id}`
+        );
         setProperty(response.data);
         setLoading(false);
       } catch (error) {
-        console.error('Error:', error);
-        toast.error('Failed to fetch property details');
+        console.error("Error:", error);
+        toast.error("Failed to fetch property details");
         setLoading(false);
       }
     };
@@ -34,7 +35,9 @@ const PropertyDetails = () => {
       {/* Property Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">{property.title}</h1>
-        <p className="text-gray-600">{property.address}, {property.city}</p>
+        <p className="text-gray-600">
+          {property.address}, {property.city}
+        </p>
         <p className="text-[#4C924D] text-2xl font-bold mt-2">
           ${property.price.toLocaleString()}
         </p>
@@ -55,7 +58,7 @@ const PropertyDetails = () => {
               key={index}
               onClick={() => setActiveImage(index)}
               className={`h-48 relative rounded-lg overflow-hidden ${
-                activeImage === index ? 'ring-2 ring-[#4C924D]' : ''
+                activeImage === index ? "ring-2 ring-[#4C924D]" : ""
               }`}
             >
               <img
@@ -111,28 +114,36 @@ const PropertyDetails = () => {
           <h3 className="text-xl font-bold mb-4">Contact Agent</h3>
           <form className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Name</label>
+              <label className="block text-sm font-medium text-gray-700">
+                Name
+              </label>
               <input
                 type="text"
                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Email</label>
+              <label className="block text-sm font-medium text-gray-700">
+                Email
+              </label>
               <input
                 type="email"
                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Phone</label>
+              <label className="block text-sm font-medium text-gray-700">
+                Phone
+              </label>
               <input
                 type="tel"
                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Message</label>
+              <label className="block text-sm font-medium text-gray-700">
+                Message
+              </label>
               <textarea
                 rows={4}
                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
