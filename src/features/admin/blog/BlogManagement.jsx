@@ -827,6 +827,8 @@ const BlogManagement = () => {
   });
   const [search, setSearch] = useState("");
 
+  console.log(selectedPosts);
+
   // Fetch posts
   useEffect(() => {
     const fetchData = async () => {
@@ -1020,6 +1022,8 @@ const BlogManagement = () => {
 
   // Handle delete
   const handleDelete = async (id) => {
+    let ids = id ? [...selectedPosts, id] : selectedPosts;
+
     const confirm = await Swal.fire({
       title: "Delete blog post?",
       text: "This action cannot be undone.",
@@ -1029,7 +1033,9 @@ const BlogManagement = () => {
     });
     if (confirm.isConfirmed) {
       try {
-        await apiRequest.delete("/blog", { data: { id } });
+        await apiRequest.delete("/blog/delete", {
+          data: ids,
+        });
         toast.success("Blog post deleted");
         // Refresh posts
         const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
@@ -1047,39 +1053,39 @@ const BlogManagement = () => {
     }
   };
 
-  // Handle bulk delete
-  const handleBulkDelete = async () => {
-    if (!selectedPosts.length) return;
-    const confirm = await Swal.fire({
-      title: `Delete ${selectedPosts.length} blog posts?`,
-      text: "This action cannot be undone.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Yes, delete",
-    });
-    if (confirm.isConfirmed) {
-      try {
-        await Promise.all(
-          selectedPosts.map((id) =>
-            apiRequest.delete("/blog", { data: { id } })
-          )
-        );
-        toast.success("Blog posts deleted");
-        // Refresh posts
-        const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-          search ? `&search=${encodeURIComponent(search)}` : ""
-        }`;
-        const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-        if (blogResponse.data.success) {
-          setPosts(blogResponse.data.data);
-          setPagination(blogResponse.data.pagination);
-        }
-        setSelectedPosts([]);
-      } catch (error) {
-        toast.error("Failed to delete blog posts");
-      }
-    }
-  };
+  // // Handle bulk delete
+  // const handleBulkDelete = async () => {
+  //   if (!selectedPosts.length) return;
+  //   const confirm = await Swal.fire({
+  //     title: `Delete ${selectedPosts.length} blog posts?`,
+  //     text: "This action cannot be undone.",
+  //     icon: "warning",
+  //     showCancelButton: true,
+  //     confirmButtonText: "Yes, delete",
+  //   });
+  //   if (confirm.isConfirmed) {
+  //     try {
+  //       await Promise.all(
+  //         selectedPosts.map((id) =>
+  //           apiRequest.delete("/blog", { data: { id } })
+  //         )
+  //       );
+  //       toast.success("Blog posts deleted");
+  //       // Refresh posts
+  //       const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
+  //         search ? `&search=${encodeURIComponent(search)}` : ""
+  //       }`;
+  //       const [blogResponse] = await Promise.all([apiRequest.get(query)]);
+  //       if (blogResponse.data.success) {
+  //         setPosts(blogResponse.data.data);
+  //         setPagination(blogResponse.data.pagination);
+  //       }
+  //       setSelectedPosts([]);
+  //     } catch (error) {
+  //       toast.error("Failed to delete blog posts");
+  //     }
+  //   }
+  // };
 
   // Row selection
   const handleSelectAll = (checked) => {
@@ -1243,7 +1249,7 @@ const BlogManagement = () => {
             {selectedPosts.length > 0 && (
               <div className="flex-shrink-0">
                 <button
-                  onClick={handleBulkDelete}
+                  onClick={() => handleDelete()}
                   className="flex items-center px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 text-white rounded-md hover:from-red-700 hover:to-red-600 transition-all"
                 >
                   <TrashIcon className="h-5 w-5 mr-1" />
