@@ -920,7 +920,7 @@ import PropertyFiltersPanel from "../../components/PropertyFiltersPanel";
 const DEFAULT_CENTER = [23.8103, 90.4125]; // Dhaka, Bangladesh
 
 const Buy = () => {
-  const { currentUser } = useContext(AuthContext);
+  // const { currentUser } = useContext(AuthContext);
   const [properties, setProperties] = useState([]);
   const [filters, setFilters] = useState({
     type: "buy",

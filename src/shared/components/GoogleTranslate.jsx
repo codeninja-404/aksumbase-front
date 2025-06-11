@@ -1,10 +1,11 @@
+// GoogleTranslate.tsx
 import { useEffect, useRef } from "react";
 
-const GoogleTranslate = ({ isMapsLoaded = false }) => {
+const GoogleTranslate = () => {
   const translateRef = useRef(null);
 
   useEffect(() => {
-    // Force English as default language
+    // Step 1: Force English before anything
     const forceEnglish = () => {
       document.cookie = "googtrans=/en/en; path=/";
       localStorage.setItem("googtrans", "/en/en");
@@ -21,60 +22,35 @@ const GoogleTranslate = ({ isMapsLoaded = false }) => {
         translateRef.current &&
         !translateRef.current.hasChildNodes()
       ) {
-        try {
-          new window.google.translate.TranslateElement(
-            {
-              pageLanguage: "en",
-              autoDisplay: false,
-              layout:
-                window.google.translate.TranslateElement.InlineLayout.SIMPLE,
-            },
-            translateRef.current
-          );
-          console.log("Google Translate initialized successfully");
-        } catch (err) {
-          console.error("Google Translate initialization error:", err);
-          if (translateRef.current) {
-            translateRef.current.innerHTML = "Translation unavailable";
-          }
-        }
-      } else {
-        console.warn(
-          "Google Translate API not ready or element already initialized"
+        new window.google.translate.TranslateElement(
+          {
+            pageLanguage: "en",
+            autoDisplay: false,
+          },
+          translateRef.current
         );
       }
     };
 
-    // Load script only if Maps API is loaded and script not already added
-    if (isMapsLoaded && !document.getElementById(scriptId)) {
+    // Prevent re-initializing
+    if (!window.googleTranslateInitDone) {
       window.googleTranslateInitDone = true;
       window.loadGoogleTranslate = () => {
-        forceEnglish();
+        forceEnglish(); // again, just to be safe
         initGoogleTranslate();
       };
+    }
 
+    // Inject script if not already added
+    if (!document.getElementById(scriptId)) {
       const script = document.createElement("script");
       script.id = scriptId;
       script.src =
         "https://translate.google.com/translate_a/element.js?cb=loadGoogleTranslate";
       script.async = true;
-      script.onerror = () => {
-        console.error("Failed to load Google Translate script");
-        if (translateRef.current) {
-          translateRef.current.innerHTML = "Translation unavailable";
-        }
-      };
       document.body.appendChild(script);
-
-      return () => {
-        if (document.getElementById(scriptId)) {
-          document.body.removeChild(script);
-        }
-        delete window.googleTranslateInitDone;
-        delete window.loadGoogleTranslate;
-      };
-    } else if (isMapsLoaded) {
-      // Retry initialization if script exists but API not ready
+    } else {
+      // Fallback: try re-initialize after a short delay
       const interval = setInterval(() => {
         if (
           window.google?.translate &&
@@ -84,9 +60,10 @@ const GoogleTranslate = ({ isMapsLoaded = false }) => {
           clearInterval(interval);
         }
       }, 300);
+
       setTimeout(() => clearInterval(interval), 4000);
     }
-  }, [isMapsLoaded]);
+  }, []);
 
   return (
     <div className="relative inline-block">
