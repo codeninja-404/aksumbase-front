@@ -65,8 +65,8 @@ const GoogleTranslate2 = () => {
   }, []);
 
   return (
-    <div className="relative inline-block w-full">
-      <div ref={translateRef} className="text-white w-full" />
+    <div className="relative inline-block">
+      <div ref={translateRef} className="text-white" />
     </div>
   );
 };
