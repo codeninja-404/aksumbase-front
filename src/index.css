@@ -50,3 +50,7 @@
 .skiptranslate {
   font-size: 0 !important;
 }
+
+/* .gm-ui-hover-effect {
+  @apply absolute bg-white p-1 rounded-full !important;
+} */

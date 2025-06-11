@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { apiRequest } from '../../../lib/apiRequest';
+import { useState, useEffect } from "react";
+import { apiRequest } from "../../../lib/apiRequest";
 import {
   ClipboardDocumentListIcon,
   FlagIcon,
@@ -14,13 +14,13 @@ import {
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
   ShieldCheckIcon,
-} from '@heroicons/react/24/outline';
-import { toast } from 'react-hot-toast';
-import Swal from 'sweetalert2';
-import { Link } from 'react-router-dom';
+} from "@heroicons/react/24/outline";
+import { toast } from "react-hot-toast";
+import Swal from "sweetalert2";
+import { Link } from "react-router-dom";
 
 const DemoModeration = () => {
-  const [activeTab, setActiveTab] = useState('listings');
+  const [activeTab, setActiveTab] = useState("listings");
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -31,31 +31,31 @@ const DemoModeration = () => {
   const [postToDelete, setPostToDelete] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [formData, setFormData] = useState({
-    title: '',
-    price: '',
-    address: '',
-    city: '',
-    type: 'buy',
-    property: 'single',
+    title: "",
+    price: "",
+    address: "",
+    city: "",
+    type: "buy",
+    property: "single",
     bedrooms: 1,
     bathrooms: 1,
     size: 0,
-    latitude: '',
-    longitude: '',
+    latitude: "",
+    longitude: "",
   });
 
   // Moderation filters
   const [filters, setFilters] = useState({
-    region: '',
-    agentId: '',
-    postType: '',
-    flagged: '',
+    region: "",
+    agentId: "",
+    postType: "",
+    flagged: "",
   });
 
   const filterOptions = {
-    type: ['buy', 'rent'],
-    property: ['All Properties', 'single', 'apartment', 'condo'],
-    city: ['All Cities', 'Zurich', 'Geneva', 'Basel'],
+    type: ["buy", "rent"],
+    property: ["All Properties", "single", "apartment", "condo"],
+    city: ["All Cities", "Zurich", "Geneva", "Basel"],
   };
 
   const [reviews, setReviews] = useState([]);
@@ -65,7 +65,7 @@ const DemoModeration = () => {
   // Add new states for Edit Review feature
   const [isEditingReview, setIsEditingReview] = useState(false);
   const [editingReview, setEditingReview] = useState(null);
-  const [reviewForm, setReviewForm] = useState({ content: '', rating: 1 });
+  const [reviewForm, setReviewForm] = useState({ content: "", rating: 1 });
 
   // Add at the top, after other useState hooks:
   const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
@@ -75,22 +75,22 @@ const DemoModeration = () => {
   // Add these state variables after your existing useState declarations
   const [flaggedItems, setFlaggedItems] = useState([]);
   const [flagFilters, setFlagFilters] = useState({
-    type: 'all', // 'all', 'user-reported', 'ai-flagged'
-    status: 'all' // 'all', 'pending', 'resolved'
+    type: "all", // 'all', 'user-reported', 'ai-flagged'
+    status: "all", // 'all', 'pending', 'resolved'
   });
 
   // Add a placeholder for currentUser if not already present
   // Replace with your actual user context/auth logic
-  const currentUser = { id: 'user-123', username: 'Moderator' };
+  const currentUser = { id: "user-123", username: "Moderator" };
 
   // In your useEffect for fetching data, reset page on tab/filter change:
   useEffect(() => {
     setPage(1); // Reset page on tab/filter change
-    if (activeTab === 'flagged') {
+    if (activeTab === "flagged") {
       fetchFlaggedItems();
-    } else if (activeTab === 'reviews') {
+    } else if (activeTab === "reviews") {
       fetchReviews();
-    } else if (activeTab === 'logs') {
+    } else if (activeTab === "logs") {
       fetchLogs();
     } else {
       fetchPosts();
@@ -102,47 +102,44 @@ const DemoModeration = () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
-      if (filters.region) params.append('region', filters.region);
-      if (filters.agentId) params.append('agentId', filters.agentId);
-      if (filters.postType) params.append('type', filters.postType);
-      if (filters.flagged) params.append('flagged', filters.flagged);
+      if (filters.region) params.append("region", filters.region);
+      if (filters.agentId) params.append("agentId", filters.agentId);
+      if (filters.postType) params.append("type", filters.postType);
+      if (filters.flagged) params.append("flagged", filters.flagged);
       const response = await apiRequest.get(`/posts?${params.toString()}`);
       setPosts(response.data);
       setLoading(false);
     } catch (err) {
-      console.error('Error fetching posts:', err);
-      setError('Failed to load posts');
+      console.error("Error fetching posts:", err);
+      setError("Failed to load posts");
       setLoading(false);
-      toast.error('Failed to load posts');
+      toast.error("Failed to load posts");
       Swal.fire({
-        icon: 'error',
-        title: 'Error!',
-        text: 'Failed to load posts'
+        icon: "error",
+        title: "Error!",
+        text: "Failed to load posts",
       });
     }
   };
 
-
-
-
   // Fetch reviews
   const fetchReviews = async () => {
     try {
-      const res = await apiRequest.get('/review');
+      const res = await apiRequest.get("/review");
       setReviews(res.data.data || []);
     } catch (err) {
-      console.error('Error fetching reviews:', err);
+      console.error("Error fetching reviews:", err);
     }
   };
 
   const fetchLogs = async () => {
     setLogsLoading(true);
     try {
-      const res = await apiRequest.get('/auditlog/');
-      console.log('Audit logs response:', res.data);
+      const res = await apiRequest.get("/auditlog/");
+      console.log("Audit logs response:", res.data);
       setLogs(res.data.data || []);
     } catch (err) {
-      toast.error('Failed to load audit logs');
+      toast.error("Failed to load audit logs");
       setLogs([]);
     }
     setLogsLoading(false);
@@ -153,9 +150,13 @@ const DemoModeration = () => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: name === 'price' || name === 'bedrooms' || name === 'bathrooms' || name === 'size'
-        ? Number(value)
-        : value,
+      [name]:
+        name === "price" ||
+        name === "bedrooms" ||
+        name === "bathrooms" ||
+        name === "size"
+          ? Number(value)
+          : value,
     });
   };
 
@@ -165,25 +166,29 @@ const DemoModeration = () => {
     try {
       setLoading(true);
       await apiRequest.put(`/posts/${currentPost.id}`, formData);
-      setPosts(posts.map(post => post.id === currentPost.id ? { ...post, ...formData } : post));
+      setPosts(
+        posts.map((post) =>
+          post.id === currentPost.id ? { ...post, ...formData } : post
+        )
+      );
       setIsEditing(false);
       setCurrentPost(null);
-      toast.success('Property updated successfully');
+      toast.success("Property updated successfully");
       Swal.fire({
-        icon: 'success',
-        title: 'Success!',
-        text: 'Property updated successfully',
+        icon: "success",
+        title: "Success!",
+        text: "Property updated successfully",
         timer: 1500,
-        showConfirmButton: false
+        showConfirmButton: false,
       });
       fetchPosts(); // Remove unnecessary refresh
     } catch (err) {
-      console.error('Error updating post:', err);
-      toast.error('Failed to update property');
+      console.error("Error updating post:", err);
+      toast.error("Failed to update property");
       Swal.fire({
-        icon: 'error',
-        title: 'Error!',
-        text: 'Failed to update property'
+        icon: "error",
+        title: "Error!",
+        text: "Failed to update property",
       });
     } finally {
       setLoading(false);
@@ -193,13 +198,13 @@ const DemoModeration = () => {
   // Delete post
   const handleDeletePost = async (postId) => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to delete this property?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, delete it!'
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!",
     });
 
     if (result.isConfirmed) {
@@ -207,26 +212,26 @@ const DemoModeration = () => {
         setLoading(true);
         await apiRequest.delete(`/posts/${postId}`);
         // Remove the post from the array immediately
-        setPosts(posts.filter(post => post.id !== postId));
+        setPosts(posts.filter((post) => post.id !== postId));
         fetchPosts();
         setSelectedPosts([]);
         setShowDeleteModal(false);
         setPostToDelete(null);
-        toast.success('Property deleted successfully');
+        toast.success("Property deleted successfully");
         Swal.fire({
-          icon: 'success',
-          title: 'Deleted!',
-          text: 'Property has been deleted.',
+          icon: "success",
+          title: "Deleted!",
+          text: "Property has been deleted.",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error deleting post:', err);
-        toast.error('Failed to delete property');
+        console.error("Error deleting post:", err);
+        toast.error("Failed to delete property");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to delete property'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to delete property",
         });
       } finally {
         setLoading(false);
@@ -256,35 +261,37 @@ const DemoModeration = () => {
   // Approve post
   const handleApprovePost = async (postId) => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to approve this property?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
       try {
         setLoading(true);
         await apiRequest.put(`/posts/${postId}/approve`);
         // Update the posts array immediately
-        setPosts(posts.map(post =>
-          post.id === postId ? { ...post, status: 'approved' } : post
-        ));
-        toast.success('Property approved successfully');
+        setPosts(
+          posts.map((post) =>
+            post.id === postId ? { ...post, status: "approved" } : post
+          )
+        );
+        toast.success("Property approved successfully");
         Swal.fire({
-          icon: 'success',
-          title: 'Success!',
-          text: 'Property approved successfully',
+          icon: "success",
+          title: "Success!",
+          text: "Property approved successfully",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error approving post:', err);
-        toast.error('Failed to approve property');
+        console.error("Error approving post:", err);
+        toast.error("Failed to approve property");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to approve property'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to approve property",
         });
       } finally {
         setLoading(false);
@@ -295,35 +302,37 @@ const DemoModeration = () => {
   // Suspend post
   const handleSuspendPost = async (postId) => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to suspend this property?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
       try {
         setLoading(true);
         await apiRequest.put(`/posts/${postId}/suspend`);
         // Update the posts array immediately
-        setPosts(posts.map(post =>
-          post.id === postId ? { ...post, status: 'suspended' } : post
-        ));
-        toast.success('Property suspended successfully');
+        setPosts(
+          posts.map((post) =>
+            post.id === postId ? { ...post, status: "suspended" } : post
+          )
+        );
+        toast.success("Property suspended successfully");
         Swal.fire({
-          icon: 'success',
-          title: 'Success!',
-          text: 'Property suspended successfully',
+          icon: "success",
+          title: "Success!",
+          text: "Property suspended successfully",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error suspending post:', err);
-        toast.error('Failed to suspend property');
+        console.error("Error suspending post:", err);
+        toast.error("Failed to suspend property");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to suspend property'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to suspend property",
         });
       } finally {
         setLoading(false);
@@ -334,35 +343,37 @@ const DemoModeration = () => {
   // Archive post
   const handleArchivePost = async (postId) => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to archive this property?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
       try {
         setLoading(true);
         await apiRequest.put(`/posts/${postId}/archive`);
         // Update the posts array immediately
-        setPosts(posts.map(post =>
-          post.id === postId ? { ...post, status: 'archived' } : post
-        ));
-        toast.success('Property archived successfully');
+        setPosts(
+          posts.map((post) =>
+            post.id === postId ? { ...post, status: "archived" } : post
+          )
+        );
+        toast.success("Property archived successfully");
         Swal.fire({
-          icon: 'success',
-          title: 'Success!',
-          text: 'Property archived successfully',
+          icon: "success",
+          title: "Success!",
+          text: "Property archived successfully",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error archiving post:', err);
-        toast.error('Failed to archive property');
+        console.error("Error archiving post:", err);
+        toast.error("Failed to archive property");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to archive property'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to archive property",
         });
       } finally {
         setLoading(false);
@@ -373,7 +384,7 @@ const DemoModeration = () => {
   // Handle bulk selection
   const handleSelectPost = (postId) => {
     if (selectedPosts.includes(postId)) {
-      setSelectedPosts(selectedPosts.filter(id => id !== postId));
+      setSelectedPosts(selectedPosts.filter((id) => id !== postId));
     } else {
       setSelectedPosts([...selectedPosts, postId]);
     }
@@ -382,48 +393,54 @@ const DemoModeration = () => {
   // Bulk actions
   const handleBulkApprove = async () => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to approve these properties?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
       if (selectedPosts.length === 0) {
-        toast.error('Please select at least one property');
+        toast.error("Please select at least one property");
         Swal.fire({
-          icon: 'warning',
-          title: 'Warning!',
-          text: 'Please select at least one property'
+          icon: "warning",
+          title: "Warning!",
+          text: "Please select at least one property",
         });
         return;
       }
 
       try {
         setLoading(true);
-        await Promise.all(selectedPosts.map(postId =>
-          apiRequest.put(`/posts/${postId}/approve`)
-        ));
+        await Promise.all(
+          selectedPosts.map((postId) =>
+            apiRequest.put(`/posts/${postId}/approve`)
+          )
+        );
         // Update the posts array immediately
-        setPosts(posts.map(post =>
-          selectedPosts.includes(post.id) ? { ...post, status: 'approved' } : post
-        ));
+        setPosts(
+          posts.map((post) =>
+            selectedPosts.includes(post.id)
+              ? { ...post, status: "approved" }
+              : post
+          )
+        );
         setSelectedPosts([]);
-        toast.success('Selected properties approved successfully');
+        toast.success("Selected properties approved successfully");
         Swal.fire({
-          icon: 'success',
-          title: 'Success!',
-          text: 'Selected properties approved successfully',
+          icon: "success",
+          title: "Success!",
+          text: "Selected properties approved successfully",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error approving posts:', err);
-        toast.error('Failed to approve selected properties');
+        console.error("Error approving posts:", err);
+        toast.error("Failed to approve selected properties");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to approve selected properties'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to approve selected properties",
         });
       } finally {
         setLoading(false);
@@ -434,36 +451,46 @@ const DemoModeration = () => {
   // Suspend posts
   const handleBulkSuspend = async () => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to suspend these properties?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await Promise.all(selectedPosts.map(postId => apiRequest.put(`/posts/${postId}/suspend`)));
+        await Promise.all(
+          selectedPosts.map((postId) =>
+            apiRequest.put(`/posts/${postId}/suspend`)
+          )
+        );
 
         // Update the posts array with the suspended posts
-        setPosts(posts.map(post => selectedPosts.includes(post.id) ? { ...post, status: 'suspended' } : post));
+        setPosts(
+          posts.map((post) =>
+            selectedPosts.includes(post.id)
+              ? { ...post, status: "suspended" }
+              : post
+          )
+        );
 
         setSelectedPosts([]);
-        toast.success('Selected properties suspended');
+        toast.success("Selected properties suspended");
         Swal.fire({
-          icon: 'success',
-          title: 'Success!',
-          text: 'Selected properties suspended successfully',
+          icon: "success",
+          title: "Success!",
+          text: "Selected properties suspended successfully",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error suspending posts:', err);
-        toast.error('Failed to suspend selected properties');
+        console.error("Error suspending posts:", err);
+        toast.error("Failed to suspend selected properties");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to suspend selected properties'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to suspend selected properties",
         });
       } finally {
         setLoading(false);
@@ -474,36 +501,46 @@ const DemoModeration = () => {
   // Archive posts
   const handleBulkArchive = async () => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to archive these properties?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await Promise.all(selectedPosts.map(postId => apiRequest.put(`/posts/${postId}/archive`)));
+        await Promise.all(
+          selectedPosts.map((postId) =>
+            apiRequest.put(`/posts/${postId}/archive`)
+          )
+        );
 
         // Update the posts array with the archived posts
-        setPosts(posts.map(post => selectedPosts.includes(post.id) ? { ...post, status: 'archived' } : post));
+        setPosts(
+          posts.map((post) =>
+            selectedPosts.includes(post.id)
+              ? { ...post, status: "archived" }
+              : post
+          )
+        );
 
         setSelectedPosts([]);
-        toast.success('Selected properties archived');
+        toast.success("Selected properties archived");
         Swal.fire({
-          icon: 'success',
-          title: 'Success!',
-          text: 'Selected properties archived successfully',
+          icon: "success",
+          title: "Success!",
+          text: "Selected properties archived successfully",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error archiving posts:', err);
-        toast.error('Failed to archive selected properties');
+        console.error("Error archiving posts:", err);
+        toast.error("Failed to archive selected properties");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to archive selected properties'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to archive selected properties",
         });
       } finally {
         setLoading(false);
@@ -514,33 +551,35 @@ const DemoModeration = () => {
   // Delete posts
   const handleBulkDelete = async () => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to delete these properties?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await Promise.all(selectedPosts.map(postId => apiRequest.delete(`/posts/${postId}`)));
-        setPosts(posts.filter(post => !selectedPosts.includes(post.id)));
+        await Promise.all(
+          selectedPosts.map((postId) => apiRequest.delete(`/posts/${postId}`))
+        );
+        setPosts(posts.filter((post) => !selectedPosts.includes(post.id)));
         setSelectedPosts([]);
-        toast.success('Selected properties deleted');
+        toast.success("Selected properties deleted");
         Swal.fire({
-          icon: 'success',
-          title: 'Success!',
-          text: 'Selected properties deleted successfully',
+          icon: "success",
+          title: "Success!",
+          text: "Selected properties deleted successfully",
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
       } catch (err) {
-        console.error('Error deleting posts:', err);
-        toast.error('Failed to delete selected properties');
+        console.error("Error deleting posts:", err);
+        toast.error("Failed to delete selected properties");
         Swal.fire({
-          icon: 'error',
-          title: 'Error!',
-          text: 'Failed to delete selected properties'
+          icon: "error",
+          title: "Error!",
+          text: "Failed to delete selected properties",
         });
       } finally {
         setLoading(false);
@@ -548,33 +587,33 @@ const DemoModeration = () => {
     }
   };
 
-  // Select all posts 
+  // Select all posts
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      setSelectedPosts(posts.map(post => post.id));
+      setSelectedPosts(posts.map((post) => post.id));
       Swal.fire({
-        icon: 'success',
-        title: 'Success!',
-        text: 'All properties selected',
+        icon: "success",
+        title: "Success!",
+        text: "All properties selected",
         timer: 1500,
-        showConfirmButton: false
+        showConfirmButton: false,
       });
     } else {
       setSelectedPosts([]);
       Swal.fire({
-        icon: 'success',
-        title: 'Success!',
-        text: 'All properties deselected',
+        icon: "success",
+        title: "Success!",
+        text: "All properties deselected",
         timer: 1500,
-        showConfirmButton: false
+        showConfirmButton: false,
       });
     }
   };
   const tabs = [
-    { id: 'listings', name: 'Listings Audit', icon: ClipboardDocumentListIcon },
-    { id: 'flagged', name: 'Flagged Content', icon: FlagIcon },
-    { id: 'reviews', name: 'Review Moderation', icon: StarIcon },
-    { id: 'logs', name: 'Audit Logs', icon: ClockIcon },
+    { id: "listings", name: "Listings Audit", icon: ClipboardDocumentListIcon },
+    { id: "flagged", name: "Flagged Content", icon: FlagIcon },
+    { id: "reviews", name: "Review Moderation", icon: StarIcon },
+    { id: "logs", name: "Audit Logs", icon: ClockIcon },
   ];
 
   // Moderation filter UI
@@ -583,57 +622,87 @@ const DemoModeration = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {/* Region Filter */}
         <div>
-          <label htmlFor="region" className="block text-sm font-medium text-[#416577]">Region</label>
+          <label
+            htmlFor="region"
+            className="block text-sm font-medium text-[#416577]"
+          >
+            Region
+          </label>
           <select
             name="region"
             id="region"
             value={filters.region}
-            onChange={e => setFilters({ ...filters, region: e.target.value })}
+            onChange={(e) => setFilters({ ...filters, region: e.target.value })}
             className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
           >
             <option value="">All Regions</option>
-            {filterOptions.city.map(city => (
-              <option key={city} value={city}>{city}</option>
+            {filterOptions.city.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
             ))}
           </select>
         </div>
         {/* Agent ID Filter */}
         <div>
-          <label htmlFor="agentId" className="block text-sm font-medium text-[#416577]">Agent ID</label>
+          <label
+            htmlFor="agentId"
+            className="block text-sm font-medium text-[#416577]"
+          >
+            Agent ID
+          </label>
           <input
             type="text"
             name="agentId"
             id="agentId"
             value={filters.agentId}
-            onChange={e => setFilters({ ...filters, agentId: e.target.value })}
+            onChange={(e) =>
+              setFilters({ ...filters, agentId: e.target.value })
+            }
             placeholder="Agent/User ID"
             className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
           />
         </div>
         {/* Post Type Filter */}
         <div>
-          <label htmlFor="postType" className="block text-sm font-medium text-[#416577]">Post Type</label>
+          <label
+            htmlFor="postType"
+            className="block text-sm font-medium text-[#416577]"
+          >
+            Post Type
+          </label>
           <select
             name="postType"
             id="postType"
             value={filters.postType}
-            onChange={e => setFilters({ ...filters, postType: e.target.value })}
+            onChange={(e) =>
+              setFilters({ ...filters, postType: e.target.value })
+            }
             className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
           >
             <option value="">All Types</option>
-            {filterOptions.type.map(type => (
-              <option key={type} value={type}>{type}</option>
+            {filterOptions.type.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
             ))}
           </select>
         </div>
         {/* Flagged Filter */}
         <div>
-          <label htmlFor="flagged" className="block text-sm font-medium text-[#416577]">Flagged</label>
+          <label
+            htmlFor="flagged"
+            className="block text-sm font-medium text-[#416577]"
+          >
+            Flagged
+          </label>
           <select
             name="flagged"
             id="flagged"
             value={filters.flagged}
-            onChange={e => setFilters({ ...filters, flagged: e.target.value })}
+            onChange={(e) =>
+              setFilters({ ...filters, flagged: e.target.value })
+            }
             className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
           >
             <option value="">All</option>
@@ -645,7 +714,9 @@ const DemoModeration = () => {
       <div className="flex justify-end mt-4">
         <button
           className="px-3 py-1 bg-gray-200 text-[#416577] rounded"
-          onClick={() => setFilters({ region: '', agentId: '', postType: '', flagged: '' })}
+          onClick={() =>
+            setFilters({ region: "", agentId: "", postType: "", flagged: "" })
+          }
           type="button"
         >
           Reset Filters
@@ -657,22 +728,22 @@ const DemoModeration = () => {
   // Add handlers for flag/report/AI-flag
   const handleFlagPost = async (id) => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to flag this property?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
-      const reason = prompt('Enter flag reason:');
+      const reason = prompt("Enter flag reason:");
       if (!reason) return;
       await apiRequest.put(`/posts/${id}/flag`, { flagReason: reason });
       Swal.fire({
-        icon: 'success',
-        title: 'Success!',
-        text: 'Property flagged successfully',
+        icon: "success",
+        title: "Success!",
+        text: "Property flagged successfully",
         timer: 1500,
-        showConfirmButton: false
+        showConfirmButton: false,
       });
       fetchFlaggedItems();
     }
@@ -681,27 +752,27 @@ const DemoModeration = () => {
   const handleReportPost = async (id) => {
     try {
       const result = await Swal.fire({
-        title: 'Report Property',
-        input: 'textarea',
-        inputLabel: 'Reason for reporting',
-        inputPlaceholder: 'Enter your reason...',
+        title: "Report Property",
+        input: "textarea",
+        inputLabel: "Reason for reporting",
+        inputPlaceholder: "Enter your reason...",
         showCancelButton: true,
-        confirmButtonColor: '#4C924D',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Submit Report'
+        confirmButtonColor: "#4C924D",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Submit Report",
       });
 
       if (result.isConfirmed && result.value) {
         await apiRequest.put(`/posts/${id}/report`, {
           userId: currentUser.id,
-          reportReason: result.value
+          reportReason: result.value,
         });
-        toast.success('Property reported successfully');
+        toast.success("Property reported successfully");
         fetchFlaggedItems();
       }
     } catch (err) {
-      console.error('Error reporting post:', err);
-      toast.error('Failed to report property');
+      console.error("Error reporting post:", err);
+      toast.error("Failed to report property");
     }
   };
 
@@ -710,44 +781,47 @@ const DemoModeration = () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
-      if (flagFilters.type !== 'all') params.append('type', flagFilters.type);
-      if (flagFilters.status !== 'all') params.append('status', flagFilters.status);
+      if (flagFilters.type !== "all") params.append("type", flagFilters.type);
+      if (flagFilters.status !== "all")
+        params.append("status", flagFilters.status);
 
-      const response = await apiRequest.get(`/posts/flagged?${params.toString()}`);
+      const response = await apiRequest.get(
+        `/posts/flagged?${params.toString()}`
+      );
       // Only show items with flagStatus === 'pending' OR reportedBy is a non-empty array
       const filtered = (response.data.data || []).filter(
-        item =>
-          item.flagStatus === 'pending' ||
+        (item) =>
+          item.flagStatus === "pending" ||
           (Array.isArray(item.reportedBy) && item.reportedBy.length > 0)
       );
       setFlaggedItems(filtered);
       setLoading(false);
     } catch (err) {
-      console.error('Error fetching flagged items:', err);
-      toast.error('Failed to load flagged items');
+      console.error("Error fetching flagged items:", err);
+      toast.error("Failed to load flagged items");
       setLoading(false);
     }
   };
 
   // Approve a flagged item
-  const handleFlagActionApprove = async (id) => { 
+  const handleFlagActionApprove = async (id) => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You want to approve this property?",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
+      confirmButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
-      const reason = prompt('Enter flag reason:');
+      const reason = prompt("Enter flag reason:");
       if (!reason) return;
-      await apiRequest.put(`/posts/${id}/flag/approve`, { flagReason: reason, });  
+      await apiRequest.put(`/posts/${id}/flag/approve`, { flagReason: reason });
       Swal.fire({
-        icon: 'success',
-        title: 'Success!',
-        text: 'Property approved successfully',
+        icon: "success",
+        title: "Success!",
+        text: "Property approved successfully",
         timer: 1500,
-        showConfirmButton: false
+        showConfirmButton: false,
       });
       fetchFlaggedItems();
     }
@@ -774,33 +848,36 @@ const DemoModeration = () => {
 
   useEffect(() => {
     if (showCreateModal) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [showCreateModal]);
 
   useEffect(() => {
-    if (activeTab === 'reviews') fetchReviews();
+    if (activeTab === "reviews") fetchReviews();
   }, [activeTab]);
 
   useEffect(() => {
-    if (activeTab === 'logs') fetchLogs();
+    if (activeTab === "logs") fetchLogs();
   }, [activeTab]);
 
   // Add this helper and pagination logic after your fetch functions:
   const getCurrentData = () => {
-    if (activeTab === 'listings' || activeTab === 'flagged') return posts;
-    if (activeTab === 'reviews') return reviews;
-    if (activeTab === 'logs') return logs;
+    if (activeTab === "listings" || activeTab === "flagged") return posts;
+    if (activeTab === "reviews") return reviews;
+    if (activeTab === "logs") return logs;
     return [];
   };
   const currentData = getCurrentData();
   const totalPages = Math.ceil(currentData.length / pageSize);
-  const paginatedData = currentData.slice((page - 1) * pageSize, page * pageSize);
+  const paginatedData = currentData.slice(
+    (page - 1) * pageSize,
+    page * pageSize
+  );
 
   if (loading && posts.length === 0) {
     return (
@@ -811,11 +888,7 @@ const DemoModeration = () => {
   }
 
   if (error && posts.length === 0) {
-    return (
-      <div className="text-center text-[#E91D24] p-4">
-        {error}
-      </div>
-    );
+    return <div className="text-center text-[#E91D24] p-4">{error}</div>;
   }
 
   return (
@@ -828,10 +901,11 @@ const DemoModeration = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`${activeTab === tab.id
-                ? 'border-[#4C924D] text-[#4C924D]'
-                : 'border-transparent text-[#416577]/60 hover:text-[#416577] hover:border-[#416577]/30'
-                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}
+              className={`${
+                activeTab === tab.id
+                  ? "border-[#4C924D] text-[#4C924D]"
+                  : "border-transparent text-[#416577]/60 hover:text-[#416577] hover:border-[#416577]/30"
+              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}
             >
               <tab.icon className="h-5 w-5 mr-2" />
               {tab.name}
@@ -890,7 +964,7 @@ const DemoModeration = () => {
       </div>
 
       {/* Content Area */}
-      {activeTab === 'listings' && (
+      {activeTab === "listings" && (
         <div className="bg-white rounded-lg shadow">
           <div className="px-4 py-5 sm:px-6">
             <h3 className="text-lg leading-6 font-medium text-[#416577]">
@@ -905,32 +979,59 @@ const DemoModeration = () => {
                     <th className="px-4 py-2 text-center">
                       <input
                         type="checkbox"
-                        checked={selectedPosts.length === posts.length && posts.length > 0}
+                        checked={
+                          selectedPosts.length === posts.length &&
+                          posts.length > 0
+                        }
                         onChange={handleSelectAll}
                       />
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       Listing
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       Type
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       City
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       Price
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       Status
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       Flag/Report
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       Date
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                    <th
+                      scope="col"
+                      className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                    >
                       Actions
                     </th>
                   </tr>
@@ -938,11 +1039,15 @@ const DemoModeration = () => {
                 <tbody className="bg-white divide-y divide-[#416577]/20">
                   {loading ? (
                     <tr>
-                      <td colSpan={8} className="text-center py-8">Loading...</td>
+                      <td colSpan={8} className="text-center py-8">
+                        Loading...
+                      </td>
                     </tr>
                   ) : paginatedData.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="text-center py-8">No listings found.</td>
+                      <td colSpan={8} className="text-center py-8">
+                        No listings found.
+                      </td>
                     </tr>
                   ) : (
                     paginatedData.map((post) => (
@@ -955,10 +1060,18 @@ const DemoModeration = () => {
                           />
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm font-medium text-[#416577]">{post.title}</div>
+                          <div className="text-sm font-medium text-[#416577]">
+                            {post.title}
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${post.type === 'buy' ? 'bg-[#4C924D]/10 text-[#4C924D]' : 'bg-[#E1C521]/10 text-black '}`} >
+                          <span
+                            className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                              post.type === "buy"
+                                ? "bg-[#4C924D]/10 text-[#4C924D]"
+                                : "bg-[#E1C521]/10 text-black "
+                            }`}
+                          >
                             {post.type}
                           </span>
                         </td>
@@ -969,17 +1082,26 @@ const DemoModeration = () => {
                           ${post.price?.toLocaleString()}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${post.status === 'approved' ? 'bg-[#4C924D]/10 text-[#4C924D]' : post.status === 'suspended'
-                            ? 'bg-[#E91D24]/10 text-[#E91D24]'
-                            : post.status === 'archived'
-                              ? 'bg-[#416577]/10 text-[#416577]'
-                              : 'bg-[#E1C521]/10 text-[#E1C521]'
-                            }`}>
-                            {post.status || 'Active'}
+                          <span
+                            className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                              post.status === "approved"
+                                ? "bg-[#4C924D]/10 text-[#4C924D]"
+                                : post.status === "suspended"
+                                ? "bg-[#E91D24]/10 text-[#E91D24]"
+                                : post.status === "archived"
+                                ? "bg-[#416577]/10 text-[#416577]"
+                                : "bg-[#E1C521]/10 text-[#E1C521]"
+                            }`}
+                          >
+                            {post.status || "Active"}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-[#416577]/60">
-                          {post.aiFlagged ? 'Flagged' : post.reportedBy?.length > 0 ? 'Reported' : 'None'}
+                          {post.aiFlagged
+                            ? "Flagged"
+                            : post.reportedBy?.length > 0
+                            ? "Reported"
+                            : "None"}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-[#416577]/60">
                           {new Date(post.createdAt).toLocaleDateString()}
@@ -1050,7 +1172,7 @@ const DemoModeration = () => {
         </div>
       )}
 
-      {activeTab === 'flagged' && (
+      {activeTab === "flagged" && (
         <div className="bg-white rounded-lg shadow">
           <div className="p-4">
             <div className="flex justify-between items-center mb-4">
@@ -1058,7 +1180,9 @@ const DemoModeration = () => {
               <div className="flex gap-4">
                 <select
                   value={flagFilters.type}
-                  onChange={e => setFlagFilters(f => ({ ...f, type: e.target.value }))}
+                  onChange={(e) =>
+                    setFlagFilters((f) => ({ ...f, type: e.target.value }))
+                  }
                   className="border rounded px-2 py-1"
                 >
                   <option value="all">All Types</option>
@@ -1067,7 +1191,9 @@ const DemoModeration = () => {
                 </select>
                 <select
                   value={flagFilters.status}
-                  onChange={e => setFlagFilters(f => ({ ...f, status: e.target.value }))}
+                  onChange={(e) =>
+                    setFlagFilters((f) => ({ ...f, status: e.target.value }))
+                  }
                   className="border rounded px-2 py-1"
                 >
                   <option value="all">All Status</option>
@@ -1079,38 +1205,80 @@ const DemoModeration = () => {
             <table className="min-w-full">
               <thead className="bg-[#416577]/5">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Type</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Content</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Reason</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Flagged By</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Status</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Actions</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Report</th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Type
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Content
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Reason
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Flagged By
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Actions
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Report
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-8">Loading...</td>
+                    <td colSpan={7} className="text-center py-8">
+                      Loading...
+                    </td>
                   </tr>
                 ) : flaggedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-8">No flagged items found.</td>
+                    <td colSpan={7} className="text-center py-8">
+                      No flagged items found.
+                    </td>
                   </tr>
                 ) : (
-                  flaggedItems.map(item => (
+                  flaggedItems.map((item) => (
                     <tr key={item.id} className="border-t">
                       <td className="px-4 py-2">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${item.aiFlagged
-                          ? 'bg-purple-100 text-purple-800'
-                          : 'bg-red-100 text-red-800'
-                          }`}>
+                        <span
+                          className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${
+                            item.aiFlagged
+                              ? "bg-purple-100 text-purple-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
                           {item.aiFlagged ? (
                             <ExclamationTriangleIcon className="h-4 w-4 mr-1" />
                           ) : (
                             <FlagIcon className="h-4 w-4 mr-1" />
                           )}
-                          {item.aiFlagged ? 'AI Flagged' : 'User Reported'}
+                          {item.aiFlagged ? "AI Flagged" : "User Reported"}
                         </span>
                       </td>
                       <td className="px-4 py-2">
@@ -1124,21 +1292,27 @@ const DemoModeration = () => {
                         </div>
                       </td>
                       <td className="px-4 py-2 text-sm text-[#416577]">
-                        {item.reportedBy?.length > 0 ? `${item.reportedBy.length} users` : 'System'}
+                        {item.reportedBy?.length > 0
+                          ? `${item.reportedBy.length} users`
+                          : "System"}
                       </td>
                       <td className="px-4 py-2">
-                        <span className={`px-2 py-1 rounded-full text-xs ${item.flagStatus === 'pending'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : item.flagStatus === 'approved'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800' 
-                          }`}>
-                          {item.flagStatus || 'pending'}
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs ${
+                            item.flagStatus === "pending"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : item.flagStatus === "approved"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {item.flagStatus || "pending"}
                         </span>
                       </td>
                       <td className="px-4 py-2">
                         <div className="flex space-x-2">
-                          {(!item.flagStatus || item.flagStatus === 'pending') && (
+                          {(!item.flagStatus ||
+                            item.flagStatus === "pending") && (
                             <>
                               <button
                                 onClick={() => handleFlagActionApprove(item.id)}
@@ -1156,7 +1330,8 @@ const DemoModeration = () => {
                           >
                             <PencilIcon className="h-5 w-5" />
                           </button>
-                          <button onClick={() => handleDeletePost(item.id)}
+                          <button
+                            onClick={() => handleDeletePost(item.id)}
                             className="text-red-600 hover:text-red-800"
                             title="Delete"
                           >
@@ -1186,7 +1361,7 @@ const DemoModeration = () => {
       {showCreateModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40"
-          style={{ overflowY: 'auto' }}
+          style={{ overflowY: "auto" }}
           onClick={() => setShowCreateModal(false)}
           tabIndex={-1}
           aria-modal="true"
@@ -1194,10 +1369,12 @@ const DemoModeration = () => {
         >
           <div
             className="relative bg-white rounded-lg shadow-xl max-w-7xl w-full mx-4 my-8 flex flex-col max-h-[90vh] overflow-y-auto"
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center px-6 py-4 border-b sticky top-0 bg-white z-10">
-              <h2 className="text-xl font-semibold text-[#416577]">Add New Property</h2>
+              <h2 className="text-xl font-semibold text-[#416577]">
+                Add New Property
+              </h2>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="text-gray-400 hover:text-gray-500"
@@ -1218,7 +1395,9 @@ const DemoModeration = () => {
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-semibold text-[#416577]">Edit Property</h2>
+              <h2 className="text-2xl font-semibold text-[#416577]">
+                Edit Property
+              </h2>
               <button
                 onClick={() => {
                   setIsEditing(false);
@@ -1232,7 +1411,12 @@ const DemoModeration = () => {
             <form onSubmit={handleUpdatePost} className="space-y-6">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title</label>
+                  <label
+                    htmlFor="title"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Title
+                  </label>
                   <input
                     type="text"
                     name="title"
@@ -1244,7 +1428,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="price" className="block text-sm font-medium text-gray-700">Price</label>
+                  <label
+                    htmlFor="price"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Price
+                  </label>
                   <input
                     type="number"
                     name="price"
@@ -1256,7 +1445,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="address" className="block text-sm font-medium text-[#416577]">Address</label>
+                  <label
+                    htmlFor="address"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Address
+                  </label>
                   <input
                     type="text"
                     name="address"
@@ -1268,7 +1462,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="city" className="block text-sm font-medium text-[#416577]">City</label>
+                  <label
+                    htmlFor="city"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    City
+                  </label>
                   <input
                     type="text"
                     name="city"
@@ -1280,7 +1479,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="type" className="block text-sm font-medium text-[#416577]">Type</label>
+                  <label
+                    htmlFor="type"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Type
+                  </label>
                   <select
                     name="type"
                     id="type"
@@ -1294,7 +1498,12 @@ const DemoModeration = () => {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="property" className="block text-sm font-medium text-[#416577]">Property Type</label>
+                  <label
+                    htmlFor="property"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Property Type
+                  </label>
                   <select
                     name="property"
                     id="property"
@@ -1309,7 +1518,12 @@ const DemoModeration = () => {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="bedrooms" className="block text-sm font-medium text-[#416577]">Bedrooms</label>
+                  <label
+                    htmlFor="bedrooms"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Bedrooms
+                  </label>
                   <input
                     type="number"
                     name="bedrooms"
@@ -1321,7 +1535,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="bathrooms" className="block text-sm font-medium text-[#416577]">Bathrooms</label>
+                  <label
+                    htmlFor="bathrooms"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Bathrooms
+                  </label>
                   <input
                     type="number"
                     name="bathrooms"
@@ -1333,7 +1552,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="size" className="block text-sm font-medium text-[#416577]">Size (sqft)</label>
+                  <label
+                    htmlFor="size"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Size (sqft)
+                  </label>
                   <input
                     type="number"
                     name="size"
@@ -1345,7 +1569,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="latitude" className="block text-sm font-medium text-[#416577]">Latitude</label>
+                  <label
+                    htmlFor="latitude"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Latitude
+                  </label>
                   <input
                     type="text"
                     name="latitude"
@@ -1357,7 +1586,12 @@ const DemoModeration = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="longitude" className="block text-sm font-medium text-[#416577]">Longitude</label>
+                  <label
+                    htmlFor="longitude"
+                    className="block text-sm font-medium text-[#416577]"
+                  >
+                    Longitude
+                  </label>
                   <input
                     type="text"
                     name="longitude"
@@ -1385,7 +1619,7 @@ const DemoModeration = () => {
                   disabled={loading}
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#4C924D] hover:bg-[#4C924D]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4C924D] disabled:opacity-50"
                 >
-                  {loading ? 'Saving...' : 'Save Changes'}
+                  {loading ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </form>
@@ -1397,7 +1631,9 @@ const DemoModeration = () => {
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold text-[#416577]">Delete Property</h2>
+              <h2 className="text-xl font-semibold text-[#416577]">
+                Delete Property
+              </h2>
               <button
                 onClick={() => setShowDeleteModal(false)}
                 className="text-gray-400 hover:text-gray-500"
@@ -1405,7 +1641,9 @@ const DemoModeration = () => {
                 <XMarkIcon className="h-6 w-6" />
               </button>
             </div>
-            <p className="text-gray-600 mb-4">Are you sure you want to delete this property?</p>
+            <p className="text-gray-600 mb-4">
+              Are you sure you want to delete this property?
+            </p>
             <div className="mt-6 flex justify-end space-x-3">
               <button
                 type="button"
@@ -1431,19 +1669,26 @@ const DemoModeration = () => {
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <h2 className="text-xl font-semibold mb-4">Edit Review</h2>
-            <form onSubmit={async e => {
-              e.preventDefault();
-              await apiRequest.put(`/review/${editingReview.id}/edit`, reviewForm);
-              setIsEditingReview(false);
-              setEditingReview(null);
-              fetchReviews();
-            }}>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await apiRequest.put(
+                  `/review/${editingReview.id}/edit`,
+                  reviewForm
+                );
+                setIsEditingReview(false);
+                setEditingReview(null);
+                fetchReviews();
+              }}
+            >
               <div className="mb-2">
                 <label className="block text-sm font-medium">Content</label>
                 <textarea
                   className="w-full border rounded p-2"
                   value={reviewForm.content}
-                  onChange={e => setReviewForm(f => ({ ...f, content: e.target.value }))}
+                  onChange={(e) =>
+                    setReviewForm((f) => ({ ...f, content: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -1455,13 +1700,29 @@ const DemoModeration = () => {
                   max={5}
                   className="w-full border rounded p-2"
                   value={reviewForm.rating}
-                  onChange={e => setReviewForm(f => ({ ...f, rating: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    setReviewForm((f) => ({
+                      ...f,
+                      rating: Number(e.target.value),
+                    }))
+                  }
                   required
                 />
               </div>
               <div className="flex justify-end space-x-2">
-                <button type="button" onClick={() => setIsEditingReview(false)} className="px-3 py-1 bg-gray-200 rounded">Cancel</button>
-                <button type="submit" className="px-3 py-1 bg-[#4C924D] text-white rounded">Save</button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingReview(false)}
+                  className="px-3 py-1 bg-gray-200 rounded"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3 py-1 bg-[#4C924D] text-white rounded"
+                >
+                  Save
+                </button>
               </div>
             </form>
           </div>
@@ -1469,39 +1730,70 @@ const DemoModeration = () => {
       )}
 
       {/* Audit Logs Tab */}
-      {activeTab === 'logs' && (
+      {activeTab === "logs" && (
         <div className="bg-white rounded-lg shadow">
           <div className="p-4">
             <h2 className="text-lg font-semibold mb-4">Audit Logs</h2>
             <table className="min-w-full">
               <thead className="bg-[#416577]/5">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Time</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >User</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Action</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Reason</th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Time
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    User
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Action
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Reason
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {logsLoading ? (
                   <tr>
-                    <td colSpan={4} className="text-center py-8">Loading...</td>
+                    <td colSpan={4} className="text-center py-8">
+                      Loading...
+                    </td>
                   </tr>
                 ) : logs.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="text-center py-8">No audit logs found.</td>
+                    <td colSpan={4} className="text-center py-8">
+                      No audit logs found.
+                    </td>
                   </tr>
                 ) : (
-                  logs.map(log => (
+                  logs.map((log) => (
                     <tr key={log.id} className="border-t">
                       <td className="px-4 py-2 text-sm text-gray-600">
-                        {log.createdAt ? new Date(log.createdAt).toLocaleString() : ''}
+                        {log.createdAt
+                          ? new Date(log.createdAt).toLocaleString()
+                          : ""}
                       </td>
                       <td className="px-4 py-2 text-sm">
-                        {log.user?.username || log.user?.email || log.userId || 'System'}
+                        {log.user?.username ||
+                          log.user?.email ||
+                          log.userId ||
+                          "System"}
                       </td>
                       <td className="px-4 py-2 text-sm">{log.action}</td>
-                      <td className="px-4 py-2 text-sm text-gray-500">{log.reason || '-'}</td>
+                      <td className="px-4 py-2 text-sm text-gray-500">
+                        {log.reason || "-"}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -1512,34 +1804,66 @@ const DemoModeration = () => {
       )}
 
       {/* Review Moderation Tab */}
-      {activeTab === 'reviews' && (
+      {activeTab === "reviews" && (
         <div className="bg-white rounded-lg shadow">
           <div className="p-4">
             <h2 className="text-lg font-semibold mb-4">Review Moderation</h2>
             <table className="min-w-full">
               <thead className="bg-[#416577]/5">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Reviewer</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Property</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Rating</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Content</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Date</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider" >Actions</th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Reviewer
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Property
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Rating
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Content
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Date
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {reviews.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center py-8">No reviews found.</td>
+                    <td colSpan={6} className="text-center py-8">
+                      No reviews found.
+                    </td>
                   </tr>
                 ) : (
-                  reviews.map(review => (
+                  reviews.map((review) => (
                     <tr key={review.id} className="border-t">
                       <td className="px-4 py-2 text-sm">
-                        {review.user?.username || review.userId || 'Unknown'}
+                        {review.user?.username || review.userId || "Unknown"}
                       </td>
                       <td className="px-4 py-2 text-sm">
-                        {review.post?.title || review.postId || 'Unknown'}
+                        {review.post?.title || review.postId || "Unknown"}
                       </td>
                       <td className="px-4 py-2 text-sm">
                         <span className="inline-block bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">
@@ -1550,7 +1874,9 @@ const DemoModeration = () => {
                         {review.content}
                       </td>
                       <td className="px-4 py-2 text-sm text-gray-500">
-                        {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ''}
+                        {review.createdAt
+                          ? new Date(review.createdAt).toLocaleDateString()
+                          : ""}
                       </td>
                       <td className="px-4 py-2 text-sm">
                         <button
@@ -1558,7 +1884,10 @@ const DemoModeration = () => {
                           onClick={() => {
                             setIsEditingReview(true);
                             setEditingReview(review);
-                            setReviewForm({ content: review.content, rating: review.rating });
+                            setReviewForm({
+                              content: review.content,
+                              rating: review.rating,
+                            });
                           }}
                         >
                           Edit
@@ -1566,8 +1895,12 @@ const DemoModeration = () => {
                         <button
                           className="text-red-600 hover:underline"
                           onClick={async () => {
-                            if (window.confirm('Are you sure you want to delete this review?')) {
-                              console.log('Deleting review:', review.id);
+                            if (
+                              window.confirm(
+                                "Are you sure you want to delete this review?"
+                              )
+                            ) {
+                              console.log("Deleting review:", review.id);
                               await apiRequest.delete(`/review/${review.id}`);
                               fetchReviews();
                             }
@@ -1594,21 +1927,47 @@ const DemoModeration = () => {
           <span className="text-sm text-gray-600">Rows per page:</span>
           <select
             value={pageSize}
-            onChange={e => setPageSize(Number(e.target.value))}
+            onChange={(e) => setPageSize(Number(e.target.value))}
             className="border border-gray-300 rounded px-2 py-1 text-sm"
           >
-            {PAGE_SIZE_OPTIONS.map(size => (
-              <option key={size} value={size}>{size}</option>
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
             ))}
           </select>
-          <button className="px-2 py-1 rounded border text-sm" disabled={page === 1} onClick={() => setPage(1)}>First</button>
-          <button className="px-2 py-1 rounded border text-sm" disabled={page === 1} onClick={() => setPage(page - 1)}>Prev</button>
-          <button className="px-2 py-1 rounded border text-sm" disabled={page === totalPages} onClick={() => setPage(page + 1)}>Next</button>
-          <button className="px-2 py-1 rounded border text-sm" disabled={page === totalPages} onClick={() => setPage(totalPages)}>Last</button>
+          <button
+            className="px-2 py-1 rounded border text-sm"
+            disabled={page === 1}
+            onClick={() => setPage(1)}
+          >
+            First
+          </button>
+          <button
+            className="px-2 py-1 rounded border text-sm"
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+          >
+            Prev
+          </button>
+          <button
+            className="px-2 py-1 rounded border text-sm"
+            disabled={page === totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </button>
+          <button
+            className="px-2 py-1 rounded border text-sm"
+            disabled={page === totalPages}
+            onClick={() => setPage(totalPages)}
+          >
+            Last
+          </button>
         </div>
       </div>
     </div>
-  )
+  );
 };
 
 export default DemoModeration;

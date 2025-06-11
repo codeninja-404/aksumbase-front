@@ -10,8 +10,6 @@ import CountrySwitcher from "./CountrySwitcher";
 import GoogleTranslate from "./GoogleTranslate";
 
 const Footer = () => {
-
-
   const sitemapLinks = [
     {
       title: "Buy & Rent",

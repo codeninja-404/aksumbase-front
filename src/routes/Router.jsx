@@ -2,13 +2,16 @@ import { createBrowserRouter } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import TermsOfUse from "../pages/TermsOfUse";
-import PrivacyPolicy from "../pages/PrivacyPolicy";
+import PrivacyPolicys from "../pages/PrivacyPolicys";
 import Press from "../pages/Press";
 import Blog from "../pages/Blog";
 import Guides from "../pages/Guides";
 import Tips from "../pages/Tips";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
+import PressManagement from "../features/admin/press/PressManagement";
+import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
+import BlogManagement from "../features/admin/blog/BlogManagement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -164,7 +167,7 @@ export const router = createBrowserRouter([
         path: "privacy",
         element: (
           <SuspenseWrapper>
-            <PrivacyPolicy />
+            <PrivacyPolicys />
           </SuspenseWrapper>
         ),
       },
@@ -320,6 +323,31 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <UserManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "press",
+        element: (
+          <SuspenseWrapper>
+            <PressManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "marketanalysis",
+        element: (
+          <SuspenseWrapper>
+            <MarketAnalysisManage />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "blogmanagement",
+
+        element: (
+          <SuspenseWrapper>
+            <BlogManagement />
           </SuspenseWrapper>
         ),
       },

@@ -1,56 +1,56 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 const UserAccounts = () => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [userType, setUserType] = useState('all');
-  const [status, setStatus] = useState('all');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [userType, setUserType] = useState("all");
+  const [status, setStatus] = useState("all");
   const [selectedUsers, setSelectedUsers] = useState([]);
 
   // Mock data for users
   const users = [
     {
       id: 1,
-      name: 'John Smith',
-      email: 'john.smith@example.com',
-      type: 'buyer',
-      status: 'active',
-      joinDate: '2024-01-15',
-      lastLogin: '2024-03-15T10:30:00',
+      name: "John Smith",
+      email: "john.smith@example.com",
+      type: "buyer",
+      status: "active",
+      joinDate: "2024-01-15",
+      lastLogin: "2024-03-15T10:30:00",
       verified: true,
     },
     {
       id: 2,
-      name: 'Sarah Johnson',
-      email: 'sarah.j@example.com',
-      type: 'seller',
-      status: 'inactive',
-      joinDate: '2024-02-01',
-      lastLogin: '2024-03-10T15:45:00',
+      name: "Sarah Johnson",
+      email: "sarah.j@example.com",
+      type: "seller",
+      status: "inactive",
+      joinDate: "2024-02-01",
+      lastLogin: "2024-03-10T15:45:00",
       verified: true,
     },
     {
       id: 3,
-      name: 'Michael Brown',
-      email: 'michael.b@example.com',
-      type: 'agent',
-      status: 'suspended',
-      joinDate: '2024-01-20',
-      lastLogin: '2024-03-14T09:15:00',
+      name: "Michael Brown",
+      email: "michael.b@example.com",
+      type: "agent",
+      status: "suspended",
+      joinDate: "2024-01-20",
+      lastLogin: "2024-03-14T09:15:00",
       verified: true,
     },
   ];
 
   const handleAction = (action, userId) => {
-    console.log('Action:', action, 'User:', userId);
+    console.log("Action:", action, "User:", userId);
     // Implement action handling logic here
   };
 
   const handleBulkAction = (action) => {
     if (selectedUsers.length === 0) {
-      alert('Please select users to perform this action');
+      alert("Please select users to perform this action");
       return;
     }
-    console.log('Bulk action:', action, 'Users:', selectedUsers);
+    console.log("Bulk action:", action, "Users:", selectedUsers);
     // Implement bulk action handling logic here
   };
 
@@ -64,14 +64,14 @@ const UserAccounts = () => {
 
   const getStatusBadgeClass = (status) => {
     switch (status) {
-      case 'active':
-        return 'bg-green-100 text-green-800';
-      case 'inactive':
-        return 'bg-gray-100 text-gray-800';
-      case 'suspended':
-        return 'bg-red-100 text-red-800';
+      case "active":
+        return "bg-green-100 text-green-800";
+      case "inactive":
+        return "bg-gray-100 text-gray-800";
+      case "suspended":
+        return "bg-red-100 text-red-800";
       default:
-        return 'bg-gray-100 text-gray-800';
+        return "bg-gray-100 text-gray-800";
     }
   };
 
@@ -82,19 +82,19 @@ const UserAccounts = () => {
         <h1 className="text-2xl font-bold text-gray-900">User Accounts</h1>
         <div className="flex space-x-2">
           <button
-            onClick={() => handleBulkAction('activate')}
+            onClick={() => handleBulkAction("activate")}
             className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
           >
             Activate Selected
           </button>
           <button
-            onClick={() => handleBulkAction('suspend')}
+            onClick={() => handleBulkAction("suspend")}
             className="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700"
           >
             Suspend Selected
           </button>
           <button
-            onClick={() => handleBulkAction('delete')}
+            onClick={() => handleBulkAction("delete")}
             className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
           >
             Delete Selected
@@ -156,7 +156,7 @@ const UserAccounts = () => {
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 <input
                   type="checkbox"
                   onChange={(e) =>
@@ -167,19 +167,19 @@ const UserAccounts = () => {
                   className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                 />
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 User
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Type
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Join Date
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
@@ -224,19 +224,19 @@ const UserAccounts = () => {
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                   <button
-                    onClick={() => handleAction('view', user.id)}
+                    onClick={() => handleAction("view", user.id)}
                     className="text-blue-600 hover:text-blue-900"
                   >
                     View
                   </button>
                   <button
-                    onClick={() => handleAction('edit', user.id)}
+                    onClick={() => handleAction("edit", user.id)}
                     className="text-indigo-600 hover:text-indigo-900"
                   >
                     Edit
                   </button>
                   <button
-                    onClick={() => handleAction('delete', user.id)}
+                    onClick={() => handleAction("delete", user.id)}
                     className="text-red-600 hover:text-red-900"
                   >
                     Delete
@@ -261,8 +261,8 @@ const UserAccounts = () => {
             <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-gray-700">
-                  Showing <span className="font-medium">1</span> to{' '}
-                  <span className="font-medium">10</span> of{' '}
+                  Showing <span className="font-medium">1</span> to{" "}
+                  <span className="font-medium">10</span> of{" "}
                   <span className="font-medium">20</span> results
                 </p>
               </div>
@@ -293,4 +293,4 @@ const UserAccounts = () => {
   );
 };
 
-export default UserAccounts; 
+export default UserAccounts;

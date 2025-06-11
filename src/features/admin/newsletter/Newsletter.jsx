@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   EnvelopeIcon,
   UserGroupIcon,
@@ -8,46 +8,52 @@ import {
   PencilIcon,
   TrashIcon,
   ArchiveBoxIcon,
-} from '@heroicons/react/24/outline';
+} from "@heroicons/react/24/outline";
 
 const Newsletter = () => {
-  const [activeTab, setActiveTab] = useState('builder');
+  const [activeTab, setActiveTab] = useState("builder");
 
   const tabs = [
-    { id: 'builder', name: 'Newsletter Builder' },
-    { id: 'segments', name: 'User Segments' },
-    { id: 'analytics', name: 'Campaign Analytics' },
-    { id: 'notifications', name: 'System Notifications' },
+    { id: "builder", name: "Newsletter Builder" },
+    { id: "segments", name: "User Segments" },
+    { id: "analytics", name: "Campaign Analytics" },
+    { id: "notifications", name: "System Notifications" },
   ];
 
   const filters = {
-    status: ['All Status', 'Draft', 'Scheduled', 'Sent', 'Archived'],
-    type: ['All Types', 'Weekly Listings', 'Market Trends', 'New Agents', 'Promo Offers'],
-    segment: ['All Segments', 'Buyers', 'Sellers', 'Agents', 'Landlords'],
+    status: ["All Status", "Draft", "Scheduled", "Sent", "Archived"],
+    type: [
+      "All Types",
+      "Weekly Listings",
+      "Market Trends",
+      "New Agents",
+      "Promo Offers",
+    ],
+    segment: ["All Segments", "Buyers", "Sellers", "Agents", "Landlords"],
   };
 
   const sampleNewsletters = [
     {
       id: 1,
-      title: 'Weekly Property Digest',
-      type: 'Weekly Listings',
-      segment: 'Buyers',
-      status: 'Scheduled',
-      date: '2024-04-15',
+      title: "Weekly Property Digest",
+      type: "Weekly Listings",
+      segment: "Buyers",
+      status: "Scheduled",
+      date: "2024-04-15",
       recipients: 1250,
-      openRate: '45%',
-      clickRate: '12%',
+      openRate: "45%",
+      clickRate: "12%",
     },
     {
       id: 2,
-      title: 'Market Trends Report',
-      type: 'Market Trends',
-      segment: 'Agents',
-      status: 'Draft',
-      date: '2024-04-16',
+      title: "Market Trends Report",
+      type: "Market Trends",
+      segment: "Agents",
+      status: "Draft",
+      date: "2024-04-16",
       recipients: 0,
-      openRate: '0%',
-      clickRate: '0%',
+      openRate: "0%",
+      clickRate: "0%",
     },
     // Add more sample newsletters as needed
   ];
@@ -56,7 +62,9 @@ const Newsletter = () => {
     <div className="space-y-6">
       {/* Header with Create Button */}
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">Newsletter & Communications</h2>
+        <h2 className="text-2xl font-bold text-gray-900">
+          Newsletter & Communications
+        </h2>
         <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
           <PlusIcon className="h-5 w-5 mr-2" />
           Create New Newsletter
@@ -72,8 +80,8 @@ const Newsletter = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`${
                 activeTab === tab.id
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? "border-indigo-500 text-indigo-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
             >
               {tab.name}
@@ -87,7 +95,10 @@ const Newsletter = () => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {Object.entries(filters).map(([key, options]) => (
             <div key={key}>
-              <label htmlFor={key} className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor={key}
+                className="block text-sm font-medium text-gray-700"
+              >
                 {key.charAt(0).toUpperCase() + key.slice(1)}
               </label>
               <select
@@ -110,10 +121,10 @@ const Newsletter = () => {
       <div className="bg-white shadow rounded-lg">
         <div className="px-4 py-5 sm:px-6">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {activeTab === 'builder' && 'Newsletter Builder'}
-            {activeTab === 'segments' && 'User Segments'}
-            {activeTab === 'analytics' && 'Campaign Analytics'}
-            {activeTab === 'notifications' && 'System Notifications'}
+            {activeTab === "builder" && "Newsletter Builder"}
+            {activeTab === "segments" && "User Segments"}
+            {activeTab === "analytics" && "Campaign Analytics"}
+            {activeTab === "notifications" && "System Notifications"}
           </h3>
         </div>
         <div className="border-t border-gray-200">
@@ -121,25 +132,46 @@ const Newsletter = () => {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Title
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Type
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Segment
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Status
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Date
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Performance
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Actions
                   </th>
                 </tr>
@@ -148,7 +180,9 @@ const Newsletter = () => {
                 {sampleNewsletters.map((newsletter) => (
                   <tr key={newsletter.id}>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{newsletter.title}</div>
+                      <div className="text-sm font-medium text-gray-900">
+                        {newsletter.title}
+                      </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
@@ -159,13 +193,15 @@ const Newsletter = () => {
                       {newsletter.segment}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                        newsletter.status === 'Scheduled'
-                          ? 'bg-green-100 text-green-800'
-                          : newsletter.status === 'Draft'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-gray-100 text-gray-800'
-                      }`}>
+                      <span
+                        className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          newsletter.status === "Scheduled"
+                            ? "bg-green-100 text-green-800"
+                            : newsletter.status === "Draft"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
                         {newsletter.status}
                       </span>
                     </td>
@@ -173,9 +209,15 @@ const Newsletter = () => {
                       {newsletter.date}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">Recipients: {newsletter.recipients}</div>
-                      <div className="text-sm text-gray-900">Open Rate: {newsletter.openRate}</div>
-                      <div className="text-sm text-gray-900">Click Rate: {newsletter.clickRate}</div>
+                      <div className="text-sm text-gray-900">
+                        Recipients: {newsletter.recipients}
+                      </div>
+                      <div className="text-sm text-gray-900">
+                        Open Rate: {newsletter.openRate}
+                      </div>
+                      <div className="text-sm text-gray-900">
+                        Click Rate: {newsletter.clickRate}
+                      </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex space-x-2">
@@ -200,26 +242,40 @@ const Newsletter = () => {
 
       {/* Performance Summary */}
       <div className="bg-white shadow rounded-lg p-4">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Campaign Performance</h3>
+        <h3 className="text-lg font-medium text-gray-900 mb-4">
+          Campaign Performance
+        </h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
           <div className="bg-gray-50 p-4 rounded-lg">
-            <div className="text-sm font-medium text-gray-500">Total Recipients</div>
-            <div className="mt-1 text-2xl font-semibold text-gray-900">12,500</div>
+            <div className="text-sm font-medium text-gray-500">
+              Total Recipients
+            </div>
+            <div className="mt-1 text-2xl font-semibold text-gray-900">
+              12,500
+            </div>
             <div className="text-sm text-green-600">+15% from last month</div>
           </div>
           <div className="bg-gray-50 p-4 rounded-lg">
-            <div className="text-sm font-medium text-gray-500">Average Open Rate</div>
+            <div className="text-sm font-medium text-gray-500">
+              Average Open Rate
+            </div>
             <div className="mt-1 text-2xl font-semibold text-gray-900">45%</div>
             <div className="text-sm text-green-600">+5% from last month</div>
           </div>
           <div className="bg-gray-50 p-4 rounded-lg">
-            <div className="text-sm font-medium text-gray-500">Average Click Rate</div>
+            <div className="text-sm font-medium text-gray-500">
+              Average Click Rate
+            </div>
             <div className="mt-1 text-2xl font-semibold text-gray-900">12%</div>
             <div className="text-sm text-red-600">-2% from last month</div>
           </div>
           <div className="bg-gray-50 p-4 rounded-lg">
-            <div className="text-sm font-medium text-gray-500">Unsubscribe Rate</div>
-            <div className="mt-1 text-2xl font-semibold text-gray-900">0.8%</div>
+            <div className="text-sm font-medium text-gray-500">
+              Unsubscribe Rate
+            </div>
+            <div className="mt-1 text-2xl font-semibold text-gray-900">
+              0.8%
+            </div>
             <div className="text-sm text-green-600">-0.2% from last month</div>
           </div>
         </div>
@@ -228,4 +284,4 @@ const Newsletter = () => {
   );
 };
 
-export default Newsletter; 
+export default Newsletter;

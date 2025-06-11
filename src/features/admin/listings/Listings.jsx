@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { apiRequest } from '../../../lib/apiRequest';
+import { useState, useEffect } from "react";
+import { apiRequest } from "../../../lib/apiRequest";
 import {
   UserGroupIcon,
   HomeIcon,
@@ -9,10 +9,10 @@ import {
   PencilIcon,
   TrashIcon,
   ArchiveBoxIcon,
-} from '@heroicons/react/24/outline';
+} from "@heroicons/react/24/outline";
 
 const Listings = () => {
-  const [activeTab, setActiveTab] = useState('users');
+  const [activeTab, setActiveTab] = useState("users");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -20,14 +20,14 @@ const Listings = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await apiRequest.get('/users');
+        const response = await apiRequest.get("/users");
         if (response.data.success) {
           setUsers(response.data.data);
         }
         setLoading(false);
       } catch (err) {
-        console.error('Error fetching users:', err);
-        setError('Failed to load users');
+        console.error("Error fetching users:", err);
+        setError("Failed to load users");
         setLoading(false);
       }
     };
@@ -36,15 +36,15 @@ const Listings = () => {
   }, []);
 
   const tabs = [
-    { id: 'users', name: 'User Accounts', icon: UserGroupIcon },
-    { id: 'agents', name: 'Agent Directory', icon: HomeIcon },
-    { id: 'fsbo', name: 'FSBO Listings', icon: DocumentCheckIcon },
+    { id: "users", name: "User Accounts", icon: UserGroupIcon },
+    { id: "agents", name: "Agent Directory", icon: HomeIcon },
+    { id: "fsbo", name: "FSBO Listings", icon: DocumentCheckIcon },
   ];
 
   const filters = {
-    userType: ['All Types', 'Buyer', 'Seller', 'Agent'],
-    status: ['All Status', 'Active', 'Pending', 'Suspended'],
-    city: ['All Cities', 'Zurich', 'Geneva', 'Basel'],
+    userType: ["All Types", "Buyer", "Seller", "Agent"],
+    status: ["All Status", "Active", "Pending", "Suspended"],
+    city: ["All Cities", "Zurich", "Geneva", "Basel"],
   };
 
   if (loading) {
@@ -56,11 +56,7 @@ const Listings = () => {
   }
 
   if (error) {
-    return (
-      <div className="text-center text-[#E91D24] p-4">
-        {error}
-      </div>
-    );
+    return <div className="text-center text-[#E91D24] p-4">{error}</div>;
   }
 
   return (
@@ -74,8 +70,8 @@ const Listings = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`${
                 activeTab === tab.id
-                  ? 'border-[#4C924D] text-[#4C924D]'
-                  : 'border-transparent text-[#416577]/60 hover:text-[#416577] hover:border-[#416577]/30'
+                  ? "border-[#4C924D] text-[#4C924D]"
+                  : "border-transparent text-[#416577]/60 hover:text-[#416577] hover:border-[#416577]/30"
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}
             >
               <tab.icon className="h-5 w-5 mr-2" />
@@ -90,7 +86,10 @@ const Listings = () => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {Object.entries(filters).map(([key, options]) => (
             <div key={key}>
-              <label htmlFor={key} className="block text-sm font-medium text-[#416577]">
+              <label
+                htmlFor={key}
+                className="block text-sm font-medium text-[#416577]"
+              >
                 {key.charAt(0).toUpperCase() + key.slice(1)}
               </label>
               <select
@@ -113,9 +112,9 @@ const Listings = () => {
       <div className="bg-white shadow rounded-lg">
         <div className="px-4 py-5 sm:px-6">
           <h3 className="text-lg leading-6 font-medium text-[#416577]">
-            {activeTab === 'users' && 'User Accounts'}
-            {activeTab === 'agents' && 'Agent Directory'}
-            {activeTab === 'fsbo' && 'FSBO Listings'}
+            {activeTab === "users" && "User Accounts"}
+            {activeTab === "agents" && "Agent Directory"}
+            {activeTab === "fsbo" && "FSBO Listings"}
           </h3>
         </div>
         <div className="border-t border-[#416577]/20">
@@ -123,16 +122,28 @@ const Listings = () => {
             <table className="min-w-full divide-y divide-[#416577]/20">
               <thead className="bg-[#416577]/5">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
                     User
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
                     Email
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
                     Created At
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-[#416577] uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 text-left text-xs font-medium text-[#416577] uppercase tracking-wider"
+                  >
                     Actions
                   </th>
                 </tr>
@@ -144,17 +155,19 @@ const Listings = () => {
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10">
                           {user.avatar ? (
-                            <img 
-                              src={user.avatar} 
+                            <img
+                              src={user.avatar}
                               alt={user.username}
-                              className="h-10 w-10 rounded-full" 
+                              className="h-10 w-10 rounded-full"
                             />
                           ) : (
                             <UserGroupIcon className="h-10 w-10 text-[#416577]/40" />
                           )}
                         </div>
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-[#416577]">{user.username}</div>
+                          <div className="text-sm font-medium text-[#416577]">
+                            {user.username}
+                          </div>
                         </div>
                       </div>
                     </td>
