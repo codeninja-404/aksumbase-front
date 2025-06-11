@@ -1067,7 +1067,7 @@ const Buy = () => {
         />
       )}
       <div className="flex h-[calc(100vh-80px)]">
-        <div className="w-1/2 h-full top-[80px] relative">
+        <div className="w-1/2 h-full sticky top-[80px] ">
           <GoogleMapComponent
             properties={properties}
             showLayers={showLayers}
@@ -1077,7 +1077,7 @@ const Buy = () => {
         </div>
         <div className="w-1/2 h-full overflow-y-auto bg-white border-l border-gray-200">
           <div className="p-4">
-            <h2 className="text-xl font-bold mb-4">Homes For Sale</h2>
+            <h2 className="text-xl font-bold mb-4">Homes For Buy</h2>
             {loading ? (
               <div className="text-center text-gray-500 py-8">Loading...</div>
             ) : properties.length === 0 ? (

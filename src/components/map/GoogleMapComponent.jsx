@@ -12,7 +12,7 @@ import {
 import { MapPinIcon } from "@heroicons/react/24/solid";
 import { LucideMapPinHouse, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import { FloatButton } from "antd";
+import { FloatButton, Tooltip } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
 const containerStyle = { width: "100%", height: "100%" };
 const defaultCenter = { lat: 46.0, lng: 8.8 }; // Switzerland
@@ -284,43 +284,50 @@ export default function GoogleMapComponent({
             onCloseClick={() => setSelectedProperty(null)}
           >
             <div style={{ minWidth: 200 }}>
-              <img
-                src={
-                  selectedProperty.images && selectedProperty.images.length > 0
-                    ? selectedProperty.images[0].url
-                    : "https://via.placeholder.com/300x200?text=No+Image"
-                }
-                alt={selectedProperty.title}
-                style={{
-                  width: "100%",
-                  borderRadius: 4,
-                  marginBottom: 4,
-                  maxHeight: 100,
-                  objectFit: "cover",
-                }}
-              />
-
-              <div style={{ fontWeight: 700, color: "#b91c1c", fontSize: 18 }}>
-                ${selectedProperty.price?.toLocaleString()}
-              </div>
-              <div style={{ fontSize: 14, margin: "4px 0" }}>
-                {selectedProperty.title}
-              </div>
-              <div style={{ fontSize: 12, color: "#555" }}>
-                {selectedProperty.address}
-              </div>
-              <div style={{ fontSize: 12, color: "#555" }}>
-                {selectedProperty.bedrooms} bd | {selectedProperty.bathrooms} ba
-                | {selectedProperty.size || 0} sqft
-              </div>
               <Link to={`/property/${selectedProperty.slug}`}>
-                <FloatButton
+                <Tooltip title="Show property Details">
+                  <img
+                    src={
+                      selectedProperty.images &&
+                      selectedProperty.images.length > 0
+                        ? selectedProperty.images[0].url
+                        : "https://via.placeholder.com/300x200?text=No+Image"
+                    }
+                    alt={selectedProperty.title}
+                    style={{
+                      width: "100%",
+                      borderRadius: 4,
+                      marginBottom: 4,
+                      maxHeight: 100,
+                      objectFit: "cover",
+                    }}
+                  />
+
+                  <div
+                    style={{ fontWeight: 700, color: "#b91c1c", fontSize: 18 }}
+                  >
+                    ${selectedProperty.price?.toLocaleString()}
+                  </div>
+                  <div style={{ fontSize: 14, margin: "4px 0" }}>
+                    {selectedProperty.title}
+                  </div>
+                  <div style={{ fontSize: 12, color: "#555" }}>
+                    {selectedProperty.address}
+                  </div>
+                  <div style={{ fontSize: 12, color: "#555" }}>
+                    {selectedProperty.bedrooms} bd |{" "}
+                    {selectedProperty.bathrooms} ba |{" "}
+                    {selectedProperty.size || 0} sqft
+                  </div>
+
+                  {/* <FloatButton
                   icon={<QuestionCircleOutlined />}
                   type="default"
                   style={{ insetInlineEnd: 94 }}
                 >
                   View Details{" "}
-                </FloatButton>
+                </FloatButton> */}
+                </Tooltip>
               </Link>
             </div>
           </InfoWindow>
