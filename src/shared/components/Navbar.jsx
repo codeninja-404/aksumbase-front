@@ -17,7 +17,7 @@ import Logo from "../../assets/images/AksumBase_logo.png";
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const { logout, currentUser } = useContext(AuthContext);
+  const { logout, currentUser, isAdmin } = useContext(AuthContext);
   const navigate = useNavigate();
 
   // const { user: currentUser } = useCurrentUser();
@@ -143,22 +143,24 @@ const Navbar = () => {
                           {currentUser.email}
                         </p>
                       </div>
-                      <Link
+                      {/* <Link
                         to="/profile"
                         className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
                         onClick={() => setIsProfileOpen(false)}
                       >
                         <UserCircleIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
                         Profile
-                      </Link>
-                      <Link
-                        to="/admin"
-                        className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
-                        onClick={() => setIsProfileOpen(false)}
-                      >
-                        <ChartBarIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
-                        Dashboard
-                      </Link>
+                      </Link> */}
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
+                          onClick={() => setIsProfileOpen(false)}
+                        >
+                          <ChartBarIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
+                          Dashboard
+                        </Link>
+                      )}
                       <Link
                         to="/settings"
                         className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"

@@ -13,6 +13,7 @@ import PressManagement from "../features/admin/press/PressManagement";
 import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
 import BlogManagement from "../features/admin/blog/BlogManagement";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
+import ErrorPage from "../pages/ErrorPage/ErrorPage";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -73,6 +74,7 @@ export const router = createBrowserRouter([
         <MainLayout />
       </SuspenseWrapper>
     ),
+    errorElement: <ErrorPage />,
     children: [
       {
         index: true,
