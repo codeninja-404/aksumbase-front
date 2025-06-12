@@ -1,6 +1,7 @@
-import { Outlet } from 'react-router-dom';
-import Navbar from '../shared/components/Navbar';
-import Footer from '../shared/components/Footer';
+import { Outlet } from "react-router-dom";
+import Navbar from "../shared/components/Navbar";
+import Footer from "../shared/components/Footer";
+import { Toaster } from "react-hot-toast";
 
 const MainLayout = () => {
   return (
@@ -10,11 +11,9 @@ const MainLayout = () => {
         <Outlet />
       </main>
       <Footer />
+      <Toaster />
     </div>
   );
 };
 
-
-
-
-export default MainLayout; 
+export default MainLayout;
