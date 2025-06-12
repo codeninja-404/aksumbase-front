@@ -874,7 +874,7 @@ const Rent = () => {
         />
       )}
       <div className="flex h-[calc(100vh-80px)]">
-        <div className="w-1/2 h-full sticky top-[80px] ">
+        <div className="w-1/2 h-full sticky top-[80px]">
           <GoogleMapComponent
             properties={properties}
             showLayers={showLayers}
