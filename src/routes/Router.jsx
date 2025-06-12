@@ -4,7 +4,7 @@ import ErrorBoundary from "../shared/components/ErrorBoundary";
 import TermsOfUse from "../pages/TermsOfUse";
 import PrivacyPolicys from "../pages/PrivacyPolicys";
 import Press from "../pages/Press";
-import Blog from "../pages/Blog";
+import Blog from "../pages/Blogpage/Blog";
 import Guides from "../pages/Guides";
 import Tips from "../pages/Tips";
 import Insights from "../pages/Insights";
@@ -12,6 +12,7 @@ import MarketAnalysis from "../pages/MarketAnalysis";
 import PressManagement from "../features/admin/press/PressManagement";
 import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
 import BlogManagement from "../features/admin/blog/BlogManagement";
+import BlogDetails from "../pages/Blogpage/BlogDetails";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -184,6 +185,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <Blog />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "blog/:slug",
+        element: (
+          <SuspenseWrapper>
+            <BlogDetails />
           </SuspenseWrapper>
         ),
       },
