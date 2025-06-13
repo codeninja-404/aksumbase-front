@@ -38,7 +38,7 @@ const Dashboard = () => {
 
     const fetchDashboardData = async () => {
       try {
-        const [usersResponse, statsResponse] = await Promise.all([
+        const [usersResponse = [], statsResponse = []] = await Promise.all([
           apiRequest.get("/users"),
           apiRequest.get("/users/dashboard"),
         ]);
