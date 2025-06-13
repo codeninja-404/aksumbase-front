@@ -20,6 +20,7 @@ import Tips from "../pages/Tips";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import Advertise from "../pages/advertise/Advertise";
 import ProtectedRoute from "./ProtectedRoute";
+import TwoFactorForm from "../features/auth/pages/TwoFactorModal";
 import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
 import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
@@ -256,6 +257,14 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <Login />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/2f-verify",
+    element: (
+      <SuspenseWrapper>
+        <TwoFactorForm />
       </SuspenseWrapper>
     ),
   },

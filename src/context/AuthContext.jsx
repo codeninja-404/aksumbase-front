@@ -500,13 +500,13 @@ export const AuthContextProvider = ({ children }) => {
         email,
         password,
       });
-      if (res.data.success) {
+      if (res?.data?.success) {
         const userData = {
-          id: res.data.payload._id,
-          email: res.data.payload.email,
-          username: res.data.payload.name,
-          role: res.data.payload.role,
-          status: res.data.payload.status,
+          id: res?.data?.payload?._id,
+          email: res?.data?.payload?.email,
+          username: res?.data?.payload?.name,
+          role: res?.data?.payload?.role,
+          status: res?.data?.payload?.status,
         };
 
         localStorage.setItem("token", res.data.payload.token);

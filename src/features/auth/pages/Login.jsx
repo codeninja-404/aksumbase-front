@@ -170,6 +170,7 @@ import { AuthContext } from "../../../context/AuthContext";
 import Swal from "sweetalert2";
 import Logo from "../../../assets/images/AksumBase_logo.png";
 import GoogleLoginCompo from "./GoogleLogin";
+import apiRequest from "../../../lib/apiRequest";
 
 const Login = () => {
   const [error, setError] = useState("");
@@ -182,13 +183,21 @@ const Login = () => {
     setError("");
     setLoading(true);
 
-    const formData = new FormData(e.target); // Fixed typo: fromData -> formData
+    const formData = new FormData(e.target);
     const email = formData.get("email");
     const password = formData.get("password");
 
     try {
-      const response = await login(email, password);
-      if (response.success) {
+      const response = await apiRequest.post("/authentication/login", {
+        email,
+        password,
+      });
+      if (response?.data.step === "2fa") {
+        return navigate(`/2f-verify?email=${email}`); // modal will continue login
+      }
+      const res = await login(email, password);
+
+      if (res.success) {
         Swal.fire({
           icon: "success",
           title: "Login Successful!",
