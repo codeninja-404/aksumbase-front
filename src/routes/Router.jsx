@@ -22,6 +22,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
 import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
+import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -408,6 +409,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <BuyGuidesManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "marketinsightsmanagement",
+        element: (
+          <SuspenseWrapper>
+            <MarketInsightsManagement />
           </SuspenseWrapper>
         ),
       },
