@@ -31,6 +31,8 @@ const Profile = () => {
   const [userProperties, setUserProperties] = useState([]);
   const [loadingProperties, setLoadingProperties] = useState(false);
 
+  console.log(currentUser, "sdfsdfs dsfds");
+
   useEffect(() => {
     if (avatar.length > 0) {
       setPreviewUrl(avatar[0]);
@@ -76,6 +78,8 @@ const Profile = () => {
 
       const formDataToSend = new FormData();
       formDataToSend.append("phone", formData.phone);
+      formDataToSend.append("phone", formData.phone);
+      formDataToSend.append("phone", formData.phone);
       formDataToSend.append("bio", formData.bio);
       if (selectedFile) {
         formDataToSend.append("avatar", selectedFile);
@@ -83,7 +87,7 @@ const Profile = () => {
 
       // First, update the custom fields in your backend
       const res = await apiRequest.put(
-        `/users/${currentUser.id}`,
+        `/authentication/update-profile`,
         formDataToSend,
         {
           headers: {

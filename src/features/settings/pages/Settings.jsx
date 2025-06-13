@@ -46,6 +46,7 @@ import {
   GlobeAltIcon,
   DevicePhoneMobileIcon,
 } from "@heroicons/react/24/outline";
+import ChangePassword from "../ChangePassword";
 
 const { Title, Text } = Typography;
 
@@ -928,7 +929,7 @@ const Settings = () => {
           {
             title: "Change Password",
             description: "Update your password regularly",
-            action: <Button>Change</Button>,
+            action: <ChangePassword />,
           },
         ]}
         renderItem={(item) => (
