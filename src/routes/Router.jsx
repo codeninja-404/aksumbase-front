@@ -14,6 +14,7 @@ import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalys
 import BlogManagement from "../features/admin/blog/BlogManagement";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
+import ProtectedRoute from "./ProtectedRoute";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -253,7 +254,9 @@ export const router = createBrowserRouter([
     path: "/admin",
     element: (
       <SuspenseWrapper>
-        <AdminLayout />
+        <ProtectedRoute>
+          <AdminLayout />
+        </ProtectedRoute>
       </SuspenseWrapper>
     ),
     children: [

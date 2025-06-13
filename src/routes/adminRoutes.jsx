@@ -11,6 +11,7 @@ import Analytics from "../features/admin/analytics/Analytics";
 import Security from "../features/admin/security/Security";
 import Settings from "../features/admin/settings/Settings";
 import Tools from "../features/admin/tools/Tools";
+import ProtectedRoute from "./ProtectedRoute";
 
 // Lazy load admin components
 const ListingsAudit = React.lazy(() =>
@@ -97,7 +98,11 @@ const SupportTickets = React.lazy(() =>
 // Admin Routes Configuration
 export const adminRoutes = {
   path: "/admin",
-  element: <AdminLayout />,
+  element: (
+    <ProtectedRoute>
+      <AdminLayout />
+    </ProtectedRoute>
+  ),
   children: [
     {
       index: true,
