@@ -13,6 +13,12 @@ import ResetPassword from "../features/auth/ResetPassword";
 import Guides from "../pages/Guides";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
+import PressManagement from "../features/admin/press/PressManagement";
+import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
+import BlogManagement from "../features/admin/blog/BlogManagement";
+import BlogDetails from "../pages/Blogpage/BlogDetails";
+import ErrorPage from "../pages/ErrorPage/ErrorPage";
+import ProtectedRoute from "./ProtectedRoute";
 import Press from "../pages/Press";
 import PrivacyPolicys from "../pages/PrivacyPolicys";
 import TermsOfUsePage from "../pages/TermsOfUsePage";
@@ -273,7 +279,9 @@ export const router = createBrowserRouter([
     path: "/admin",
     element: (
       <SuspenseWrapper>
-        <AdminLayout />
+        <ProtectedRoute>
+          <AdminLayout />
+        </ProtectedRoute>
       </SuspenseWrapper>
     ),
     children: [
