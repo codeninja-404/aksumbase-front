@@ -18,6 +18,7 @@ import PrivacyPolicys from "../pages/PrivacyPolicys";
 import TermsOfUsePage from "../pages/TermsOfUsePage";
 import Tips from "../pages/Tips";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
+import Advertise from "../pages/advertise/Advertise";
 import ProtectedRoute from "./ProtectedRoute";
 
 // Lazy load components
@@ -135,6 +136,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <AgentFinder />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "advertise",
+        element: (
+          <SuspenseWrapper>
+            <Advertise />
           </SuspenseWrapper>
         ),
       },

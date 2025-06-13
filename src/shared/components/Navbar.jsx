@@ -98,6 +98,12 @@ const Navbar = () => {
                 >
                   Find an Agent
                 </Link>
+                <Link
+                  to="/advertise"
+                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                >
+                  Advertise
+                </Link>
               </div>
             </div>
 
@@ -246,6 +252,12 @@ const Navbar = () => {
                 className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
               >
                 Find an Agent
+              </Link>
+              <Link
+                to="/advertise"
+                className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
+              >
+                Advertise
               </Link>
             </div>
           </div>
