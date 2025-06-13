@@ -1,18 +1,18 @@
-import React, { useState, useContext } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
 import {
+  ChartBarIcon,
+  Cog6ToothIcon,
+  EnvelopeIcon,
   HomeIcon,
+  MegaphoneIcon,
   ShieldCheckIcon,
   UserGroupIcon,
-  MegaphoneIcon,
-  EnvelopeIcon,
-  ChartBarIcon,
   WrenchScrewdriverIcon,
-  Cog6ToothIcon,
 } from "@heroicons/react/24/outline";
-import { AuthContext } from "../context/AuthContext";
 import { PaperClipIcon } from "@heroicons/react/24/solid";
 import { List, ShoppingBasket } from "lucide-react";
+import { useContext, useState } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 const AdminLayout = () => {
   const { currentUser } = useContext(AuthContext);
   const location = useLocation();
@@ -38,6 +38,16 @@ const AdminLayout = () => {
     { name: "Settings", href: "/admin/settings", icon: Cog6ToothIcon },
     { name: "User Management", href: "/admin/users", icon: UserGroupIcon },
     { name: "Press Management", href: "/admin/press", icon: PaperClipIcon },
+    {
+      name: "Terms and Use",
+      href: "/admin/terms-of-use",
+      icon: PaperClipIcon,
+    },
+    {
+      name: "Privacy Policy",
+      href: "/admin/privacy-policy",
+      icon: PaperClipIcon,
+    },
     {
       name: "Market Analysis",
       href: "/admin/marketanalysis",

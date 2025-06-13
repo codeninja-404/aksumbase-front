@@ -7,7 +7,7 @@ function GoogleLoginCompo() {
 
   const handleGoogleLogin = async () => {
     try {
-      const res = await apiRequest.get(`auth/google`);
+      const res = await apiRequest.get(auth/google);
       localStorage.setItem("token", res.data.token);
 
       console.log(res);
