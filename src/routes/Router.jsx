@@ -20,6 +20,7 @@ import Tips from "../pages/Tips";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import Advertise from "../pages/advertise/Advertise";
 import ProtectedRoute from "./ProtectedRoute";
+import TwoFactorForm from "../features/auth/pages/TwoFactorModal";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -252,6 +253,14 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <Login />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/2f-verify",
+    element: (
+      <SuspenseWrapper>
+        <TwoFactorForm />
       </SuspenseWrapper>
     ),
   },
