@@ -1494,12 +1494,15 @@ import {
   Typography,
   Skeleton,
   Modal,
+  Alert,
+  Steps,
 } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 const { Option } = Select;
+const { Step } = Steps;
 
 const getBase64 = (file) => {
   return new Promise((resolve, reject) => {
@@ -1516,6 +1519,7 @@ const Settings = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(true);
   const [isEmailConfigLoading, setIsEmailConfigLoading] = useState(true);
+  const [isTwoFactorLoading, setIsTwoFactorLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [emailConfigId, setEmailConfigId] = useState(null);
@@ -1524,10 +1528,13 @@ const Settings = () => {
   const [billingForm] = Form.useForm();
   const [notificationForm] = Form.useForm();
   const [emailConfigForm] = Form.useForm();
+  const [twoFactorForm] = Form.useForm();
   const [fileList, setFileList] = useState([]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
+  const [twoFactorModalVisible, setTwoFactorModalVisible] = useState(false);
+  const [twoFactorStep, setTwoFactorStep] = useState(0);
   const [profileData, setProfileData] = useState({
     id: "",
     username: "",
@@ -1552,52 +1559,52 @@ const Settings = () => {
     { id: "email", name: "Email Config", icon: Mail },
   ];
 
-  useEffect(() => {
-    const fetchProfileData = async () => {
-      try {
-        setIsProfileLoading(true);
-        if (currentUser) {
-          const response = await apiRequest.get(
-            `/authentication/user-profile/${currentUser.email}`
-          );
-          if (response?.data?.success) {
-            const userData = response.data.payload;
-            setProfileData(userData);
+  const fetchProfileData = async () => {
+    try {
+      setIsProfileLoading(true);
+      if (currentUser) {
+        const response = await apiRequest.get(
+          `/authentication/user-profile/${currentUser.email}`
+        );
+        if (response?.data?.success) {
+          const userData = response.data.payload;
+          setProfileData(userData);
 
-            // Set avatar preview if exists
-            if (userData.avatar) {
-              setPreviewUrl(userData.avatar);
-              setFileList([
-                {
-                  uid: "-1",
-                  name: "avatar.png",
-                  status: "done",
-                  url: userData.avatar,
-                },
-              ]);
-            } else {
-              setFileList([]);
-            }
-
-            // Set form values
-            profileForm.setFieldsValue({
-              id: userData.id,
-              username: userData.username,
-              email: userData.email,
-              phone: userData.phone,
-              role: userData.role,
-              bio: userData.bio,
-            });
+          // Set avatar preview if exists
+          if (userData.avatar) {
+            setPreviewUrl(userData.avatar);
+            setFileList([
+              {
+                uid: "-1",
+                name: "avatar.png",
+                status: "done",
+                url: userData.avatar,
+              },
+            ]);
+          } else {
+            setFileList([]);
           }
-        }
-      } catch (error) {
-        toast.error("Failed to load profile data");
-        console.error("Profile data fetch error:", error);
-      } finally {
-        setIsProfileLoading(false);
-      }
-    };
 
+          // Set form values
+          profileForm.setFieldsValue({
+            id: userData.id,
+            username: userData.username,
+            email: userData.email,
+            phone: userData.phone,
+            role: userData.role,
+            bio: userData.bio,
+          });
+        }
+      }
+    } catch (error) {
+      toast.error("Failed to load profile data");
+      console.error("Profile data fetch error:", error);
+    } finally {
+      setIsProfileLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchProfileData();
   }, [currentUser, profileForm]);
 
@@ -1809,6 +1816,91 @@ const Settings = () => {
       console.error("Email config update error:", error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Two-factor authentication handlers
+  const handleSetupTwoFactor = async () => {
+    setIsTwoFactorLoading(true);
+    try {
+      await apiRequest.post("/authentication/setup-2fa", {
+        email: profileData.email,
+      });
+      toast.success("OTP sent to your email");
+      setTwoFactorStep(1);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to setup two-factor authentication"
+      );
+      console.error("2FA setup error:", error);
+    } finally {
+      setIsTwoFactorLoading(false);
+    }
+  };
+
+  const handleVerifyTwoFactor = async (values) => {
+    setIsTwoFactorLoading(true);
+    try {
+      await apiRequest.post("/authentication/verify-2fa", {
+        email: profileData.email,
+        otp: values.otp,
+      });
+      toast.success("Two-factor authentication enabled successfully");
+      setTwoFactorModalVisible(false);
+      setTwoFactorStep(0);
+      twoFactorForm.resetFields();
+
+      // Update profile data to reflect 2FA status
+      await fetchProfileData();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to verify OTP");
+      console.error("2FA verification error:", error);
+    } finally {
+      setIsTwoFactorLoading(false);
+    }
+  };
+
+  const handleDisableTwoFactor = async () => {
+    setIsTwoFactorLoading(true);
+    try {
+      await apiRequest.post("/authentication/remove-2fa", {
+        email: profileData.email,
+      });
+      toast.success("Two-factor authentication disabled successfully");
+
+      // Update profile data to reflect 2FA status
+      await fetchProfileData();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to disable two-factor authentication"
+      );
+      console.error("2FA disable error:", error);
+    } finally {
+      setIsTwoFactorLoading(false);
+    }
+  };
+
+  const handleTwoFactorModalCancel = () => {
+    setTwoFactorModalVisible(false);
+    setTwoFactorStep(0);
+    twoFactorForm.resetFields();
+  };
+
+  const handleTwoFactorToggle = (checked) => {
+    if (checked) {
+      setTwoFactorModalVisible(true);
+    } else if (profileData.isTwoFactorEnabled) {
+      Modal.confirm({
+        title: "Disable Two-Factor Authentication",
+        content:
+          "Are you sure you want to disable two-factor authentication? This will reduce the security of your account.",
+        okText: "Disable",
+        okType: "danger",
+        cancelText: "Cancel",
+        onOk: handleDisableTwoFactor,
+      });
     }
   };
 
@@ -2042,73 +2134,103 @@ const Settings = () => {
       {activeTab === "security" && (
         <Card>
           <Title level={4}>Security Settings</Title>
-          <Form
-            form={passwordForm}
-            layout="vertical"
-            onFinish={handlePasswordUpdate}
+
+          {/* Two-Factor Authentication Section */}
+          <Card
+            type="inner"
+            title="Two-Factor Authentication"
+            style={{ marginBottom: 24 }}
           >
-            <Form.Item
-              label="Current Password"
-              name="currentPassword"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter your current password",
-                },
-              ]}
+            <Space direction="vertical" style={{ width: "100%" }}>
+              <Text>
+                Two-factor authentication adds an extra layer of security to
+                your account by requiring more than just a password to sign in.
+              </Text>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginTop: 16,
+                }}
+              >
+                <Text strong>
+                  Status:{" "}
+                  {profileData.isTwoFactorEnabled ? "Enabled" : "Disabled"}
+                </Text>
+                <Checkbox
+                  checked={profileData.isTwoFactorEnabled}
+                  onChange={(e) => handleTwoFactorToggle(e.target.checked)}
+                  disabled={isTwoFactorLoading}
+                >
+                  {profileData.isTwoFactorEnabled ? "Enabled" : "Enable"}
+                </Checkbox>
+              </div>
+            </Space>
+          </Card>
+
+          {/* Password Change Section */}
+          <Card type="inner" title="Change Password">
+            <Form
+              form={passwordForm}
+              layout="vertical"
+              onFinish={handlePasswordUpdate}
             >
-              <Input.Password />
-            </Form.Item>
-            <Form.Item
-              label="New Password"
-              name="newPassword"
-              rules={[
-                {
-                  required: true,
-                  min: 8,
-                  message: "Password must be at least 8 characters",
-                },
-              ]}
-            >
-              <Input.Password />
-            </Form.Item>
-            <Form.Item
-              label="Confirm New Password"
-              name="confirmPassword"
-              rules={[
-                { required: true, message: "Please confirm your new password" },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue("newPassword") === value) {
-                      return Promise.resolve();
-                    }
-                    return Promise.reject(
-                      new Error("The two passwords do not match")
-                    );
+              <Form.Item
+                label="Current Password"
+                name="currentPassword"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter your current password",
                   },
-                }),
-              ]}
-            >
-              <Input.Password />
-            </Form.Item>
-            <Form.Item name="twoFactor" valuePropName="checked">
-              <Checkbox disabled={profileData.isTwoFactorEnabled}>
-                <Space direction="vertical">
-                  <Text strong>Two-Factor Authentication</Text>
-                  <Text type="secondary">
-                    {profileData.isTwoFactorEnabled
-                      ? "Two-factor authentication is enabled"
-                      : "Add an extra layer of security to your account"}
-                  </Text>
-                </Space>
-              </Checkbox>
-            </Form.Item>
-            <Form.Item>
-              <Button type="primary" htmlType="submit" loading={isLoading}>
-                {isLoading ? "Updating..." : "Update Password"}
-              </Button>
-            </Form.Item>
-          </Form>
+                ]}
+              >
+                <Input.Password />
+              </Form.Item>
+              <Form.Item
+                label="New Password"
+                name="newPassword"
+                rules={[
+                  {
+                    required: true,
+                    min: 8,
+                    message: "Password must be at least 8 characters",
+                  },
+                ]}
+              >
+                <Input.Password />
+              </Form.Item>
+              <Form.Item
+                label="Confirm New Password"
+                name="confirmPassword"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please confirm your new password",
+                  },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue("newPassword") === value) {
+                        return Promise.resolve();
+                      }
+                      return Promise.reject(
+                        new Error("The two passwords do not match")
+                      );
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password />
+              </Form.Item>
+              <Form.Item>
+                <Button type="primary" htmlType="submit" loading={isLoading}>
+                  {isLoading ? "Updating..." : "Update Password"}
+                </Button>
+              </Form.Item>
+            </Form>
+          </Card>
         </Card>
       )}
 
@@ -2306,6 +2428,87 @@ const Settings = () => {
           )}
         </Card>
       )}
+
+      {/* Two-Factor Authentication Modal */}
+      <Modal
+        title="Setup Two-Factor Authentication"
+        open={twoFactorModalVisible}
+        onCancel={handleTwoFactorModalCancel}
+        footer={null}
+        width={500}
+      >
+        <div style={{ marginBottom: 24 }}>
+          <Steps current={twoFactorStep} style={{ marginBottom: 24 }}>
+            <Step title="Setup" description="Send OTP" />
+            <Step title="Verify" description="Enter OTP" />
+          </Steps>
+
+          {twoFactorStep === 0 && (
+            <div>
+              <Alert
+                message="Two-Factor Authentication"
+                description="We will send a one-time password (OTP) to your email. You'll need to enter this OTP to complete the setup."
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
+              />
+              <Button
+                type="primary"
+                onClick={handleSetupTwoFactor}
+                loading={isTwoFactorLoading}
+                block
+              >
+                Send OTP to Email
+              </Button>
+            </div>
+          )}
+
+          {twoFactorStep === 1 && (
+            <Form
+              form={twoFactorForm}
+              layout="vertical"
+              onFinish={handleVerifyTwoFactor}
+            >
+              <Alert
+                message="OTP Sent"
+                description={`We've sent a one-time password to ${profileData.email}. Please check your email and enter the OTP below.`}
+                type="success"
+                showIcon
+                style={{ marginBottom: 16 }}
+              />
+              <Form.Item
+                label="Enter OTP"
+                name="otp"
+                rules={[
+                  { required: true, message: "Please enter the OTP" },
+                  { len: 6, message: "OTP must be 6 digits" },
+                ]}
+              >
+                <Input placeholder="Enter 6-digit OTP" maxLength={6} />
+              </Form.Item>
+              <Form.Item>
+                <Space
+                  style={{ width: "100%", justifyContent: "space-between" }}
+                >
+                  <Button
+                    onClick={() => handleSetupTwoFactor()}
+                    disabled={isTwoFactorLoading}
+                  >
+                    Resend OTP
+                  </Button>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    loading={isTwoFactorLoading}
+                  >
+                    Verify OTP
+                  </Button>
+                </Space>
+              </Form.Item>
+            </Form>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 };
