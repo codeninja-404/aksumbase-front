@@ -183,7 +183,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { AuthContext } from "../context/AuthContext";
 import { PaperClipIcon } from "@heroicons/react/24/solid";
-import { List, ShoppingBasket } from "lucide-react";
+import { List, LucideHammer, ShoppingBasket } from "lucide-react";
 
 const AdminLayout = () => {
   const { currentUser } = useContext(AuthContext);
@@ -220,6 +220,11 @@ const AdminLayout = () => {
       href: "/admin/blogmanagement",
       icon: List,
     },
+    // {
+    //   name: "Node Configuration",
+    //   href: "/admin/configuration",
+    //   icon: LucideHammer,
+    // },
   ];
 
   const displayName =

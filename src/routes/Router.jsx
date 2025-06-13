@@ -19,6 +19,7 @@ import TermsOfUsePage from "../pages/TermsOfUsePage";
 import Tips from "../pages/Tips";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
+import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -398,6 +399,15 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <BlogManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "configuration",
+
+        element: (
+          <SuspenseWrapper>
+            <NodeComponent />
           </SuspenseWrapper>
         ),
       },
