@@ -8,6 +8,8 @@ import TermsOfUse from "../features/admin/terms-of-use/TermsOfUse";
 import Blog from "../pages/Blogpage/Blog";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
+import ForgetPassword from "../features/auth/ForgetPassword";
+import ResetPassword from "../features/auth/ResetPassword";
 import Guides from "../pages/Guides";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
@@ -240,6 +242,22 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <Login />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/forgot-password",
+    element: (
+      <SuspenseWrapper>
+        <ForgetPassword />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/reset-password",
+    element: (
+      <SuspenseWrapper>
+        <ResetPassword />
       </SuspenseWrapper>
     ),
   },
