@@ -582,7 +582,6 @@
 // };
 
 // export default Dashboard;
-
 import {
   ChartBarIcon,
   CurrencyDollarIcon,
@@ -599,7 +598,6 @@ import { AuthContext } from "../../../context/AuthContext";
 import { apiRequest } from "../../../lib/apiRequest";
 
 const Dashboard = () => {
-  const { isAdmin } = useContext(AuthContext);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -613,11 +611,6 @@ const Dashboard = () => {
   });
 
   useEffect(() => {
-    // if (!isAdmin) {
-    //   navigate("/");
-    //   return;
-    // }
-
     const fetchDashboardData = async () => {
       try {
         const [statsResponse] = await Promise.all([
@@ -636,7 +629,7 @@ const Dashboard = () => {
     };
 
     fetchDashboardData();
-  }, [isAdmin, navigate]);
+  }, []);
 
   const dashboardStats = [
     {
@@ -649,12 +642,6 @@ const Dashboard = () => {
       value: stats?.totalProperties,
       icon: HomeIcon,
     },
-    // {
-    //   name: "Flagged Content",
-    //   value:
-    //     typeof stats?.flaggedContent === "number" ? stats?.flaggedContent : 2,
-    //   icon: FlagIcon,
-    // },
     {
       name: "Revenue",
       value: `$ ${Number(stats?.totalRevenue || 51378).toLocaleString()}`,
@@ -662,18 +649,13 @@ const Dashboard = () => {
     },
   ];
 
-  // if (!isAdmin) {
-  //   toast.error("You are not authorized to access this page");
-  //   return null;
-  // }
-
-  // if (loading) {
-  //   return (
-  //     <div className="flex items-center justify-center h-screen">
-  //       <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
-  //     </div>
-  //   );
-  // }
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+      </div>
+    );
+  }
 
   if (error) {
     return <div className="text-center text-[#E91D24] p-4">{error}</div>;
