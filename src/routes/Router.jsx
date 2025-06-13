@@ -20,6 +20,10 @@ import Tips from "../pages/Tips";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import Advertise from "../pages/advertise/Advertise";
 import ProtectedRoute from "./ProtectedRoute";
+import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
+import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
+import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
+import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -402,11 +406,44 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "selltipsmanagement",
+        element: (
+          <SuspenseWrapper>
+            <SellTipsManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "buyingguidemanagement",
+        element: (
+          <SuspenseWrapper>
+            <BuyGuidesManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "marketinsightsmanagement",
+        element: (
+          <SuspenseWrapper>
+            <MarketInsightsManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
         path: "blogmanagement",
 
         element: (
           <SuspenseWrapper>
             <BlogManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "configuration",
+
+        element: (
+          <SuspenseWrapper>
+            <NodeComponent />
           </SuspenseWrapper>
         ),
       },

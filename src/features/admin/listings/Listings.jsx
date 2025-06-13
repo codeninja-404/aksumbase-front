@@ -20,7 +20,7 @@ const Listings = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await apiRequest.get("/admin/users");
+        const response = await apiRequest.get("/users");
         if (response.data.success) {
           setUsers(response.data.data);
         }

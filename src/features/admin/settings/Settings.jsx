@@ -1,654 +1,944 @@
-import React, { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext } from "react";
 import {
-  UserCircleIcon,
-  Cog6ToothIcon,
-  BellIcon,
-  KeyIcon,
-  GlobeAltIcon,
-  CreditCardIcon,
-  PhotoIcon,
-} from '@heroicons/react/24/outline';
-import { AuthContext } from '../../../context/AuthContext';
-import { toast } from 'react-hot-toast'; // For notifications
-  import { apiRequest } from '../../../lib/apiRequest';
+  User,
+  Settings2,
+  Bell,
+  Lock,
+  Globe,
+  CreditCard,
+  Mail,
+} from "lucide-react";
+import { AuthContext } from "../../../context/AuthContext";
+import { toast } from "react-hot-toast";
+import { apiRequest } from "../../../lib/apiRequest";
+import {
+  Form,
+  Input,
+  Button,
+  Upload,
+  Select,
+  Checkbox,
+  Card,
+  Tabs,
+  Row,
+  Col,
+  Space,
+  Typography,
+  Skeleton,
+  Modal,
+  Switch,
+} from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+
+const { Title, Text } = Typography;
+const { TabPane } = Tabs;
+const { Option } = Select;
+
+const getBase64 = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) => reject(error);
+  });
+};
 
 const Settings = () => {
-  const { currentUser, updateUser } = useContext(AuthContext); // Get user data and update function from auth context
-  const [activeTab, setActiveTab] = useState('profile');
+  const { currentUser, updateUser } = useContext(AuthContext);
+  const [activeTab, setActiveTab] = useState("profile");
   const [isLoading, setIsLoading] = useState(false);
+  const [isProfileLoading, setIsProfileLoading] = useState(true);
+  const [isEmailConfigLoading, setIsEmailConfigLoading] = useState(true);
+  const [isTwoFactorLoading, setIsTwoFactorLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState('');
-
-  const tabs = [
-    { id: 'profile', name: 'Profile', icon: UserCircleIcon },
-    { id: 'account', name: 'Account', icon: Cog6ToothIcon },
-    { id: 'notifications', name: 'Notifications', icon: BellIcon },
-    { id: 'security', name: 'Security', icon: KeyIcon },
-    { id: 'preferences', name: 'Preferences', icon: GlobeAltIcon },
-    { id: 'billing', name: 'Billing', icon: CreditCardIcon },
-  ];
-
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [emailConfigId, setEmailConfigId] = useState(null);
+  const [profileForm] = Form.useForm();
+  const [passwordForm] = Form.useForm();
+  const [billingForm] = Form.useForm();
+  const [notificationForm] = Form.useForm();
+  const [emailConfigForm] = Form.useForm();
+  const [fileList, setFileList] = useState([]);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState("");
+  const [previewTitle, setPreviewTitle] = useState("");
   const [profileData, setProfileData] = useState({
-    username: '',
-    email: '',
-    phone: '',
-    role: '',
-    department: '',
-    bio: '',
-    avatar: '',
+    id: "",
+    username: "",
+    email: "",
+    phone: "",
+    role: "",
+    bio: "",
+    avatar: "",
+    avatarPublicId: "",
+    isAdmin: false,
+    status: "",
+    isTwoFactorEnabled: false,
   });
 
-  // Initialize profile data from user context
-  useEffect(() => {
-    if (currentUser) {
-      setProfileData({
-        username: currentUser.username || '',
-        email: currentUser.email || '',
-        phone: currentUser.phone || '',
-        role: currentUser.role || 'User',
-        department: currentUser.department || '',
-        bio: currentUser.bio || '',
-        avatar: currentUser.avatar || '',
-      });
-      setPreviewUrl(currentUser.avatar || '');
-    }
-  }, [currentUser]);
+  const tabs = [
+    { id: "profile", name: "Profile", icon: User },
+    { id: "account", name: "Account", icon: Settings2 },
+    { id: "notifications", name: "Notifications", icon: Bell },
+    { id: "security", name: "Security", icon: Lock },
+    { id: "preferences", name: "Preferences", icon: Globe },
+    { id: "stripe", name: "Stripe Config", icon: CreditCard },
+    { id: "email", name: "Email Config", icon: Mail },
+  ];
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
+  const fetchProfileData = async () => {
+    try {
+      setIsProfileLoading(true);
+      if (currentUser) {
+        const response = await apiRequest.get(
+          `/authentication/user-profile/${currentUser.email}`
+        );
+        if (response?.data?.success) {
+          const userData = response.data.payload;
+          setProfileData(userData);
+
+          // Set avatar preview if exists
+          if (userData.avatar) {
+            setPreviewUrl(userData.avatar);
+            setFileList([
+              {
+                uid: "-1",
+                name: "avatar.png",
+                status: "done",
+                url: userData.avatar,
+              },
+            ]);
+          } else {
+            setFileList([]);
+          }
+
+          // Set form values
+          profileForm.setFieldsValue({
+            id: userData.id,
+            username: userData.username,
+            email: userData.email,
+            phone: userData.phone,
+            role: userData.role,
+            bio: userData.bio,
+          });
+        }
+      }
+    } catch (error) {
+      toast.error("Failed to load profile data");
+      console.error("Profile data fetch error:", error);
+    } finally {
+      setIsProfileLoading(false);
     }
   };
 
-  const handleProfileUpdate = async (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    fetchProfileData();
+  }, [currentUser, profileForm]);
+
+  useEffect(() => {
+    const fetchEmailConfig = async () => {
+      try {
+        setIsEmailConfigLoading(true);
+        const response = await apiRequest.get("/email-configuration");
+        if (response?.data?.success) {
+          const emailConfig = response.data.payload[0];
+          // Store the email config ID for later use in updates
+          setEmailConfigId(emailConfig.id);
+          emailConfigForm.setFieldsValue({
+            emailMailer: emailConfig.emailMailer,
+            emailHost: emailConfig.emailHost,
+            emailPort: emailConfig.emailPort,
+            emailUserName: emailConfig.emailUserName,
+            emailPassword: "", // Password not set for security
+            emailEncryption: emailConfig.emailEncryption,
+            emailFromName: emailConfig.emailFromName,
+            emailAddress: emailConfig.emailAddress,
+          });
+        }
+      } catch (error) {
+        toast.error("Failed to load email configuration");
+        console.error("Email config fetch error:", error);
+      } finally {
+        setIsEmailConfigLoading(false);
+      }
+    };
+
+    if (activeTab === "email") {
+      fetchEmailConfig();
+    }
+  }, [activeTab, emailConfigForm]);
+
+  const handlePreview = async (file) => {
+    if (!file.url && !file.preview) {
+      file.preview = await getBase64(file.originFileObj);
+    }
+    setPreviewImage(file.url || file.preview);
+    setPreviewOpen(true);
+    setPreviewTitle(
+      file.name ||
+        file.url?.substring(file.url.lastIndexOf("/") + 1) ||
+        "Preview"
+    );
+  };
+
+  const handleCancel = () => setPreviewOpen(false);
+
+  const handleFileChange = ({ fileList: newFileList }) => {
+    setFileList(newFileList);
+
+    if (newFileList.length > 0 && newFileList[0].originFileObj) {
+      setSelectedFile(newFileList[0].originFileObj);
+      // Create a preview URL for the selected file
+      getBase64(newFileList[0].originFileObj).then((url) => {
+        setPreviewUrl(url);
+      });
+    } else {
+      setSelectedFile(null);
+      setPreviewUrl(profileData.avatar || "");
+    }
+  };
+
+  const uploadButton = (
+    <div>
+      <PlusOutlined />
+      <div style={{ marginTop: 8 }}>Upload</div>
+    </div>
+  );
+
+  const handleProfileUpdate = async (values) => {
     setIsLoading(true);
     try {
       const formDataToSend = new FormData();
-      formDataToSend.append('username', profileData.username);
-      formDataToSend.append('phone', profileData.phone);
-      formDataToSend.append('bio', profileData.bio);
+      formDataToSend.append("email", values.email);
+      formDataToSend.append("username", values.username);
+      formDataToSend.append("phone", values.phone);
+      formDataToSend.append("bio", values.bio);
+
+      // Only append avatar if a new file is selected
       if (selectedFile) {
-        formDataToSend.append('avatar', selectedFile);
+        formDataToSend.append("avatar", selectedFile);
       }
 
-      const res = await apiRequest.put('/users/profile', formDataToSend, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const res = await apiRequest.put(
+        "/authentication/update-profile",
+        formDataToSend,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
 
-      updateUser(res.data);
-      toast.success('Profile updated successfully');
+      if (res.data.success) {
+        updateUser(res.data.payload);
+        toast.success("Profile updated successfully");
+      } else {
+        throw new Error(res.data.message || "Failed to update profile");
+      }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to update profile');
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to update profile"
+      );
+      console.error("Profile update error:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handlePasswordUpdate = async (e) => {
-    e.preventDefault();
+  const handlePasswordUpdate = async (values) => {
     setIsLoading(true);
     try {
-      const currentPassword = e.target['current-password'].value;
-      const newPassword = e.target['new-password'].value;
-      const confirmPassword = e.target['confirm-password'].value;
-
+      const { currentPassword, newPassword, confirmPassword } = values;
       if (newPassword !== confirmPassword) {
-        throw new Error('New passwords do not match');
+        throw new Error("New passwords do not match");
       }
 
-      // Call the password update function from auth context
-      await updateUser({ currentPassword, newPassword });
-      toast.success('Password updated successfully');
-      e.target.reset();
+      // Updated payload format
+      await apiRequest.put("/authentication/change-password", {
+        email: currentUser.email,
+        oldPassword: currentPassword,
+        newPassword: newPassword,
+        passwordConfirmation: confirmPassword,
+      });
+
+      toast.success("Password updated successfully");
+      passwordForm.resetFields();
     } catch (error) {
-      toast.error(error.message || 'Failed to update password');
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to update password"
+      );
+      console.error("Password update error:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleBillingUpdate = async (e) => {
-    e.preventDefault();
+  const handleBillingUpdate = async (values) => {
     setIsLoading(true);
     try {
       const billingData = {
-        cardNumber: e.target['card-number'].value,
-        expiryDate: e.target['expiry'].value,
-        cvc: e.target['cvc'].value,
-        billingAddress: e.target['billing-address'].value,
+        cardNumber: values.cardNumber,
+        expiryDate: values.expiryDate,
+        cvc: values.cvc,
+        billingAddress: values.billingAddress,
+        cardHolderName: values.cardHolderName,
+        country: values.country,
       };
 
-      // Call the billing update function from auth context
       await updateUser({ billing: billingData });
-      toast.success('Billing information updated successfully');
+      toast.success("Billing information updated successfully");
+      billingForm.resetFields();
     } catch (error) {
-      toast.error(error.message || 'Failed to update billing information');
+      toast.error(error.message || "Failed to update billing information");
+      console.error("Billing update error:", error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleNotificationUpdate = async (values) => {
+    setIsLoading(true);
+    try {
+      const notificationData = {
+        emailNotifications: values.emailNotifications || false,
+        pushNotifications: values.pushNotifications || false,
+        marketingEmails: values.marketingEmails || false,
+        emailFrequency: values.emailFrequency || "daily",
+      };
+
+      await updateUser({ notifications: notificationData });
+      toast.success("Notification preferences updated successfully");
+    } catch (error) {
+      toast.error(error.message || "Failed to update notification preferences");
+      console.error("Notification update error:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleEmailConfigUpdate = async (values) => {
+    setIsLoading(true);
+    try {
+      const emailConfigData = {
+        id: emailConfigId, // Include the ID for the update
+        emailMailer: values.emailMailer,
+        emailHost: values.emailHost,
+        emailPort: values.emailPort,
+        emailUserName: values.emailUserName,
+        emailPassword: values.emailPassword,
+        emailEncryption: values.emailEncryption,
+        emailFromName: values.emailFromName,
+        emailAddress: values.emailAddress,
+      };
+
+      await apiRequest.put("/email-configuration", emailConfigData);
+      toast.success("Email configuration updated successfully");
+      emailConfigForm.resetFields(["emailPassword"]);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to update email configuration"
+      );
+      console.error("Email config update error:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Two-factor authentication handlers
+  const handleSetupTwoFactor = async () => {
+    setIsTwoFactorLoading(true);
+    try {
+      await apiRequest.post("/authentication/setup-2fa", {
+        email: profileData.email,
+      });
+      toast.success("Two-factor authentication enabled successfully");
+
+      // Update profile data to reflect 2FA status
+      await fetchProfileData();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to setup two-factor authentication"
+      );
+      console.error("2FA setup error:", error);
+    } finally {
+      setIsTwoFactorLoading(false);
+    }
+  };
+
+  const handleDisableTwoFactor = async () => {
+    setIsTwoFactorLoading(true);
+    try {
+      await apiRequest.post("/authentication/remove-2fa", {
+        email: profileData.email,
+      });
+      toast.success("Two-factor authentication disabled successfully");
+
+      // Update profile data to reflect 2FA status
+      await fetchProfileData();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to disable two-factor authentication"
+      );
+      console.error("2FA disable error:", error);
+    } finally {
+      setIsTwoFactorLoading(false);
+    }
+  };
+
+  const handleTwoFactorToggle = (checked) => {
+    if (checked) {
+      Modal.confirm({
+        title: "Enable Two-Factor Authentication",
+        content:
+          "Are you sure you want to enable two-factor authentication? This will add an extra layer of security to your account.",
+        okText: "Enable",
+        cancelText: "Cancel",
+        onOk: handleSetupTwoFactor,
+      });
+    } else {
+      Modal.confirm({
+        title: "Disable Two-Factor Authentication",
+        content:
+          "Are you sure you want to disable two-factor authentication? This will reduce the security of your account.",
+        okText: "Disable",
+        okType: "danger",
+        cancelText: "Cancel",
+        onOk: handleDisableTwoFactor,
+      });
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
-      </div>
+    <div style={{ padding: "24px" }}>
+      <Title level={2}>Settings</Title>
 
-      {/* Tabs */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`
-                group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium
-                ${
-                  activeTab === tab.id
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                }
-              `}
+      <Tabs
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        tabBarStyle={{
+          borderBottom: "2px solid #e8e8e8",
+          marginBottom: "24px",
+        }}
+      >
+        {tabs.map((tab) => (
+          <TabPane
+            key={tab.id}
+            tab={
+              <Space>
+                <tab.icon size={20} />
+                {tab.name}
+              </Space>
+            }
+          />
+        ))}
+      </Tabs>
+
+      {activeTab === "profile" && (
+        <Card>
+          <Title level={4}>Profile Information</Title>
+          {isProfileLoading ? (
+            <Skeleton active paragraph={{ rows: 6 }} />
+          ) : (
+            <Form
+              form={profileForm}
+              layout="vertical"
+              onFinish={handleProfileUpdate}
             >
-              <tab.icon
-                className={`
-                  -ml-0.5 mr-2 h-5 w-5
-                  ${activeTab === tab.id ? 'text-indigo-500' : 'text-gray-400 group-hover:text-gray-500'}
-                `}
-                aria-hidden="true"
-              />
-              {tab.name}
-            </button>
-          ))}
-        </nav>
-      </div>
+              <Form.Item name="id" hidden>
+                <Input />
+              </Form.Item>
 
-      {/* Profile Settings */}
-      {activeTab === 'profile' && (
-        <div className="bg-white shadow sm:rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Profile Information</h3>
-            <form onSubmit={handleProfileUpdate} className="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
-              <div className="sm:col-span-6">
-                <div className="flex items-center">
-                  {previewUrl ? (
-                    <img
-                      className="h-16 w-16 rounded-full object-cover"
-                      src={previewUrl}
-                      alt=""
-                    />
-                  ) : (
-                    <UserCircleIcon className="h-16 w-16 text-gray-400" />
-                  )}
-                  <div className="ml-4">
-                    <label
-                      htmlFor="avatar"
-                      className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer"
+              <Row gutter={16} align="middle">
+                <Col span={24}>
+                  <Form.Item label="Avatar">
+                    <Upload
+                      listType="picture-card"
+                      fileList={fileList}
+                      onPreview={handlePreview}
+                      onChange={handleFileChange}
+                      beforeUpload={() => false}
+                      maxCount={1}
                     >
-                      <PhotoIcon className="h-5 w-5 mr-2" />
-                      Change Photo
-                      <input
-                        type="file"
-                        id="avatar"
-                        name="avatar"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="hidden"
+                      {fileList.length >= 1 ? null : uploadButton}
+                    </Upload>
+                    <Modal
+                      open={previewOpen}
+                      title={previewTitle}
+                      footer={null}
+                      onCancel={handleCancel}
+                    >
+                      <img
+                        alt="avatar"
+                        style={{ width: "100%" }}
+                        src={previewImage || "/placeholder.svg"}
                       />
-                    </label>
-                    <p className="mt-1 text-sm text-gray-500">
+                    </Modal>
+                    <Text
+                      type="secondary"
+                      style={{ fontSize: 12, display: "block" }}
+                    >
                       JPG, PNG or GIF (max. 2MB)
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="sm:col-span-3">
-                <label htmlFor="username" className="block text-sm font-medium text-gray-700">
-                  Username
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="text"
+                    </Text>
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    label="Username"
                     name="username"
-                    id="username"
-                    value= {currentUser?.displayName || currentUser?.username || currentUser?.email?.split('@')[0] || 'Guest User'}
-                    disabled
-                    onChange={(e) => setProfileData({ ...profileData, username: e.target.value })}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="sm:col-span-3">
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                  Email
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="email"
+                    rules={[
+                      { required: true, message: "Please enter your username" },
+                    ]}
+                  >
+                    <Input />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    label="Email"
                     name="email"
-                    id="email"
-                    value={profileData.email}
-                    disabled
-                    className="block w-full rounded-md border-gray-300 bg-gray-50 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
+                    rules={[
+                      {
+                        required: true,
+                        type: "email",
+                        message: "Please enter a valid email",
+                      },
+                    ]}
+                  >
+                    <Input disabled />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Phone" name="phone">
+                    <Input />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Role" name="role">
+                    <Input disabled />
+                  </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item label="Bio" name="bio">
+                    <Input.TextArea rows={3} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Status">
+                    <Input value={profileData.status} disabled />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Two-Factor Authentication">
+                    <Input
+                      value={
+                        profileData.isTwoFactorEnabled ? "Enabled" : "Disabled"
+                      }
+                      disabled
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Form.Item>
+                <Button type="primary" htmlType="submit" loading={isLoading}>
+                  {isLoading ? "Saving..." : "Save Changes"}
+                </Button>
+              </Form.Item>
+            </Form>
+          )}
+        </Card>
+      )}
 
-              <div className="sm:col-span-3">
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
-                  Phone
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="text"
-                    name="phone"
-                    id="phone"
-                    value={profileData.phone}
-                    onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
+      {activeTab === "account" && (
+        <Card>
+          <Title level={4}>Account Settings</Title>
+          <Form layout="vertical">
+            <Form.Item label="Language">
+              <Select defaultValue="English">
+                <Option value="English">English</Option>
+                <Option value="Spanish">Spanish</Option>
+                <Option value="French">French</Option>
+                <Option value="Italian">Italian</Option>
+                <Option value="German">German</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item label="Timezone">
+              <Select defaultValue="UTC">
+                <Option value="UTC">UTC</Option>
+                <Option value="EST">EST</Option>
+                <Option value="PST">PST</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item label="Date Format">
+              <Select defaultValue="MM/DD/YYYY">
+                <Option value="MM/DD/YYYY">MM/DD/YYYY</Option>
+                <Option value="DD/MM/YYYY">DD/MM/YYYY</Option>
+                <Option value="YYYY-MM-DD">YYYY-MM-DD</Option>
+              </Select>
+            </Form.Item>
+          </Form>
+        </Card>
+      )}
 
-              <div className="sm:col-span-3">
-                <label htmlFor="role" className="block text-sm font-medium text-gray-700">
-                  Role
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="text"
-                    name="role"
-                    id="role"
-                    value={profileData.role}
-                    disabled
-                    className="block w-full rounded-md border-gray-300 bg-gray-50 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
+      {activeTab === "notifications" && (
+        <Card>
+          <Title level={4}>Notification Preferences</Title>
+          <Form
+            form={notificationForm}
+            layout="vertical"
+            onFinish={handleNotificationUpdate}
+          >
+            <Form.Item name="emailNotifications" valuePropName="checked">
+              <Checkbox>
+                <Space direction="vertical">
+                  <Text strong>Email Notifications</Text>
+                  <Text type="secondary">
+                    Receive email notifications for important updates
+                  </Text>
+                </Space>
+              </Checkbox>
+            </Form.Item>
+            <Form.Item name="pushNotifications" valuePropName="checked">
+              <Checkbox>
+                <Space direction="vertical">
+                  <Text strong>Push Notifications</Text>
+                  <Text type="secondary">
+                    Receive push notifications for real-time updates
+                  </Text>
+                </Space>
+              </Checkbox>
+            </Form.Item>
+            <Form.Item name="marketingEmails" valuePropName="checked">
+              <Checkbox>
+                <Space direction="vertical">
+                  <Text strong>Marketing Emails</Text>
+                  <Text type="secondary">
+                    Receive marketing and promotional emails
+                  </Text>
+                </Space>
+              </Checkbox>
+            </Form.Item>
+            <Form.Item label="Email Frequency" name="emailFrequency">
+              <Select defaultValue="daily">
+                <Option value="instant">Instant</Option>
+                <Option value="daily">Daily Digest</Option>
+                <Option value="weekly">Weekly Summary</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item>
+              <Button type="primary" htmlType="submit" loading={isLoading}>
+                {isLoading ? "Updating..." : "Update Preferences"}
+              </Button>
+            </Form.Item>
+          </Form>
+        </Card>
+      )}
 
-              <div className="sm:col-span-6">
-                <label htmlFor="bio" className="block text-sm font-medium text-gray-700">
-                  Bio
-                </label>
-                <div className="mt-1">
-                  <textarea
-                    id="bio"
-                    name="bio"
-                    rows={3}
-                    value={profileData.bio}
-                    onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-            </form>
+      {activeTab === "security" && (
+        <Card>
+          <Title level={4}>Security Settings</Title>
 
-            <div className="mt-6 flex justify-end">
-              <button
-                type="submit"
-                onClick={handleProfileUpdate}
-                disabled={isLoading}
-                className="ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
+          {/* Two-Factor Authentication Section */}
+          <Card
+            type="inner"
+            title="Two-Factor Authentication"
+            style={{ marginBottom: 24 }}
+          >
+            <Space direction="vertical" style={{ width: "100%" }}>
+              <Text>
+                Two-factor authentication adds an extra layer of security to
+                your account by requiring more than just a password to sign in.
+              </Text>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginTop: 16,
+                }}
               >
-                {isLoading ? 'Saving...' : 'Save Changes'}
-              </button>
-            </div>
-          </div>
-        </div>
+                <Text strong>
+                  Status:{" "}
+                  {profileData.isTwoFactorEnabled ? "Enabled" : "Disabled"}
+                </Text>
+
+                <Switch
+                  checked={profileData.isTwoFactorEnabled}
+                  onChange={handleTwoFactorToggle}
+                  loading={isTwoFactorLoading}
+                  checkedChildren="Enabled"
+                  unCheckedChildren="Disabled"
+                />
+              </div>
+            </Space>
+          </Card>
+
+          {/* Password Change Section */}
+          <Card type="inner" title="Change Password">
+            <Form
+              form={passwordForm}
+              layout="vertical"
+              onFinish={handlePasswordUpdate}
+            >
+              <Form.Item
+                label="Current Password"
+                name="currentPassword"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter your current password",
+                  },
+                ]}
+              >
+                <Input.Password />
+              </Form.Item>
+              <Form.Item
+                label="New Password"
+                name="newPassword"
+                rules={[
+                  {
+                    required: true,
+                    min: 8,
+                    message: "Password must be at least 8 characters",
+                  },
+                ]}
+              >
+                <Input.Password />
+              </Form.Item>
+              <Form.Item
+                label="Confirm New Password"
+                name="confirmPassword"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please confirm your new password",
+                  },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue("newPassword") === value) {
+                        return Promise.resolve();
+                      }
+                      return Promise.reject(
+                        new Error("The two passwords do not match")
+                      );
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password />
+              </Form.Item>
+              <Form.Item>
+                <Button type="primary" htmlType="submit" loading={isLoading}>
+                  {isLoading ? "Updating..." : "Update Password"}
+                </Button>
+              </Form.Item>
+            </Form>
+          </Card>
+        </Card>
       )}
 
-      {/* Account Settings */}
-      {activeTab === 'account' && (
-        <div className="bg-white shadow sm:rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Account Settings</h3>
-            <div className="mt-6 space-y-6">
-              <div>
-                <label htmlFor="language" className="block text-sm font-medium text-gray-700">
-                  Language
-                </label>
-                <select
-                  id="language"
-                  name="language"
-                  className="mt-1 block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                >
-                  <option>English</option>
-                  <option>Spanish</option>
-                  <option>French</option>
-                  <option>Italian</option>                  
-                  <option>German</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="timezone" className="block text-sm font-medium text-gray-700">
-                  Timezone
-                </label>
-                <select
-                  id="timezone"
-                  name="timezone"
-                  className="mt-1 block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                >
-                  <option>UTC</option>
-                  <option>EST</option>
-                  <option>PST</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="date-format" className="block text-sm font-medium text-gray-700">
-                  Date Format
-                </label>
-                <select
-                  id="date-format"
-                  name="date-format"
-                  className="mt-1 block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                >
-                  <option>MM/DD/YYYY</option>
-                  <option>DD/MM/YYYY</option>
-                  <option>YYYY-MM-DD</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
+      {activeTab === "preferences" && (
+        <Card>
+          <Title level={4}>Preferences</Title>
+          <Form layout="vertical">
+            <Form.Item label="Theme">
+              <Select defaultValue="Light">
+                <Option value="Light">Light</Option>
+                <Option value="Dark">Dark</Option>
+                <Option value="System">System</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item label="Font Size">
+              <Select defaultValue="Medium">
+                <Option value="Small">Small</Option>
+                <Option value="Medium">Medium</Option>
+                <Option value="Large">Large</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item name="compactView" valuePropName="checked">
+              <Checkbox>
+                <Space direction="vertical">
+                  <Text strong>Compact View</Text>
+                  <Text type="secondary">
+                    Use a more compact layout for better space utilization
+                  </Text>
+                </Space>
+              </Checkbox>
+            </Form.Item>
+          </Form>
+        </Card>
       )}
 
-      {/* Notifications Settings */}
-      {activeTab === 'notifications' && (
-        <div className="bg-white shadow sm:rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Notification Preferences</h3>
-            <div className="mt-6 space-y-6">
-              <div className="flex items-start">
-                <div className="flex h-6 items-center">
-                  <input
-                    id="email-notifications"
-                    name="email-notifications"
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                  />
-                </div>
-                <div className="ml-3 text-sm leading-6">
-                  <label htmlFor="email-notifications" className="font-medium text-gray-900">
-                    Email Notifications
-                  </label>
-                  <p className="text-gray-500">Receive email notifications for important updates</p>
-                </div>
-              </div>
-
-              <div className="flex items-start">
-                <div className="flex h-6 items-center">
-                  <input
-                    id="push-notifications"
-                    name="push-notifications"
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                  />
-                </div>
-                <div className="ml-3 text-sm leading-6">
-                  <label htmlFor="push-notifications" className="font-medium text-gray-900">
-                    Push Notifications
-                  </label>
-                  <p className="text-gray-500">Receive push notifications for real-time updates</p>
-                </div>
-              </div>
-
-              <div className="flex items-start">
-                <div className="flex h-6 items-center">
-                  <input
-                    id="marketing-emails"
-                    name="marketing-emails"
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                  />
-                </div>
-                <div className="ml-3 text-sm leading-6">
-                  <label htmlFor="marketing-emails" className="font-medium text-gray-900">
-                    Marketing Emails
-                  </label>
-                  <p className="text-gray-500">Receive marketing and promotional emails</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      {activeTab === "stripe" && (
+        <Card>
+          <Title level={4}>Stripe Configuration</Title>
+          <Form
+            form={billingForm}
+            layout="vertical"
+            onFinish={handleBillingUpdate}
+          >
+            <Form.Item
+              label="Card Holder Name"
+              name="cardHolderName"
+              rules={[{ required: true }]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Card Number"
+              name="cardNumber"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="**** **** **** ****" />
+            </Form.Item>
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item
+                  label="Expiry Date"
+                  name="expiryDate"
+                  rules={[{ required: true }]}
+                >
+                  <Input placeholder="MM/YY" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="CVC" name="cvc" rules={[{ required: true }]}>
+                  <Input placeholder="***" />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Form.Item
+              label="Billing Address"
+              name="billingAddress"
+              rules={[{ required: true }]}
+            >
+              <Input.TextArea rows={3} />
+            </Form.Item>
+            <Form.Item
+              label="Country"
+              name="country"
+              rules={[{ required: true }]}
+            >
+              <Select placeholder="Select country">
+                <Option value="USA">United States</Option>
+                <Option value="UK">United Kingdom</Option>
+                <Option value="Canada">Canada</Option>
+                <Option value="Australia">Australia</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item>
+              <Button type="primary" htmlType="submit" loading={isLoading}>
+                {isLoading ? "Updating..." : "Update Payment Method"}
+              </Button>
+            </Form.Item>
+          </Form>
+        </Card>
       )}
 
-      {/* Security Settings */}
-      {activeTab === 'security' && (
-        <div className="bg-white shadow sm:rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Security Settings</h3>
-            <form onSubmit={handlePasswordUpdate} className="mt-6 space-y-6">
-              <div>
-                <label htmlFor="current-password" className="block text-sm font-medium text-gray-700">
-                  Current Password
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="password"
-                    name="current-password"
-                    id="current-password"
-                    required
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="new-password" className="block text-sm font-medium text-gray-700">
-                  New Password
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="password"
-                    name="new-password"
-                    id="new-password"
-                    required
-                    minLength={8}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700">
-                  Confirm New Password
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="password"
-                    name="confirm-password"
-                    id="confirm-password"
-                    required
-                    minLength={8}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-start">
-                <div className="flex h-6 items-center">
-                  <input
-                    id="two-factor"
-                    name="two-factor"
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                  />
-                </div>
-                <div className="ml-3 text-sm leading-6">
-                  <label htmlFor="two-factor" className="font-medium text-gray-900">
-                    Two-Factor Authentication
-                  </label>
-                  <p className="text-gray-500">Add an extra layer of security to your account</p>
-                </div>
-              </div>
-
-              <div className="mt-6">
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
-                >
-                  {isLoading ? 'Updating...' : 'Update Password'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Preferences Settings */}
-      {activeTab === 'preferences' && (
-        <div className="bg-white shadow sm:rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Preferences</h3>
-            <div className="mt-6 space-y-6">
-              <div>
-                <label htmlFor="theme" className="block text-sm font-medium text-gray-700">
-                  Theme
-                </label>
-                <select
-                  id="theme"
-                  name="theme"
-                  className="mt-1 block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                >
-                  <option>Light</option>
-                  <option>Dark</option>
-                  <option>System</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="font-size" className="block text-sm font-medium text-gray-700">
-                  Font Size
-                </label>
-                <select
-                  id="font-size"
-                  name="font-size"
-                  className="mt-1 block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-                >
-                  <option>Small</option>
-                  <option>Medium</option>
-                  <option>Large</option>
-                </select>
-              </div>
-
-              <div className="flex items-start">
-                <div className="flex h-6 items-center">
-                  <input
-                    id="compact-view"
-                    name="compact-view"
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                  />
-                </div>
-                <div className="ml-3 text-sm leading-6">
-                  <label htmlFor="compact-view" className="font-medium text-gray-900">
-                    Compact View
-                  </label>
-                  <p className="text-gray-500">Use a more compact layout for better space utilization</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Billing Settings */}
-      {activeTab === 'billing' && (
-        <div className="bg-white shadow sm:rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Billing Information</h3>
-            <form onSubmit={handleBillingUpdate} className="mt-6 space-y-6">
-              <div>
-                <label htmlFor="card-number" className="block text-sm font-medium text-gray-700">
-                  Card Number
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="text"
-                    name="card-number"
-                    id="card-number"
-                    required
-                    placeholder="**** **** **** ****"
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="expiry" className="block text-sm font-medium text-gray-700">
-                    Expiry Date
-                  </label>
-                  <div className="mt-1">
-                    <input
-                      type="text"
-                      name="expiry"
-                      id="expiry"
-                      required
-                      placeholder="MM/YY"
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="cvc" className="block text-sm font-medium text-gray-700">
-                    CVC
-                  </label>
-                  <div className="mt-1">
-                    <input
-                      type="text"
-                      name="cvc"
-                      id="cvc"
-                      required
-                      placeholder="***"
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="billing-address" className="block text-sm font-medium text-gray-700">
-                  Billing Address
-                </label>
-                <div className="mt-1">
-                  <textarea
-                    id="billing-address"
-                    name="billing-address"
-                    required
-                    rows={3}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-6">
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
-                >
-                  {isLoading ? 'Updating...' : 'Update Payment Method'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {activeTab === "email" && (
+        <Card>
+          <Title level={4}>Email Configuration</Title>
+          {isEmailConfigLoading ? (
+            <Skeleton active paragraph={{ rows: 6 }} />
+          ) : (
+            <Form
+              form={emailConfigForm}
+              layout="vertical"
+              onFinish={handleEmailConfigUpdate}
+            >
+              <Form.Item
+                label="Email Mailer"
+                name="emailMailer"
+                rules={[
+                  { required: true, message: "Please enter email mailer" },
+                ]}
+              >
+                <Select placeholder="Select mailer">
+                  <Option value="smtp">SMTP</Option>
+                  <Option value="sendmail">Sendmail</Option>
+                  <Option value="mailgun">Mailgun</Option>
+                </Select>
+              </Form.Item>
+              <Form.Item
+                label="SMTP Host"
+                name="emailHost"
+                rules={[{ required: true, message: "Please enter SMTP host" }]}
+              >
+                <Input placeholder="smtp.example.com" />
+              </Form.Item>
+              <Form.Item
+                label="SMTP Port"
+                name="emailPort"
+                rules={[{ required: true, message: "Please enter SMTP port" }]}
+              >
+                <Input placeholder="587" />
+              </Form.Item>
+              <Form.Item
+                label="SMTP Username"
+                name="emailUserName"
+                rules={[
+                  { required: true, message: "Please enter SMTP username" },
+                ]}
+              >
+                <Input />
+              </Form.Item>
+              <Form.Item
+                label="SMTP Password"
+                name="emailPassword"
+                rules={[{ message: "Please enter SMTP password" }]}
+              >
+                <Input.Password placeholder="Enter new password if changing" />
+              </Form.Item>
+              <Form.Item
+                label="Encryption"
+                name="emailEncryption"
+                rules={[
+                  { required: true, message: "Please select encryption type" },
+                ]}
+              >
+                <Select placeholder="Select encryption">
+                  <Option value="ssl">SSL</Option>
+                  <Option value="tls">TLS</Option>
+                  <Option value="none">None</Option>
+                </Select>
+              </Form.Item>
+              <Form.Item
+                label="From Name"
+                name="emailFromName"
+                rules={[{ required: true, message: "Please enter from name" }]}
+              >
+                <Input placeholder="Your App Name" />
+              </Form.Item>
+              <Form.Item
+                label="From Email Address"
+                name="emailAddress"
+                rules={[
+                  {
+                    required: true,
+                    type: "email",
+                    message: "Please enter a valid email address",
+                  },
+                ]}
+              >
+                <Input placeholder="noreply@example.com" />
+              </Form.Item>
+              <Form.Item>
+                <Button type="primary" htmlType="submit" loading={isLoading}>
+                  {isLoading ? "Updating..." : "Update Email Configuration"}
+                </Button>
+              </Form.Item>
+            </Form>
+          )}
+        </Card>
       )}
     </div>
   );
 };
 
-export default Settings; 
+export default Settings;
