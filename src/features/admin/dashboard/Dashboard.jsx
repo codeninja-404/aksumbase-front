@@ -1,33 +1,30 @@
-import { useState, useEffect, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { apiRequest } from "../../../lib/apiRequest";
-import { AuthContext } from "../../../context/AuthContext";
 import {
-  UserGroupIcon,
-  HomeIcon,
-  FlagIcon,
-  CurrencyDollarIcon,
-  BellIcon,
-  ShieldCheckIcon,
   ChartBarIcon,
+  CurrencyDollarIcon,
   EnvelopeIcon,
+  HomeIcon,
+  ShieldCheckIcon,
   UserCircleIcon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
+import { useContext, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { AuthContext } from "../../../context/AuthContext";
+import { apiRequest } from "../../../lib/apiRequest";
 
 const Dashboard = () => {
   const { isAdmin } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [stats, setStats] = useState({
     totalUsers: 0,
-    totalPosts: 0,
-    recentPosts: [],
+    totalProperties: 0,
+    recentListing: [],
     recentUsers: [],
     flaggedContent: 0,
-    revenue: 0,
+    totalRevenue: 0,
   });
 
   useEffect(() => {
@@ -38,20 +35,15 @@ const Dashboard = () => {
 
     const fetchDashboardData = async () => {
       try {
-        const [usersResponse, statsResponse] = await Promise.all([
-          apiRequest.get("/users"),
-          apiRequest.get("/users/dashboard"),
+        const [statsResponse] = await Promise.all([
+          apiRequest.get("/admin/dashboard"),
         ]);
+        console.log(statsResponse?.data?.data, "statsResponse");
 
-        if (usersResponse.data.success) {
-          setUsers(usersResponse.data.data);
-        }
-
-        if (statsResponse.data.success) {
+        if (statsResponse?.data?.success) {
           setStats(statsResponse.data.data);
         }
       } catch (err) {
-        console.error("Error fetching dashboard data:", err);
         setError("Failed to load dashboard data");
       } finally {
         setLoading(false);
@@ -64,23 +56,23 @@ const Dashboard = () => {
   const dashboardStats = [
     {
       name: "Total Users",
-      value: stats.totalUsers,
+      value: stats?.totalUsers,
       icon: UserGroupIcon,
     },
     {
       name: "Total Listings",
-      value: stats.totalPosts,
+      value: stats?.totalProperties,
       icon: HomeIcon,
     },
-    {
-      name: "Flagged Content",
-      value:
-        typeof stats.flaggedContent === "number" ? stats.flaggedContent : 2,
-      icon: FlagIcon,
-    },
+    // {
+    //   name: "Flagged Content",
+    //   value:
+    //     typeof stats?.flaggedContent === "number" ? stats?.flaggedContent : 2,
+    //   icon: FlagIcon,
+    // },
     {
       name: "Revenue",
-      value: `$ ${Number(stats.revenue || 51378).toLocaleString()}`,
+      value: `$ ${Number(stats?.totalRevenue || 51378).toLocaleString()}`,
       icon: CurrencyDollarIcon,
     },
   ];
@@ -117,9 +109,9 @@ const Dashboard = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {dashboardStats.map((stat) => (
+        {dashboardStats?.map((stat) => (
           <div
-            key={stat.name}
+            key={stat?.name}
             className="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6 sm:py-6"
           >
             <dt>
@@ -127,21 +119,21 @@ const Dashboard = () => {
                 <stat.icon className="h-6 w-6 text-white" aria-hidden="true" />
               </div>
               <p className="ml-16 truncate text-sm font-medium text-[#416577]">
-                {stat.name}
+                {stat?.name}
               </p>
             </dt>
             <dd className="ml-16 flex items-baseline">
               <p className="text-2xl font-semibold text-[#416577]">
-                {stat.value}
+                {stat?.value}
               </p>
               <p
                 className={`ml-2 flex items-baseline text-sm font-semibold ${
-                  stat.changeType === "increase"
+                  stat?.changeType === "increase"
                     ? "text-[#4C924D]"
                     : "text-[#E91D24]"
                 }`}
               >
-                {stat.change}
+                {stat?.change}
               </p>
             </dd>
           </div>
@@ -154,10 +146,10 @@ const Dashboard = () => {
           <h2 className="text-lg font-medium text-[#416577]">Recent Users</h2>
           <div className="mt-6 flow-root">
             <ul role="list" className="-mb-8">
-              {stats.recentUsers.map((user, idx) => (
+              {stats?.recentUsers?.map((user, idx) => (
                 <li key={user.id}>
                   <div className="relative pb-8">
-                    {idx !== stats.recentUsers.length - 1 ? (
+                    {idx !== stats?.recentUsers.length - 1 ? (
                       <span
                         className="absolute left-4 top-4 -ml-px h-full w-0.5 bg-[#416577]/20"
                         aria-hidden="true"
@@ -166,10 +158,10 @@ const Dashboard = () => {
                     <div className="relative flex space-x-3">
                       <div>
                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4C924D]/10 ring-8 ring-white">
-                          {user.avatar ? (
+                          {user?.image ? (
                             <img
-                              src={user.avatar}
-                              alt={user.username}
+                              src={user?.image}
+                              alt={user?.username}
                               className="h-8 w-8 rounded-full"
                             />
                           ) : (
@@ -180,15 +172,15 @@ const Dashboard = () => {
                       <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                         <div>
                           <p className="text-sm text-[#416577]">
-                            {user.username}
+                            {user?.username}
                           </p>
                           <p className="text-sm text-[#416577]/60">
-                            {user.email}
+                            {user?.email}
                           </p>
                         </div>
                         <div className="whitespace-nowrap text-right text-sm text-[#416577]/60">
-                          <time dateTime={user.createdAt}>
-                            {new Date(user.createdAt).toLocaleDateString()}
+                          <time dateTime={user?.createdAt}>
+                            {new Date(user?.createdAt).toLocaleDateString()}
                           </time>
                         </div>
                       </div>
@@ -209,10 +201,10 @@ const Dashboard = () => {
           </h2>
           <div className="mt-6 flow-root">
             <ul role="list" className="-mb-8">
-              {stats.recentPosts.map((post, idx) => (
-                <li key={post.id}>
+              {stats?.recentListing?.map((post, idx) => (
+                <li key={post?.id}>
                   <div className="relative pb-8">
-                    {idx !== stats.recentPosts.length - 1 ? (
+                    {idx !== stats?.recentListing.length - 1 ? (
                       <span
                         className="absolute left-4 top-4 -ml-px h-full w-0.5 bg-[#416577]/20"
                         aria-hidden="true"
@@ -226,15 +218,17 @@ const Dashboard = () => {
                       </div>
                       <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                         <div>
-                          <p className="text-sm text-[#416577]">{post.title}</p>
+                          <p className="text-sm text-[#416577]">
+                            {post?.title}
+                          </p>
                           <p className="text-sm text-[#416577]/60">
-                            {post.type === "rent" ? "For Rent" : "For Sale"} -{" "}
-                            {post.address}
+                            {post?.type === "rent" ? "For Rent" : "For Sale"} -{" "}
+                            {post?.address}
                           </p>
                         </div>
                         <div className="whitespace-nowrap text-right text-sm text-[#416577]/60">
-                          <time dateTime={post.createdAt}>
-                            {new Date(post.createdAt).toLocaleDateString()}
+                          <time dateTime={post?.createdAt}>
+                            {new Date(post?.createdAt).toLocaleDateString()}
                           </time>
                         </div>
                       </div>

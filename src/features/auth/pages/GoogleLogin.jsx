@@ -1,8 +1,8 @@
 import { GoogleLogin } from "@react-oauth/google";
 import { jwtDecode } from "jwt-decode";
-import apiRequest from "../../../lib/apiRequest";
-import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
+import apiRequest from "../../../lib/apiRequest";
 
 function GoogleLoginCompo({ role = null }) {
   const navigate = useNavigate();

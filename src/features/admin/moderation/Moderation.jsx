@@ -1,23 +1,22 @@
-import { useState, useEffect } from "react";
-import { apiRequest } from "../../../lib/apiRequest";
 import {
-  ClipboardDocumentListIcon,
-  FlagIcon,
-  StarIcon,
-  ClockIcon,
-  CheckIcon,
-  XMarkIcon,
   ArchiveBoxIcon,
-  PencilIcon,
-  PlusIcon,
-  TrashIcon,
+  CheckIcon,
+  ClipboardDocumentListIcon,
+  ClockIcon,
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
-  ShieldCheckIcon,
+  FlagIcon,
+  PencilIcon,
+  PlusIcon,
+  StarIcon,
+  TrashIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import { apiRequest } from "../../../lib/apiRequest";
 
 const Moderation = () => {
   const [activeTab, setActiveTab] = useState("listings");
@@ -116,7 +115,7 @@ const Moderation = () => {
       if (filters.flagged) params.append("flagged", filters.flagged);
       if (filters.status && filters.status !== "all")
         params.append("status", filters.status);
-      const response = await apiRequest.get(`/posts?${params.toString()}`);
+      const response = await apiRequest.get(`/property?${params.toString()}`);
       setPosts(Array.isArray(response.data.data) ? response.data.data : []);
       setLoading(false);
     } catch (err) {
@@ -191,7 +190,7 @@ const Moderation = () => {
     e.preventDefault();
     try {
       setLoading(true);
-      await apiRequest.put(`/posts/${currentPost.id}`, formData);
+      await apiRequest.put(`/property/${currentPost.id}`, formData);
       setPosts(
         posts.map((post) =>
           post.id === currentPost.id ? { ...post, ...formData } : post
@@ -236,7 +235,7 @@ const Moderation = () => {
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await apiRequest.delete(`/posts/${postId}`);
+        await apiRequest.delete(`/property/${postId}`);
         // Remove the post from the array immediately
         setPosts(posts.filter((post) => post.id !== postId));
         fetchPosts();
@@ -297,7 +296,7 @@ const Moderation = () => {
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await apiRequest.put(`/posts/${postId}/approve`);
+        await apiRequest.put(`/property/${postId}/approve`);
         // Update the posts array immediately
         setPosts(
           posts.map((post) =>
@@ -338,7 +337,7 @@ const Moderation = () => {
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await apiRequest.put(`/posts/${postId}/suspend`);
+        await apiRequest.put(`/property/${postId}/suspend`);
         // Update the posts array immediately
         setPosts(
           posts.map((post) =>
@@ -379,7 +378,7 @@ const Moderation = () => {
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await apiRequest.put(`/posts/${postId}/archive`);
+        await apiRequest.put(`/property/${postId}/archive`);
         // Update the posts array immediately
         setPosts(
           posts.map((post) =>
@@ -441,7 +440,7 @@ const Moderation = () => {
         setLoading(true);
         await Promise.all(
           selectedPosts.map((postId) =>
-            apiRequest.put(`/posts/${postId}/approve`)
+            apiRequest.put(`/propery/${postId}/approve`)
           )
         );
         // Update the posts array immediately
@@ -489,7 +488,7 @@ const Moderation = () => {
         setLoading(true);
         await Promise.all(
           selectedPosts.map((postId) =>
-            apiRequest.put(`/posts/${postId}/suspend`)
+            apiRequest.put(`/property/${postId}/suspend`)
           )
         );
 
@@ -539,7 +538,7 @@ const Moderation = () => {
         setLoading(true);
         await Promise.all(
           selectedPosts.map((postId) =>
-            apiRequest.put(`/posts/${postId}/archive`)
+            apiRequest.put(`/property/${postId}/archive`)
           )
         );
 
@@ -588,7 +587,9 @@ const Moderation = () => {
       try {
         setLoading(true);
         await Promise.all(
-          selectedPosts.map((postId) => apiRequest.delete(`/posts/${postId}`))
+          selectedPosts.map((postId) =>
+            apiRequest.delete(`/property/${postId}`)
+          )
         );
         setPosts(posts.filter((post) => !selectedPosts.includes(post.id)));
         setSelectedPosts([]);
