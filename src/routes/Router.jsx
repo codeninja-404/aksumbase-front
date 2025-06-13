@@ -21,6 +21,7 @@ import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
 import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
+import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -399,6 +400,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <SellTipsManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "buyingguidemanagement",
+        element: (
+          <SuspenseWrapper>
+            <BuyGuidesManagement />
           </SuspenseWrapper>
         ),
       },

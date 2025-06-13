@@ -221,6 +221,11 @@ const AdminLayout = () => {
       icon: ShoppingBasket,
     },
     {
+      name: "Byuing Guide",
+      href: "/admin/buyingguidemanagement",
+      icon: ShoppingBasket,
+    },
+    {
       name: "Blog Management",
       href: "/admin/blogmanagement",
       icon: List,
