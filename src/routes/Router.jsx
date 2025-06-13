@@ -14,6 +14,8 @@ import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalys
 import BlogManagement from "../features/admin/blog/BlogManagement";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
+import ForgetPassword from "../features/auth/ForgetPassword";
+import ResetPassword from "../features/auth/ResetPassword";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -238,6 +240,22 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <Login />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/forgot-password",
+    element: (
+      <SuspenseWrapper>
+        <ForgetPassword />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/reset-password",
+    element: (
+      <SuspenseWrapper>
+        <ResetPassword />
       </SuspenseWrapper>
     ),
   },
