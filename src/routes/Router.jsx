@@ -5,25 +5,20 @@ import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalys
 import PressManagement from "../features/admin/press/PressManagement";
 import PrivacyPolicyPage from "../features/admin/privacy-policy/PrivacyPolicyPage";
 import TermsOfUse from "../features/admin/terms-of-use/TermsOfUse";
+import ForgetPassword from "../features/auth/ForgetPassword";
+import ResetPassword from "../features/auth/ResetPassword";
 import Blog from "../pages/Blogpage/Blog";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
-import ForgetPassword from "../features/auth/ForgetPassword";
-import ResetPassword from "../features/auth/ResetPassword";
 import Guides from "../pages/Guides";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
-import PressManagement from "../features/admin/press/PressManagement";
-import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
-import BlogManagement from "../features/admin/blog/BlogManagement";
-import BlogDetails from "../pages/Blogpage/BlogDetails";
-import ErrorPage from "../pages/ErrorPage/ErrorPage";
-import ProtectedRoute from "./ProtectedRoute";
 import Press from "../pages/Press";
 import PrivacyPolicys from "../pages/PrivacyPolicys";
 import TermsOfUsePage from "../pages/TermsOfUsePage";
 import Tips from "../pages/Tips";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
+import ProtectedRoute from "./ProtectedRoute";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
