@@ -907,12 +907,12 @@
 // };
 
 // export default Buy;
-import { useState, useEffect, useContext } from "react";
-import { AuthContext } from "../../context/AuthContext";
+import { useState, useEffect } from "react";
+// import { AuthContext } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiRequest";
 
 import PropertyCard from "../../components/PropertyCard";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import GoogleMapComponent from "../../components/map/GoogleMapComponent";
 import PropertySearchBar from "../../components/PropertySearchBar";
 import PropertyFiltersPanel from "../../components/PropertyFiltersPanel";
@@ -920,11 +920,13 @@ import PropertyFiltersPanel from "../../components/PropertyFiltersPanel";
 const DEFAULT_CENTER = [23.8103, 90.4125]; // Dhaka, Bangladesh
 
 const Buy = () => {
-  // const { currentUser } = useContext(AuthContext);
+  const [searchParams] = useSearchParams();
+  const searchValue = searchParams.get("search");
+
   const [properties, setProperties] = useState([]);
   const [filters, setFilters] = useState({
     type: "buy",
-    search: "",
+    search: searchValue || "",
     city: "",
     state: "",
     zip: "",

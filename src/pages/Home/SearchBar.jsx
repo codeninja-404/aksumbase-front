@@ -86,7 +86,7 @@ const SearchBar = () => {
             <ul className="absolute z-10 left-0 right-0 bg-white border border-gray-200 mt-1 rounded-md shadow max-h-48 overflow-y-auto">
               {suggestions?.map((s, index) => (
                 <Link
-                  to={`/${searchType}`}
+                  to={`/${searchType}?search=${s.city.toLowerCase()}`}
                   key={index}
                   className="flex hover:bg-gray-100 items-center px-4 gap-1"
                 >

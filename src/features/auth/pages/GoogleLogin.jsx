@@ -1,22 +1,13 @@
-import { GoogleLogin } from "@react-oauth/google";
-import { jwtDecode } from "jwt-decode";
-import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
 import apiRequest from "../../../lib/apiRequest";
+import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
 
-function GoogleLoginCompo({ role = null }) {
+function GoogleLoginCompo() {
   const navigate = useNavigate();
 
-  const handleGoogleLogin = async (userInfo) => {
+  const handleGoogleLogin = async () => {
     try {
-      const { email, name, picture } = userInfo;
-
-      const res = await apiRequest.post(`/auth/login/google`, {
-        email,
-        displayName: name,
-        avatar: picture,
-        role,
-      });
+      const res = await apiRequest.get(auth/google);
       localStorage.setItem("token", res.data.token);
 
       console.log(res);
@@ -42,11 +33,19 @@ function GoogleLoginCompo({ role = null }) {
 
   return (
     <div className="mt-3 flex justify-center items-center">
-      <GoogleLogin
-        onSuccess={(credentialRes) =>
-          handleGoogleLogin(jwtDecode(credentialRes.credential))
-        }
-      />
+      <button
+        className="flex items-center gap-2 bg-white border border-gray-300 px-4 py-2 rounded-md shadow hover:shadow-md transition duration-300"
+        onClick={() => handleGoogleLogin()}
+      >
+        <img
+          src="https://www.svgrepo.com/show/475656/google-color.svg"
+          alt="Google"
+          className="w-5 h-5"
+        />
+        <span className="text-sm font-medium text-gray-700">
+          Sign in with Google
+        </span>
+      </button>
     </div>
   );
 }
