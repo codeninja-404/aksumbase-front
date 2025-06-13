@@ -26,6 +26,7 @@ import {
   List,
   Timeline,
   Descriptions,
+  message,
 } from "antd";
 import {
   BarChart,
@@ -56,6 +57,9 @@ const Settings = () => {
   const [isPlansLoading, setIsPlansLoading] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showActionModal, setShowActionModal] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(
+    currentUser?.isTwoFactorEnabled
+  );
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [actionType, setActionType] = useState("");
@@ -323,12 +327,14 @@ const Settings = () => {
       const formDataToSend = new FormData();
       formDataToSend.append("phone", values.phone || "");
       formDataToSend.append("bio", values.bio || "");
+      formDataToSend.append("username", currentUser.username || "");
+      formDataToSend.append("email", currentUser.email || "");
       if (avatar.length > 0) {
         formDataToSend.append("avatar", avatar[0]);
       }
 
       const res = await apiRequest.put(
-        `/users/${currentUser.id}`,
+        `/authentication/update-profile`,
         formDataToSend,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -354,6 +360,24 @@ const Settings = () => {
       setError(err.response?.data?.message || "Failed to update profile");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleTwoFactorEnabled = async (checked) => {
+    try {
+      if (checked) {
+        // User is turning ON 2FA
+        await apiRequest.post("/authentication/setup-2fa");
+        message.success("Two-Factor Authentication enabled.");
+      } else {
+        // User is turning OFF 2FA
+        await apiRequest.post("/authentication/remove-2fa");
+        message.success("Two-Factor Authentication disabled.");
+      }
+      setTwoFactorEnabled(checked);
+    } catch (error) {
+      console.error("2FA toggle error:", error);
+      message.error("Failed to update Two-Factor Authentication setting.");
     }
   };
 
@@ -564,6 +588,8 @@ const Settings = () => {
   const filteredSoldProperties = soldProperties.filter((p) =>
     p.title.toLowerCase().includes(soldSearch.toLowerCase())
   );
+
+  console.log(currentUser);
 
   // Table columns
   const activePropertiesColumns = [
@@ -924,7 +950,12 @@ const Settings = () => {
           {
             title: "Two-Factor Authentication",
             description: "Add an extra layer of security to your account",
-            action: <Button>Enable</Button>,
+            action: (
+              <Switch
+                checked={twoFactorEnabled}
+                onChange={(checked) => handleTwoFactorEnabled(checked)}
+              />
+            ),
           },
           {
             title: "Change Password",
