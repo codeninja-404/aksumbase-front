@@ -1,12 +1,16 @@
-import { createBrowserRouter } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import ErrorBoundary from "../shared/components/ErrorBoundary";
-import TermsOfUse from "../pages/TermsOfUse";
-import PrivacyPolicys from "../pages/PrivacyPolicys";
-import Press from "../pages/Press";
+import { createBrowserRouter } from "react-router-dom";
+import BlogManagement from "../features/admin/blog/BlogManagement";
+import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
+import PressManagement from "../features/admin/press/PressManagement";
+import PrivacyPolicyPage from "../features/admin/privacy-policy/PrivacyPolicyPage";
+import TermsOfUse from "../features/admin/terms-of-use/TermsOfUse";
 import Blog from "../pages/Blogpage/Blog";
+import BlogDetails from "../pages/Blogpage/BlogDetails";
+import ErrorPage from "../pages/ErrorPage/ErrorPage";
+import ForgetPassword from "../features/auth/ForgetPassword";
+import ResetPassword from "../features/auth/ResetPassword";
 import Guides from "../pages/Guides";
-import Tips from "../pages/Tips";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
 import PressManagement from "../features/admin/press/PressManagement";
@@ -15,6 +19,11 @@ import BlogManagement from "../features/admin/blog/BlogManagement";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
 import ProtectedRoute from "./ProtectedRoute";
+import Press from "../pages/Press";
+import PrivacyPolicys from "../pages/PrivacyPolicys";
+import TermsOfUsePage from "../pages/TermsOfUsePage";
+import Tips from "../pages/Tips";
+import ErrorBoundary from "../shared/components/ErrorBoundary";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -163,7 +172,7 @@ export const router = createBrowserRouter([
         path: "terms",
         element: (
           <SuspenseWrapper>
-            <TermsOfUse />
+            <TermsOfUsePage />
           </SuspenseWrapper>
         ),
       },
@@ -239,6 +248,22 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <Login />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/forgot-password",
+    element: (
+      <SuspenseWrapper>
+        <ForgetPassword />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/reset-password",
+    element: (
+      <SuspenseWrapper>
+        <ResetPassword />
       </SuspenseWrapper>
     ),
   },
@@ -345,6 +370,22 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <PressManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "terms-of-use",
+        element: (
+          <SuspenseWrapper>
+            <TermsOfUse />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "privacy-policy",
+        element: (
+          <SuspenseWrapper>
+            <PrivacyPolicyPage />
           </SuspenseWrapper>
         ),
       },
