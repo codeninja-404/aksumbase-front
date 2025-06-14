@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import {
   UserCircleIcon,
   Cog6ToothIcon,
@@ -9,40 +9,12 @@ import {
   ChevronDownIcon,
 } from "@heroicons/react/24/outline";
 import { AuthContext } from "../../context/AuthContext";
-import { apiRequest } from "../../lib/apiRequest";
 import Logo from "../../assets/images/AksumBase_logo.png";
-// import { useCurrentUser } from "../hooks/useCurrentUser";
-// import { logoutFunc } from "../../lib/auth";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const { logout, currentUser, isAdmin } = useContext(AuthContext);
-  const navigate = useNavigate();
-
-  // const { user: currentUser } = useCurrentUser();
-
-  console.log(currentUser);
-
-  // Debug log to check currentUser
-
-  console.log(currentUser);
-
-  const handleLogout = async () => {
-    try {
-      await apiRequest.post("/auth/logout");
-      logout();
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      navigate("/");
-    } catch (error) {
-      console.error("Logout error:", error);
-      logout();
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      navigate("/");
-    }
-  };
 
   // Get user display name and avatar
   const displayName =
@@ -176,7 +148,7 @@ const Navbar = () => {
                         Settings
                       </Link>
                       <button
-                        onClick={handleLogout}
+                        onClick={() => logout()}
                         className="flex items-center w-full text-left px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
                       >
                         <ArrowRightStartOnRectangleIcon className="h-5 w-5 mr-2 text-[#1e498c]" />

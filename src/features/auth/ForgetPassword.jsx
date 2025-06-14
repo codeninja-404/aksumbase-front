@@ -20,7 +20,7 @@ function ForgetPassword() {
       const data = res.data;
       if (data.success) {
         toast.success("Password reset link sent to your email.");
-        navigate("/reset-password");
+        navigate(`/reset-password?email=${values.email}`);
       } else {
         toast.error(data.message || "Something went wrong.");
       }

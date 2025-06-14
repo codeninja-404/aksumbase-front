@@ -2,13 +2,15 @@ import React, { useState } from "react";
 import { Form, Input, Button, Typography } from "antd";
 import { toast } from "react-hot-toast";
 import apiRequest from "../../lib/apiRequest";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
 function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const email = searchParams.get("email");
 
   const onFinish = async (values) => {
     if (values.newPassword !== values.confirmPassword) {
@@ -16,10 +18,15 @@ function ResetPassword() {
       return;
     }
 
+    if (!email) {
+      toast.error("email not found.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await apiRequest.post("authentication/reset-password", {
-        email: values.email,
+        email,
         resetCode: values.resetCode,
         newPassword: values.newPassword,
         confirmPassword: values.confirmPassword,
@@ -51,17 +58,6 @@ function ResetPassword() {
         </Text>
 
         <Form layout="vertical" onFinish={onFinish}>
-          <Form.Item
-            label="Email Address"
-            name="email"
-            rules={[
-              { required: true, message: "Please enter your email address" },
-              { type: "email", message: "Please enter a valid email" },
-            ]}
-          >
-            <Input placeholder="you@example.com" />
-          </Form.Item>
-
           <Form.Item
             label="Reset Code"
             name="resetCode"
