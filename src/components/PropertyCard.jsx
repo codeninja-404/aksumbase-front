@@ -1,16 +1,79 @@
 import { Link } from "react-router-dom";
 import { HeartIcon } from "@heroicons/react/24/outline";
 import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
-import { useContext, useState } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { useState, useEffect } from "react";
+import { toast } from "react-hot-toast";
+import apiRequest from "../lib/apiRequest";
 
 const PropertyCard = ({ property }) => {
   const [isSaved, setIsSaved] = useState(false);
-  const { currentUser } = useContext(AuthContext);
+  const [loading, setLoading] = useState(false);
 
-  const handleSave = (e) => {
+  // Retrieve userId from localStorage
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const userId = user?.id;
+
+  // Initialize isSaved from localStorage bookmarks
+  useEffect(() => {
+    if (!property.id) return;
+
+    const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+    setIsSaved(bookmarks.includes(property.id));
+  }, [property.id]);
+
+  const handleSave = async (e) => {
     e.preventDefault();
-    setIsSaved(!isSaved);
+
+    if (!userId) {
+      toast.error("Please login or sign up");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const payload = { userId, propertyId: property.id };
+      let response;
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+
+      if (!isSaved) {
+        // Add bookmark
+        response = await apiRequest.post("/property/bookmark", payload);
+        if (response.data.success) {
+          // Update localStorage
+          localStorage.setItem(
+            "bookmarks",
+            JSON.stringify([...bookmarks, property.id])
+          );
+          setIsSaved(true);
+          if (onSave) {
+            onSave(property.id);
+          }
+        } else {
+          throw new Error("Failed to add bookmark");
+        }
+      } else {
+        // Remove bookmark
+        response = await apiRequest.put("/property/bookmark", payload);
+        if (response.data.success) {
+          // Update localStorage
+          localStorage.setItem(
+            "bookmarks",
+            JSON.stringify(bookmarks.filter((id) => id !== property.id))
+          );
+          setIsSaved(false);
+          if (onSave) {
+            onSave(property.id);
+          }
+        } else {
+          throw new Error("Failed to remove bookmark");
+        }
+      }
+    } catch (err) {
+      console.error("Error handling bookmark:", err);
+      toast.error(`Failed to ${isSaved ? "remove" : "add"} bookmark`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   console.log(property);
@@ -38,6 +101,7 @@ const PropertyCard = ({ property }) => {
         <button
           onClick={handleSave}
           className="absolute top-2 right-2 p-1.5 bg-white rounded-full shadow-sm hover:bg-gray-100"
+          disabled={loading}
         >
           {isSaved ? (
             <HeartSolidIcon className="h-5 w-5 text-red-500" />
