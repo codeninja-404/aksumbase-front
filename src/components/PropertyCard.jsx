@@ -1,18 +1,19 @@
 import { Link } from "react-router-dom";
 import { HeartIcon } from "@heroicons/react/24/outline";
 import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { AuthContext } from "../context/AuthContext";
 
-const PropertyCard = ({ property, onSave }) => {
+const PropertyCard = ({ property }) => {
   const [isSaved, setIsSaved] = useState(false);
+  const { currentUser } = useContext(AuthContext);
 
   const handleSave = (e) => {
     e.preventDefault();
     setIsSaved(!isSaved);
-    if (onSave) {
-      onSave(property.id);
-    }
   };
+
+  console.log(property);
 
   // Add validation for property type
   const propertyType = property.type === "buy" ? "For Sale" : "For Rent";
