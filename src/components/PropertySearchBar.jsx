@@ -449,9 +449,9 @@ const PropertySearchBar = ({
           Bedrooms <ChevronDownIcon className="w-4 h-4" />
         </button>
         {showBeds && (
-          <div className="absolute left-0 mt-2 bg-white border rounded shadow-lg z-30 p-4 w-72">
+          <div className="absolute left-0 mt-2 bg-white border rounded shadow-lg z-30 p-3 w-72">
             <div className="font-semibold mb-1">Bedrooms</div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {bedOptions.map((b) => (
                 <button
                   key={b}

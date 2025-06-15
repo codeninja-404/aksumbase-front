@@ -1279,6 +1279,7 @@ const Buy = () => {
               filters={filters}
               setFilters={setFilters}
               onClose={() => setShowFilters(false)}
+              type="buy"
             />
           </div>
         </div>
