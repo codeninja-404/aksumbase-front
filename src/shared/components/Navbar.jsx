@@ -40,6 +40,7 @@ const Navbar = () => {
       logout();
       localStorage.removeItem("token");
       localStorage.removeItem("user");
+      localStorage.removeItem("bookmarks");
       navigate("/");
     }
   };
