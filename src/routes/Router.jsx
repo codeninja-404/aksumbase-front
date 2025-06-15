@@ -25,7 +25,7 @@ import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
 import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
 import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
-import AuthGoogleCallback from "../features/auth/pages/AuthGoogleCallback";
+import BookmarkPage from "../pages/BookmarksPage/BookmarkPage";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -153,6 +153,14 @@ export const router = createBrowserRouter([
           </SuspenseWrapper>
         ),
       },
+        {
+        path: "bookmarks",
+        element: (
+          <SuspenseWrapper>
+            <BookmarkPage />
+          </SuspenseWrapper>
+        ),
+      },
       {
         path: "profile",
         element: (
@@ -258,14 +266,6 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <Login />
-      </SuspenseWrapper>
-    ),
-  },
-  {
-    path: "/auth/google/callback",
-    element: (
-      <SuspenseWrapper>
-        <AuthGoogleCallback />
       </SuspenseWrapper>
     ),
   },
