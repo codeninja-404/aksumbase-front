@@ -1,18 +1,3 @@
-// import { RouterProvider } from 'react-router-dom';
-// import { router } from './routes/Router';
-// import { AuthContextProvider } from './context/AuthContext';
-// import './index.css';
-// import './styles/quill.css';
-
-// function App() {
-//   return (
-//     <AuthContextProvider>
-//       <RouterProvider router={router} />
-//     </AuthContextProvider>
-//   );
-// }
-
-// export default App;
 import { RouterProvider } from 'react-router-dom';
 import { router } from './routes/Router';
 import { AuthContextProvider } from './context/AuthContext';
@@ -27,7 +12,10 @@ function App() {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const userId = user?.id;
 
-    if (!userId) return;
+    // Skip fetching bookmarks if no user or userId
+    if (!userId) {
+      return;
+    }
 
     const fetchBookmarks = async () => {
       try {

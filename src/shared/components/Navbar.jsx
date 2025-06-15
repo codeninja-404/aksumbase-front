@@ -105,6 +105,12 @@ const Navbar = () => {
                 >
                   Advertise
                 </Link>
+                 <Link
+                  to="/bookmarks"
+                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                >
+                 BookMarks
+                </Link>
               </div>
             </div>
 

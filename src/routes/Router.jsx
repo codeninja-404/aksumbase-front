@@ -25,6 +25,7 @@ import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
 import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
 import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
+import BookmarkPage from "../pages/BookmarksPage/BookmarkPage";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -149,6 +150,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <Advertise />
+          </SuspenseWrapper>
+        ),
+      },
+        {
+        path: "bookmarks",
+        element: (
+          <SuspenseWrapper>
+            <BookmarkPage />
           </SuspenseWrapper>
         ),
       },
