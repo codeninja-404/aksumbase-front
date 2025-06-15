@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Modal, Form, Input, Button } from "antd";
 import { toast } from "react-hot-toast";
 import apiRequest from "../../lib/apiRequest";
+import { AuthContext } from "../../context/AuthContext";
 
 function ChangePassword() {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { currentUser } = useContext(AuthContext);
 
   // We'll take email as an input inside the modal now
   const [form] = Form.useForm();
@@ -22,10 +24,15 @@ function ChangePassword() {
       return;
     }
 
+    if (!currentUser.email) {
+      toast.error("email not found.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await apiRequest.put("authentication/change-password", {
-        email: values.email,
+        email: currentUser.email,
         oldPassword: values.oldPassword,
         newPassword: values.newPassword,
         passwordConfirmation: values.passwordConfirmation,
@@ -64,17 +71,6 @@ function ChangePassword() {
           onFinish={onFinish}
           requiredMark={false}
         >
-          <Form.Item
-            label="Email"
-            name="email"
-            rules={[
-              { required: true, message: "Please enter your email" },
-              { type: "email", message: "Please enter a valid email" },
-            ]}
-          >
-            <Input placeholder="Enter your email" />
-          </Form.Item>
-
           <Form.Item
             label="Old Password"
             name="oldPassword"

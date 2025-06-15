@@ -351,7 +351,7 @@ import { createContext, useState, useEffect } from "react";
 import { apiRequest } from "../lib/apiRequest";
 import { app } from "../firbase/firebase.config";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { toast } from "react-toastify";
+import { toast } from "react-hot-toast";
 
 const auth = getAuth(app);
 
@@ -541,10 +541,13 @@ export const AuthContextProvider = ({ children }) => {
   // Logout
   const logout = async () => {
     try {
-      await apiRequest.post("/authentication/logout");
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      setCurrentUser(null);
+      const res = await apiRequest.post("authentication/logout");
+      if (res.data.success) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setCurrentUser(null);
+        toast.success("Logout Successfully");
+      }
     } catch (error) {
       console.error("Logout error:", error);
       toast.error("Failed to logout");
