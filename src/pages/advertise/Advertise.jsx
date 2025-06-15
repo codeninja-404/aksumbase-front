@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Row,
   Col,
@@ -12,45 +12,40 @@ import {
   Divider,
 } from "antd";
 import { CheckCircle } from "react-feather";
+import apiRequest from "../../lib/apiRequest";
 
 const { Title, Text, Paragraph } = Typography;
 
 const Advertise = () => {
-  const [isPlansLoading, setIsPlansLoading] = useState(false);
+  const [isPlansLoading, setIsPlansLoading] = useState(true);
+  const [packages, setPackages] = useState([]);
 
-  const packages = [
-    {
-      id: "basic_user",
-      name: "Basic User",
-      price: 0,
-      features: ["Save homes", "Set alerts"],
-      duration: "Unlimited",
-      role: "user",
-      type: "subscription",
-    },
-    {
-      id: "homeowner_plus",
-      name: "Homeowner Plus",
-      price: 29.99,
-      features: [
-        "Unlimited photos",
-        "Featured listings",
-        "Premium selling guides",
-      ],
-      duration: "30 days",
-      role: "homeowner_plus",
-      type: "subscription",
-    },
-    {
-      id: "agent_pro",
-      name: "Agent Pro",
-      price: 49.99,
-      features: ["Unlimited listings", "Highlighted profile", "Market reports"],
-      duration: "30 days",
-      role: "agent_pro",
-      type: "subscription",
-    },
-  ];
+  useEffect(() => {
+    const fetchPackages = async () => {
+      try {
+        const response = await apiRequest.get("/role-package");
+
+        const transformed = response.data.map((pkg) => ({
+          id: pkg.id,
+          name: pkg.name,
+          price: pkg.price,
+          duration: `${pkg.durationDays} days`,
+          features: pkg.features,
+          role: pkg.roleName,
+          type: "subscription", // Since it's all from role-package, assume subscription
+        }));
+
+        setPackages(transformed);
+      } catch (error) {
+        console.error(error);
+        message.error("Failed to load role packages");
+      } finally {
+        setIsPlansLoading(false);
+      }
+    };
+
+    fetchPackages();
+  }, []);
 
   const adPackages = [
     {
@@ -182,7 +177,7 @@ const Advertise = () => {
           </Title>
           <Row gutter={[24, 24]}>
             {isPlansLoading
-              ? [1, 2, 3].map((i) => (
+              ? packages?.map((i) => (
                   <Col xs={24} sm={12} lg={8} key={i}>
                     <Skeleton active />
                   </Col>

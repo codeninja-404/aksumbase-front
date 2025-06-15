@@ -45,9 +45,9 @@ const PropertyCard = ({ property }) => {
             JSON.stringify([...bookmarks, property.id])
           );
           setIsSaved(true);
-          if (onSave) {
-            onSave(property.id);
-          }
+          // if (onSave) {
+          //   onSave(property.id);
+          // }
         } else {
           throw new Error("Failed to add bookmark");
         }
@@ -61,9 +61,9 @@ const PropertyCard = ({ property }) => {
             JSON.stringify(bookmarks.filter((id) => id !== property.id))
           );
           setIsSaved(false);
-          if (onSave) {
-            onSave(property.id);
-          }
+          // if (onSave) {
+          //   onSave(property.id);
+          // }
         } else {
           throw new Error("Failed to remove bookmark");
         }
