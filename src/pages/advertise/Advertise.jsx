@@ -8,10 +8,12 @@ import {
   List,
   Skeleton,
   message,
+  Tag,
+  Divider,
 } from "antd";
 import { CheckCircle } from "react-feather";
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 const Advertise = () => {
   const [isPlansLoading, setIsPlansLoading] = useState(false);
@@ -78,123 +80,133 @@ const Advertise = () => {
   ];
 
   const handlePurchasePackage = (packageId, type) => {
-    message.success(`we are working with it`);
+    message.success(`You selected the "${packageId}" ${type} package.`);
   };
 
+  const renderPackageCard = (pkg, isAd = false) => (
+    <Card
+      key={pkg.id}
+      hoverable
+      bordered
+      className="package-card"
+      style={{
+        height: "100%", // ensures equal height
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        borderRadius: 12,
+        boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+      }}
+      actions={[
+        <Button
+          type="primary"
+          block
+          size="large"
+          onClick={() =>
+            handlePurchasePackage(
+              pkg.id,
+              isAd ? "advertisement" : "subscription"
+            )
+          }
+        >
+          Purchase Now
+        </Button>,
+      ]}
+    >
+      <div>
+        <Title level={4} style={{ marginBottom: 4 }}>
+          {pkg.name}
+        </Title>
+        <Text type="secondary">{pkg.duration}</Text>
+        <Divider style={{ margin: "12px 0" }} />
+        <Title level={2} style={{ color: "#1677ff", marginBottom: 16 }}>
+          ${pkg.price.toFixed(2)}
+          {pkg.price > 0 && (
+            <Text type="secondary" style={{ fontSize: 14, marginLeft: 4 }}>
+              {isAd ? " / 7 days" : " / mo"}
+            </Text>
+          )}
+        </Title>
+
+        <List
+          dataSource={pkg.features}
+          size="small"
+          renderItem={(feature) => (
+            <List.Item>
+              <CheckCircle
+                size={16}
+                style={{ color: "#52c41a", marginRight: 8 }}
+              />
+              <Text>{feature}</Text>
+            </List.Item>
+          )}
+        />
+      </div>
+
+      {!isAd && (
+        <div style={{ marginTop: 12 }}>
+          <Tag color="blue">{pkg.role.replace(/_/g, " ")}</Tag>
+        </div>
+      )}
+    </Card>
+  );
+
   return (
-    <div className="p-6 max-w-[1300px] mx-auto">
+    <div className="sm:p-6 p-2 max-w-[1300px] mx-auto bg-white min-h-screen">
+      {/* Zillow-style Hero Heading */}
+      <div style={{ textAlign: "center", marginBottom: 40 }}>
+        <Title level={2} style={{ fontWeight: "bold", marginBottom: 16 }}>
+          Partner with AksumBase to Grow Your Business
+        </Title>
+        <Paragraph
+          style={{
+            fontSize: 16,
+            color: "#555",
+            maxWidth: 700,
+            margin: "0 auto",
+          }}
+        >
+          Reach millions of buyers, sellers and renters on the largest real
+          estate network on the web.
+        </Paragraph>
+        <Text strong style={{ fontSize: 15, color: "#1677ff" }}>
+          Select your industry to get started
+        </Text>
+      </div>
+
+      {/* Subscription Section */}
       <Row gutter={[24, 24]}>
-        {/* Subscription Packages */}
-        <Col xs={24}>
-          <Card title="Subscription Packages">
-            {isPlansLoading ? (
-              <Row gutter={[16, 16]}>
-                {[1, 2, 3].map((i) => (
+        <Col span={24}>
+          <Title level={3} style={{ marginBottom: 20 }}>
+            Subscription Packages
+          </Title>
+          <Row gutter={[24, 24]}>
+            {isPlansLoading
+              ? [1, 2, 3].map((i) => (
                   <Col xs={24} sm={12} lg={8} key={i}>
                     <Skeleton active />
                   </Col>
-                ))}
-              </Row>
-            ) : (
-              <Row gutter={[16, 16]}>
-                {packages.map((pkg) => (
+                ))
+              : packages.map((pkg) => (
                   <Col xs={24} sm={12} lg={8} key={pkg.id}>
-                    <Card
-                      hoverable
-                      actions={[
-                        <Button
-                          key="purchase"
-                          type="primary"
-                          onClick={() =>
-                            handlePurchasePackage(pkg.id, "subscription")
-                          }
-                          block
-                        >
-                          Purchase
-                        </Button>,
-                      ]}
-                    >
-                      <Title level={4}>{pkg.name}</Title>
-                      <Title level={2} className="text-blue-800 my-4">
-                        ${pkg.price.toFixed(2)}
-                        {pkg.price > 0 && (
-                          <Text type="secondary" className="text-sm ml-1">
-                            /mo
-                          </Text>
-                        )}
-                      </Title>
-                      <Text type="secondary">{pkg.duration}</Text>
-                      <List
-                        size="small"
-                        dataSource={pkg.features}
-                        renderItem={(feature) => (
-                          <List.Item>
-                            <CheckCircle
-                              size={16}
-                              style={{
-                                color: "#52c41a",
-                                marginRight: 8,
-                              }}
-                            />
-                            {feature}
-                          </List.Item>
-                        )}
-                      />
-                    </Card>
+                    {renderPackageCard(pkg)}
                   </Col>
                 ))}
-              </Row>
-            )}
-          </Card>
+          </Row>
         </Col>
 
-        {/* Advertisement Packages */}
-        <Col xs={24}>
-          <Card title="Advertisement Packages">
-            <Row gutter={[16, 16]}>
-              {adPackages.map((pkg) => (
-                <Col xs={24} sm={12} lg={8} key={pkg.id}>
-                  <Card
-                    hoverable
-                    actions={[
-                      <Button
-                        key="purchase"
-                        type="primary"
-                        onClick={() =>
-                          handlePurchasePackage(pkg.id, "advertisement")
-                        }
-                        block
-                      >
-                        Purchase
-                      </Button>,
-                    ]}
-                  >
-                    <Title level={4}>{pkg.name}</Title>
-                    <Title level={2} className="text-blue-800 my-4">
-                      ${pkg.price.toFixed(2)}
-                    </Title>
-                    <Text type="secondary">{pkg.duration}</Text>
-                    <List
-                      size="small"
-                      dataSource={pkg.features}
-                      renderItem={(feature) => (
-                        <List.Item>
-                          <CheckCircle
-                            size={16}
-                            style={{
-                              color: "#52c41a",
-                              marginRight: 8,
-                            }}
-                          />
-                          {feature}
-                        </List.Item>
-                      )}
-                    />
-                  </Card>
-                </Col>
-              ))}
-            </Row>
-          </Card>
+        {/* Advertisement Section */}
+        <Col span={24} style={{ marginTop: 48 }}>
+          <Title level={3} style={{ marginBottom: 20 }}>
+            Advertisement Packages
+          </Title>
+          <Row gutter={[24, 24]}>
+            {adPackages.map((pkg) => (
+              <Col xs={24} sm={12} lg={8} key={pkg.id}>
+                {renderPackageCard(pkg, true)}
+              </Col>
+            ))}
+          </Row>
         </Col>
       </Row>
     </div>
