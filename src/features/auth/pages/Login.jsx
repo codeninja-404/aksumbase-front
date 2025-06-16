@@ -193,7 +193,7 @@ const Login = () => {
         password,
       });
       if (response?.data.step === "2fa") {
-        return navigate(`/2f-verify?email=${email}`); // modal will continue login
+        return navigate(`/2f-verify?email=${email}`);
       }
       const res = await login(email, password);
 
@@ -213,7 +213,6 @@ const Login = () => {
         text: error?.response?.data?.message || error.message,
       });
       setError(error?.response?.data?.message || error.message);
-    } finally {
       setLoading(false);
     }
   };
