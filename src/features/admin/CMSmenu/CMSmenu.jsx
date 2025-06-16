@@ -474,7 +474,7 @@ const CMSmenu = () => {
               onClick={() => openModal('development', developmentPlatform)}
               style={{ backgroundColor: '#4C924D', borderColor: '#4C924D', color: '#fff' }}
             >
-              EditDevelopment Platform
+              Edit
             </Button>
           </div>
         </div>
