@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext } from "react";
 import {
   Row,
   Col,
@@ -7,45 +7,38 @@ import {
   Button,
   List,
   Skeleton,
-  message,
   Tag,
   Divider,
 } from "antd";
 import { CheckCircle } from "react-feather";
-import apiRequest from "../../lib/apiRequest";
+import { AuthContext } from "../../context/AuthContext";
+import useGetRolePack from "../../shared/hooks/useGetRolePack";
+import handlePurchasePackage from "../../shared/hooks/handlePurchasePackage";
 
 const { Title, Text, Paragraph } = Typography;
 
+export const LoadingCard = () => {
+  return (
+    <div className="w-full h-[360px] p-4 rounded-xl shadow animate-pulse bg-white flex flex-col justify-between">
+      <div className="space-y-4">
+        <div className="h-6 bg-gray-200 rounded w-3/4" />
+        <div className="h-4 bg-gray-200 rounded w-1/3" />
+        <div className="h-1 bg-gray-100 w-full rounded my-2" />
+        <div className="h-8 bg-gray-200 rounded w-1/2" />
+        <ul className="space-y-2 mt-4">
+          {[...Array(3)].map((_, idx) => (
+            <li key={idx} className="h-4 bg-gray-100 rounded w-5/6" />
+          ))}
+        </ul>
+      </div>
+      <div className="h-10 bg-gray-300 rounded w-full mt-6" />
+    </div>
+  );
+};
+
 const Advertise = () => {
-  const [isPlansLoading, setIsPlansLoading] = useState(true);
-  const [packages, setPackages] = useState([]);
-
-  useEffect(() => {
-    const fetchPackages = async () => {
-      try {
-        const response = await apiRequest.get("/role-package");
-
-        const transformed = response.data.map((pkg) => ({
-          id: pkg.id,
-          name: pkg.name,
-          price: pkg.price,
-          duration: `${pkg.durationDays} days`,
-          features: pkg.features,
-          role: pkg.roleName,
-          type: "subscription", // Since it's all from role-package, assume subscription
-        }));
-
-        setPackages(transformed);
-      } catch (error) {
-        console.error(error);
-        message.error("Failed to load role packages");
-      } finally {
-        setIsPlansLoading(false);
-      }
-    };
-
-    fetchPackages();
-  }, []);
+  const { packages, isLoading: isPlansLoading } = useGetRolePack();
+  const { currentUser } = useContext(AuthContext);
 
   const adPackages = [
     {
@@ -74,10 +67,6 @@ const Advertise = () => {
     },
   ];
 
-  const handlePurchasePackage = (packageId, type) => {
-    message.success(`You selected the "${packageId}" ${type} package.`);
-  };
-
   const renderPackageCard = (pkg, isAd = false) => (
     <Card
       key={pkg.id}
@@ -97,12 +86,7 @@ const Advertise = () => {
           type="primary"
           block
           size="large"
-          onClick={() =>
-            handlePurchasePackage(
-              pkg.id,
-              isAd ? "advertisement" : "subscription"
-            )
-          }
+          onClick={() => handlePurchasePackage(pkg.id, currentUser)}
         >
           Purchase Now
         </Button>,
@@ -177,12 +161,14 @@ const Advertise = () => {
           </Title>
           <Row gutter={[24, 24]}>
             {isPlansLoading
-              ? packages?.map((i) => (
-                  <Col xs={24} sm={12} lg={8} key={i}>
-                    <Skeleton active />
-                  </Col>
-                ))
-              : packages.map((pkg) => (
+              ? Array(3)
+                  .fill(null)
+                  .map((_, i) => (
+                    <Col xs={24} sm={12} lg={8} key={i}>
+                      <LoadingCard />
+                    </Col>
+                  ))
+              : packages?.map((pkg) => (
                   <Col xs={24} sm={12} lg={8} key={pkg.id}>
                     {renderPackageCard(pkg)}
                   </Col>
