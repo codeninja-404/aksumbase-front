@@ -32,7 +32,11 @@ function SinglePageDetails() {
     name: "",
     phone: "",
     message: "tour this property",
-    selectedTimes: [],
+    selectedTimes: [
+      { date: "", time: "" },
+      { date: "", time: "" },
+      { date: "", time: "" },
+    ],
   })
 
   const [contactForm, setContactForm] = useState({
@@ -158,7 +162,8 @@ function SinglePageDetails() {
 
   const handleTourSubmit = async () => {
     if (tourStep === 1) {
-      if (tourForm.selectedTimes.length === 0) {
+      const validTimes = tourForm.selectedTimes.filter((time) => time.date && time.time)
+      if (validTimes.length === 0) {
         toast.error("Please select at least one tour time")
         return
       }
@@ -172,17 +177,13 @@ function SinglePageDetails() {
     }
 
     try {
-      // Convert selected times to the required format
-      const tourTimes = tourForm.selectedTimes.map((timeStr) => {
-        const [date, time] = timeStr.split(" ")
-        return { date, time }
-      })
+      const validTimes = tourForm.selectedTimes.filter((time) => time.date && time.time)
 
       const payload = {
         name: tourForm.name,
         phone: tourForm.phone,
         message: tourForm.message,
-        tourTimes,
+        tourTimes: validTimes,
         propertyId: post.id,
       }
 
@@ -194,7 +195,11 @@ function SinglePageDetails() {
         name: "",
         phone: "",
         message: "tour this property",
-        selectedTimes: [],
+        selectedTimes: [
+          { date: "", time: "" },
+          { date: "", time: "" },
+          { date: "", time: "" },
+        ],
       })
     } catch (err) {
       console.error("Error submitting tour request:", err)
@@ -237,6 +242,32 @@ function SinglePageDetails() {
     }))
   }
 
+  // Add these helper functions before the main component return
+  const getNextDays = (count = 7) => {
+    const days = []
+    const today = new Date()
+    for (let i = 0; i < count; i++) {
+      const date = new Date(today)
+      date.setDate(today.getDate() + i)
+      days.push({
+        date: date.toISOString().split("T")[0],
+        dayName: date.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase(),
+        dayNumber: date.getDate(),
+        monthName: date.toLocaleDateString("en-US", { month: "short" }),
+      })
+    }
+    return days
+  }
+
+  const availableDays = getNextDays(7)
+
+  const updateTourTime = (index, field, value) => {
+    setTourForm((prev) => ({
+      ...prev,
+      selectedTimes: prev.selectedTimes.map((time, i) => (i === index ? { ...time, [field]: value } : time)),
+    }))
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -267,11 +298,28 @@ function SinglePageDetails() {
       ? post.images.map((img) => (typeof img === "string" ? img : img.url))
       : ["https://via.placeholder.com/800x500?text=No+Image+Available"]
 
-  const tourOptions = [
-    { value: "2025-06-23 11:00 AM", label: "Mon, Jun 23, 11:00 AM" },
-    { value: "2025-06-23 12:00 PM", label: "Mon, Jun 23, 12:00 PM" },
-    { value: "2025-06-24 11:00 AM", label: "Tue, Jun 24, 11:00 AM" },
-    { value: "2025-06-24 12:00 PM", label: "Tue, Jun 24, 12:00 PM" },
+  const allowedTimes = [
+    "09:00 AM",
+    "09:30 AM",
+    "10:00 AM",
+    "10:30 AM",
+    "11:00 AM",
+    "11:30 AM",
+    "12:00 PM",
+    "12:30 PM",
+    "01:00 PM",
+    "01:30 PM",
+    "02:00 PM",
+    "02:30 PM",
+    "03:00 PM",
+    "03:30 PM",
+    "04:00 PM",
+    "04:30 PM",
+    "05:00 PM",
+    "05:30 PM",
+    "06:00 PM",
+    "06:30 PM",
+    "07:00 PM",
   ]
 
   return (
@@ -897,30 +945,168 @@ function SinglePageDetails() {
 
           {tourStep === 1 ? (
             <div>
-              <p className="text-sm text-gray-600 mb-4">Select your preferred tour time:</p>
-              <div className="space-y-2">
-                {tourOptions.map((option) => (
-                  <div key={option.value} className="flex items-center space-x-2">
-                    <input
-                      type="radio"
-                      id={option.value}
-                      name="tourTime"
-                      checked={tourForm.selectedTimes.includes(option.value)}
-                      onChange={() => handleTimeSelection(option.value)}
-                      className="w-4 h-4 text-[#4C924D] border-gray-300 focus:ring-[#4C924D]"
+              <div className="flex items-start gap-2 p-3 bg-blue-50 rounded-lg mb-4">
+                <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fillRule="evenodd"
+                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                      clipRule="evenodd"
                     />
-                    <label htmlFor={option.value} className="text-sm cursor-pointer">
-                      {option.label}
-                    </label>
-                  </div>
-                ))}
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-sm text-blue-800 font-medium">
+                    Tip: Selecting multiple times helps schedule your tour faster
+                  </p>
+                </div>
               </div>
+
+              <div className="space-y-4">
+                <h3 className="font-medium text-gray-900">Select up to 3 times</h3>
+
+                {tourForm.selectedTimes
+                  .map((timeSlot, index) => ({ timeSlot, index }))
+                  .filter(
+                    ({ timeSlot, index }) =>
+                      index === 0 ||
+                      timeSlot.date ||
+                      timeSlot.time ||
+                      // Show if previous slot has both date and time
+                      (index > 0 && tourForm.selectedTimes[index - 1].date && tourForm.selectedTimes[index - 1].time),
+                  )
+                  .map(({ timeSlot, index: actualIndex }) => {
+                    return (
+                      <div key={actualIndex} className="space-y-3 p-4 border border-gray-200 rounded-lg">
+                        {actualIndex > 0 && (
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-gray-700">Alternative time</span>
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1-1H8a1 1 0 00-1 1v3M4 7h16"
+                                  />
+                                </svg>
+                              }
+                              onClick={() => {
+                                setTourForm((prev) => ({
+                                  ...prev,
+                                  selectedTimes: prev.selectedTimes.map((time, i) =>
+                                    i === actualIndex ? { date: "", time: "" } : time,
+                                  ),
+                                }))
+                              }}
+                              className="text-red-500 hover:text-red-700"
+                            />
+                          </div>
+                        )}
+
+                        {/* Date Picker */}
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                          <div className="flex gap-2 overflow-x-auto pb-2">
+                            {availableDays.map((day) => (
+                              <Button
+                                key={day.date}
+                                size="small"
+                                type={tourForm.selectedTimes[actualIndex]?.date === day.date ? "primary" : "default"}
+                                onClick={() => updateTourTime(actualIndex, "date", day.date)}
+                                className="flex-shrink-0 min-w-[70px] h-auto py-2"
+                              >
+                                <div className="text-center">
+                                  <div className="text-xs font-medium">{day.dayName}</div>
+                                  <div className="text-xs">
+                                    {day.monthName} {day.dayNumber}
+                                  </div>
+                                </div>
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Time Picker */}
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Time</label>
+                          <select
+                            value={tourForm.selectedTimes[actualIndex]?.time || ""}
+                            onChange={(e) => updateTourTime(actualIndex, "time", e.target.value)}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            disabled={!tourForm.selectedTimes[actualIndex]?.date}
+                          >
+                            <option value="">Select time</option>
+                            {allowedTimes
+                              .filter((time) => {
+                                // Get all selected times from other slots (excluding current slot)
+                                const selectedTimes = tourForm.selectedTimes
+                                  .filter((slot, index) => index !== actualIndex && slot.time)
+                                  .map((slot) => slot.time)
+
+                                // Allow current time or times not selected in any other slot
+                                return (
+                                  time === tourForm.selectedTimes[actualIndex]?.time || !selectedTimes.includes(time)
+                                )
+                              })
+                              .map((time) => (
+                                <option key={time} value={time}>
+                                  {time.toLowerCase()}
+                                </option>
+                              ))}
+                          </select>
+                        </div>
+                      </div>
+                    )
+                  })}
+
+                {/* Add Time Button */}
+                {tourForm.selectedTimes.filter((time) => time.date && time.time).length < 3 && (
+                  <Button
+                    type="dashed"
+                    icon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      </svg>
+                    }
+                    onClick={() => {
+                      // Find the next empty slot and mark it as "active" by setting a placeholder
+                      const nextEmptyIndex = tourForm.selectedTimes.findIndex((time) => !time.date && !time.time)
+                      if (nextEmptyIndex !== -1) {
+                        setTourForm((prev) => ({
+                          ...prev,
+                          selectedTimes: prev.selectedTimes.map((time, i) =>
+                            i === nextEmptyIndex ? { date: "placeholder", time: "" } : time,
+                          ),
+                        }))
+                        // Immediately clear the placeholder to trigger re-render
+                        setTimeout(() => {
+                          setTourForm((prev) => ({
+                            ...prev,
+                            selectedTimes: prev.selectedTimes.map((time, i) =>
+                              i === nextEmptyIndex ? { date: "", time: "" } : time,
+                            ),
+                          }))
+                        }, 0)
+                      }
+                    }}
+                    className="w-full"
+                  >
+                    Add a time
+                  </Button>
+                )}
+              </div>
+
               <div className="flex gap-2 pt-4">
                 <Button
                   type="primary"
                   onClick={handleTourSubmit}
                   className="flex-1"
-                  disabled={tourForm.selectedTimes.length === 0}
+                  style={{ backgroundColor: "#1976d2", borderColor: "#1976d2" }}
+                  disabled={!tourForm.selectedTimes.some((time) => time.date && time.time)}
                 >
                   Next
                 </Button>
