@@ -27,6 +27,9 @@ import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuide
 import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
 import BookmarkPage from "../pages/BookmarksPage/BookmarkPage";
 import CMSmenu from "../features/admin/CMSmenu/CMSmenu";
+import SellerGuide from "../pages/Sell/SellerGuide";
+import MarketTrends from "../pages/Sell/MarketTrends";
+import HomeImprovement from "../pages/Sell/HomeImprovement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -127,6 +130,30 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <Sell />
+          </SuspenseWrapper>
+        ),
+      },
+        {
+        path: "seller-guide",
+        element: (
+          <SuspenseWrapper>
+            <SellerGuide />
+          </SuspenseWrapper>
+        ),
+      },
+         {
+        path: "market-trends",
+        element: (
+          <SuspenseWrapper>
+            <MarketTrends />
+          </SuspenseWrapper>
+        ),
+      },
+            {
+        path: "home-improvement",
+        element: (
+          <SuspenseWrapper>
+            <HomeImprovement />
           </SuspenseWrapper>
         ),
       },
