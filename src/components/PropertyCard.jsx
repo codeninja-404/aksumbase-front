@@ -5,8 +5,7 @@ import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import apiRequest from "../lib/apiRequest";
 
-
-const PropertyCard = ({ property, onSave }) => {
+const PropertyCard = ({ property }) => {
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -46,9 +45,9 @@ const PropertyCard = ({ property, onSave }) => {
             JSON.stringify([...bookmarks, property.id])
           );
           setIsSaved(true);
-          if (onSave) {
-            onSave(property.id);
-          }
+          // if (onSave) {
+          //   onSave(property.id);
+          // }
         } else {
           throw new Error("Failed to add bookmark");
         }
@@ -59,12 +58,12 @@ const PropertyCard = ({ property, onSave }) => {
           // Update localStorage
           localStorage.setItem(
             "bookmarks",
-            JSON.stringify(bookmarks.filter(id => id !== property.id))
+            JSON.stringify(bookmarks.filter((id) => id !== property.id))
           );
           setIsSaved(false);
-          if (onSave) {
-            onSave(property.id);
-          }
+          // if (onSave) {
+          //   onSave(property.id);
+          // }
         } else {
           throw new Error("Failed to remove bookmark");
         }
@@ -76,6 +75,8 @@ const PropertyCard = ({ property, onSave }) => {
       setLoading(false);
     }
   };
+
+  console.log(property);
 
   // Add validation for property type
   const propertyType = property.type === "buy" ? "For Sale" : "For Rent";

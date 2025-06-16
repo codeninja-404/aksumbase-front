@@ -1086,6 +1086,7 @@ const Rent = () => {
               filters={filters}
               setFilters={setFilters}
               onClose={() => setShowFilters(false)}
+              type="rent"
             />
           </div>
         </div>

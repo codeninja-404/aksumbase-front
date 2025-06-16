@@ -161,7 +161,7 @@
 
 import { useState } from "react";
 
-const PropertyFiltersPanel = ({ filters, setFilters, onClose }) => {
+const PropertyFiltersPanel = ({ filters, setFilters, onClose, type }) => {
   // Temporary state for filters
   const [tempFilters, setTempFilters] = useState({ ...filters });
 
@@ -174,7 +174,7 @@ const PropertyFiltersPanel = ({ filters, setFilters, onClose }) => {
   // Reset filters
   const resetFilters = () => {
     const clearedFilters = {
-      type: "",
+      type: type || "",
       search: "",
       city: "",
       state: "",
