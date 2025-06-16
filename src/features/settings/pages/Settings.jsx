@@ -48,13 +48,14 @@ import {
   DevicePhoneMobileIcon,
 } from "@heroicons/react/24/outline";
 import ChangePassword from "../ChangePassword";
+import handlePurchasePackage from "../../../shared/hooks/handlePurchasePackage";
+import useGetRolePack from "../../../shared/hooks/useGetRolePack";
 
 const { Title, Text } = Typography;
 
 const Settings = () => {
   const { currentUser, updateUser } = useContext(AuthContext);
   const [activeTab, setActiveTab] = useState("profile");
-  const [isPlansLoading, setIsPlansLoading] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showActionModal, setShowActionModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(
@@ -64,6 +65,7 @@ const Settings = () => {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [actionType, setActionType] = useState("");
   const [form] = Form.useForm();
+  const { packages, isLoading: isPlansLoading } = useGetRolePack();
 
   // Profile states
   const [isEditing, setIsEditing] = useState(false);
@@ -143,41 +145,6 @@ const Settings = () => {
   const [activePage, setActivePage] = useState(1);
   const [soldPage, setSoldPage] = useState(1);
   const itemsPerPage = 5;
-
-  // Packages states
-  const packages = [
-    {
-      id: "basic_user",
-      name: "Basic User",
-      price: 0,
-      features: ["Save homes", "Set alerts"],
-      duration: "Unlimited",
-      role: "user",
-      type: "subscription",
-    },
-    {
-      id: "homeowner_plus",
-      name: "Homeowner Plus",
-      price: 29.99,
-      features: [
-        "Unlimited photos",
-        "Featured listings",
-        "Premium selling guides",
-      ],
-      duration: "30 days",
-      role: "homeowner_plus",
-      type: "subscription",
-    },
-    {
-      id: "agent_pro",
-      name: "Agent Pro",
-      price: 49.99,
-      features: ["Unlimited listings", "Highlighted profile", "Market reports"],
-      duration: "30 days",
-      role: "agent_pro",
-      type: "subscription",
-    },
-  ];
 
   const adPackages = [
     {
@@ -381,50 +348,49 @@ const Settings = () => {
     }
   };
 
-  // Package handlers
-  const handlePurchasePackage = (packageId, type) => {
-    const existingActive =
-      type === "subscription" ? activeSubscription : activeAdvertisement;
-    if (
-      existingActive?.packageId === packageId &&
-      existingActive?.status === "active"
-    ) {
-      toast.error("This package is already active.");
-      return;
-    }
-    setIsPlansLoading(true);
-    setTimeout(() => {
-      const pkg =
-        type === "subscription"
-          ? packages.find((p) => p.id === packageId)
-          : adPackages.find((p) => p.id === packageId);
-      const expiryDays = pkg.duration.includes("30") ? 30 : 7;
-      const newPackage = {
-        id: `p${Date.now()}`,
-        packageId,
-        type,
-        purchaseDate: new Date().toISOString().split("T")[0],
-        status: "active",
-        expiry: new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000)
-          .toISOString()
-          .split("T")[0],
-      };
-      boughtPackages.push(newPackage);
-      const updatedUser = {
-        ...currentUser,
-        [type === "subscription"
-          ? "activeSubscription"
-          : "activeAdvertisement"]: newPackage,
-        role: type === "subscription" ? pkg.role : currentRole,
-      };
-      updateUser(updatedUser);
-      toast.success(`Activated ${pkg.name}!`);
-      setIsPlansLoading(false);
-    }, 1000);
-  };
+  // // Package handlers
+  // const handlePurchasePackage = (packageId, type) => {
+  //   const existingActive =
+  //     type === "subscription" ? activeSubscription : activeAdvertisement;
+  //   if (
+  //     existingActive?.packageId === packageId &&
+  //     existingActive?.status === "active"
+  //   ) {
+  //     toast.error("This package is already active.");
+  //     return;
+  //   }
+  //   setIsPlansLoading(true);
+  //   setTimeout(() => {
+  //     const pkg =
+  //       type === "subscription"
+  //         ? packages.find((p) => p.id === packageId)
+  //         : adPackages.find((p) => p.id === packageId);
+  //     const expiryDays = pkg.duration.includes("30") ? 30 : 7;
+  //     const newPackage = {
+  //       id: `p${Date.now()}`,
+  //       packageId,
+  //       type,
+  //       purchaseDate: new Date().toISOString().split("T")[0],
+  //       status: "active",
+  //       expiry: new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000)
+  //         .toISOString()
+  //         .split("T")[0],
+  //     };
+  //     boughtPackages.push(newPackage);
+  //     const updatedUser = {
+  //       ...currentUser,
+  //       [type === "subscription"
+  //         ? "activeSubscription"
+  //         : "activeAdvertisement"]: newPackage,
+  //       role: type === "subscription" ? pkg.role : currentRole,
+  //     };
+  //     updateUser(updatedUser);
+  //     toast.success(`Activated ${pkg.name}!`);
+  //     setIsPlansLoading(false);
+  //   }, 1000);
+  // };
 
   const handlePausePackage = (packageId) => {
-    setIsPlansLoading(true);
     setTimeout(() => {
       const pkg = boughtPackages.find((p) => p.id === packageId);
       pkg.status = "paused";
@@ -434,12 +400,10 @@ const Settings = () => {
         updateUser({ ...currentUser, activeAdvertisement: null });
       }
       toast.success("Package paused!");
-      setIsPlansLoading(false);
     }, 1000);
   };
 
   const handleRestartPackage = (packageId) => {
-    setIsPlansLoading(true);
     setTimeout(() => {
       const pkg = boughtPackages.find((p) => p.id === packageId);
       pkg.status = "active";
@@ -465,12 +429,10 @@ const Settings = () => {
       };
       updateUser(updatedUser);
       toast.success("Package restarted!");
-      setIsPlansLoading(false);
     }, 1000);
   };
 
   const handleCancelSubscription = () => {
-    setIsPlansLoading(true);
     setTimeout(() => {
       const pkg = boughtPackages.find((p) => p.id === selectedPlan);
       pkg.status = "expired";
@@ -481,7 +443,6 @@ const Settings = () => {
       }
       toast.success("Package canceled!");
       setShowCancelModal(false);
-      setIsPlansLoading(false);
     }, 1000);
   };
 
@@ -528,7 +489,6 @@ const Settings = () => {
       setActionType(action);
       setShowActionModal(true);
     } else {
-      setIsPlansLoading(true);
       setTimeout(() => {
         setActiveProperties((prev) =>
           prev.map((p) =>
@@ -544,13 +504,11 @@ const Settings = () => {
         toast.success(
           action === "boost" ? "Property boosted!" : "Advertisement started!"
         );
-        setIsPlansLoading(false);
       }, 1000);
     }
   };
 
   const confirmPropertyAction = () => {
-    setIsPlansLoading(true);
     setTimeout(() => {
       if (actionType === "sold") {
         const property = activeProperties.find(
@@ -577,7 +535,6 @@ const Settings = () => {
         toast.success("Boost stopped!");
       }
       setShowActionModal(false);
-      setIsPlansLoading(false);
     }, 1000);
   };
 
@@ -1126,7 +1083,7 @@ const Settings = () => {
                         key="purchase"
                         type="primary"
                         onClick={() =>
-                          handlePurchasePackage(pkg.id, "subscription")
+                          handlePurchasePackage(pkg.id, currentUser)
                         }
                         disabled={
                           (activeSubscription?.packageId === pkg.id &&
