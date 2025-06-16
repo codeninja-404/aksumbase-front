@@ -26,6 +26,7 @@ import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsMan
 import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
 import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
 import BookmarkPage from "../pages/BookmarksPage/BookmarkPage";
+import CMSmenu from "../features/admin/CMSmenu/CMSmenu";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -453,6 +454,15 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <BlogManagement />
+          </SuspenseWrapper>
+        ),
+      },
+           {
+        path: "cmsmenu",
+
+        element: (
+          <SuspenseWrapper>
+            <CMSmenu />
           </SuspenseWrapper>
         ),
       },
