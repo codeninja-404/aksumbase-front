@@ -235,6 +235,11 @@ const AdminLayout = () => {
       href: "/admin/blogmanagement",
       icon: List,
     },
+     {
+      name: "CMS Menu",
+      href: "/admin/cmsmenu",
+      icon: List,
+    },
     // {
     //   name: "Node Configuration",
     //   href: "/admin/configuration",
