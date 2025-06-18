@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext } from "react";
 import {
   Row,
   Col,
@@ -7,50 +7,38 @@ import {
   Button,
   List,
   Skeleton,
-  message,
   Tag,
   Divider,
 } from "antd";
 import { CheckCircle } from "react-feather";
+import { AuthContext } from "../../context/AuthContext";
+import useGetRolePack from "../../shared/hooks/useGetRolePack";
+import handlePurchasePackage from "../../shared/hooks/handlePurchasePackage";
 
 const { Title, Text, Paragraph } = Typography;
 
-const Advertise = () => {
-  const [isPlansLoading, setIsPlansLoading] = useState(false);
+export const LoadingCard = () => {
+  return (
+    <div className="w-full h-[360px] p-4 rounded-xl shadow animate-pulse bg-white flex flex-col justify-between">
+      <div className="space-y-4">
+        <div className="h-6 bg-gray-200 rounded w-3/4" />
+        <div className="h-4 bg-gray-200 rounded w-1/3" />
+        <div className="h-1 bg-gray-100 w-full rounded my-2" />
+        <div className="h-8 bg-gray-200 rounded w-1/2" />
+        <ul className="space-y-2 mt-4">
+          {[...Array(3)].map((_, idx) => (
+            <li key={idx} className="h-4 bg-gray-100 rounded w-5/6" />
+          ))}
+        </ul>
+      </div>
+      <div className="h-10 bg-gray-300 rounded w-full mt-6" />
+    </div>
+  );
+};
 
-  const packages = [
-    {
-      id: "basic_user",
-      name: "Basic User",
-      price: 0,
-      features: ["Save homes", "Set alerts"],
-      duration: "Unlimited",
-      role: "user",
-      type: "subscription",
-    },
-    {
-      id: "homeowner_plus",
-      name: "Homeowner Plus",
-      price: 29.99,
-      features: [
-        "Unlimited photos",
-        "Featured listings",
-        "Premium selling guides",
-      ],
-      duration: "30 days",
-      role: "homeowner_plus",
-      type: "subscription",
-    },
-    {
-      id: "agent_pro",
-      name: "Agent Pro",
-      price: 49.99,
-      features: ["Unlimited listings", "Highlighted profile", "Market reports"],
-      duration: "30 days",
-      role: "agent_pro",
-      type: "subscription",
-    },
-  ];
+const Advertise = () => {
+  const { packages, isLoading: isPlansLoading } = useGetRolePack();
+  const { currentUser } = useContext(AuthContext);
 
   const adPackages = [
     {
@@ -79,10 +67,6 @@ const Advertise = () => {
     },
   ];
 
-  const handlePurchasePackage = (packageId, type) => {
-    message.success(`You selected the "${packageId}" ${type} package.`);
-  };
-
   const renderPackageCard = (pkg, isAd = false) => (
     <Card
       key={pkg.id}
@@ -102,12 +86,7 @@ const Advertise = () => {
           type="primary"
           block
           size="large"
-          onClick={() =>
-            handlePurchasePackage(
-              pkg.id,
-              isAd ? "advertisement" : "subscription"
-            )
-          }
+          onClick={() => handlePurchasePackage(pkg.id, currentUser)}
         >
           Purchase Now
         </Button>,
@@ -182,12 +161,14 @@ const Advertise = () => {
           </Title>
           <Row gutter={[24, 24]}>
             {isPlansLoading
-              ? [1, 2, 3].map((i) => (
-                  <Col xs={24} sm={12} lg={8} key={i}>
-                    <Skeleton active />
-                  </Col>
-                ))
-              : packages.map((pkg) => (
+              ? Array(3)
+                  .fill(null)
+                  .map((_, i) => (
+                    <Col xs={24} sm={12} lg={8} key={i}>
+                      <LoadingCard />
+                    </Col>
+                  ))
+              : packages?.map((pkg) => (
                   <Col xs={24} sm={12} lg={8} key={pkg.id}>
                     {renderPackageCard(pkg)}
                   </Col>
