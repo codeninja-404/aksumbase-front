@@ -1,11 +1,11 @@
-import { RouterProvider } from 'react-router-dom';
-import { router } from './routes/Router';
-import { AuthContextProvider } from './context/AuthContext';
-import { useEffect } from 'react';
+import { RouterProvider } from "react-router-dom";
+import { router } from "./routes/Router";
+import { AuthContextProvider } from "./context/AuthContext";
+import { useEffect } from "react";
 
-import './index.css';
-import './styles/quill.css';
-import apiRequest from './lib/apiRequest';
+import "./index.css";
+import "./styles/quill.css";
+import apiRequest from "./lib/apiRequest";
 
 function App() {
   useEffect(() => {
@@ -21,7 +21,9 @@ function App() {
       try {
         const response = await apiRequest.get(`/property/bookmark/${userId}`);
         if (response.data.success && Array.isArray(response.data.data)) {
-          const bookmarkIds = response.data.data.map(bookmark => bookmark.propertyId);
+          const bookmarkIds = response.data.data.map(
+            (bookmark) => bookmark.propertyId
+          );
           localStorage.setItem("bookmarks", JSON.stringify(bookmarkIds));
         }
       } catch (err) {

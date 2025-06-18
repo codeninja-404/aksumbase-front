@@ -365,9 +365,9 @@
 // };
 
 // export default AdminLayout;
-"use client"
+"use client";
 
-import { useState, useContext } from "react"
+import { useState, useContext } from "react";
 import {
   Layout,
   Menu,
@@ -376,7 +376,7 @@ import {
   Typography,
   Space,
   theme as antdTheme,
-} from "antd"
+} from "antd";
 import {
   HomeOutlined,
   SafetyOutlined,
@@ -394,22 +394,25 @@ import {
   MenuUnfoldOutlined,
   LogoutOutlined,
   HomeOutlined as BackHomeOutlined,
-} from "@ant-design/icons"
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
-import { AuthContext } from "../context/AuthContext"
-import apiRequest from "../lib/apiRequest"
+} from "@ant-design/icons";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
+import apiRequest from "../lib/apiRequest";
+import { List } from "lucide-react";
+import useScrollToTop from "../hooks/useScrollToTop";
 
-const { Header, Sider, Content } = Layout
-const { Title, Text } = Typography
+const { Header, Sider, Content } = Layout;
+const { Title, Text } = Typography;
 
 const AdminLayout = () => {
-  const { currentUser, logout } = useContext(AuthContext)
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [collapsed, setCollapsed] = useState(false)
+  useScrollToTop();
+  const { currentUser, logout } = useContext(AuthContext);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(false);
   const {
     token: { colorBgContainer },
-  } = antdTheme.useToken()
+  } = antdTheme.useToken();
 
   const handleLogout = async () => {
     try {
@@ -429,13 +432,16 @@ const AdminLayout = () => {
   };
 
   const handleBackToHome = () => {
-    navigate("/")
-  }
+    navigate("/");
+  };
 
   const displayName =
-    currentUser?.displayName || currentUser?.username || currentUser?.email?.split("@")[0] || "Guest User"
+    currentUser?.displayName ||
+    currentUser?.username ||
+    currentUser?.email?.split("@")[0] ||
+    "Guest User";
 
-  const avatarUrl = currentUser?.photoURL || currentUser?.avatar
+  const avatarUrl = currentUser?.photoURL || currentUser?.avatar;
 
   const menuItems = [
     {
@@ -483,11 +489,11 @@ const AdminLayout = () => {
       icon: <SettingOutlined />,
       label: <Link to="/admin/settings">Settings</Link>,
     },
-    {
-      key: "/admin/users",
-      icon: <UserOutlined />,
-      label: <Link to="/admin/users">User Management</Link>,
-    },
+    // {
+    //   key: "/admin/users",
+    //   icon: <UserOutlined />,
+    //   label: <Link to="/admin/users">User Management</Link>,
+    // },
     {
       key: "/admin/press",
       icon: <PaperClipOutlined />,
@@ -503,12 +509,17 @@ const AdminLayout = () => {
       icon: <FileTextOutlined />,
       label: <Link to="/admin/blogmanagement">Blog Management</Link>,
     },
-  ]
+    {
+      key: "/admin/cmsmenu",
+      icon: <List />,
+      label: <Link to="/admin/cmsmenu">CMS Menu</Link>,
+    },
+  ];
 
   const getCurrentPageTitle = () => {
-    const found = menuItems.find((item) => item.key === location.pathname)
-    return found ? found.label?.props?.children || "Dashboard" : "Dashboard"
-  }
+    const found = menuItems.find((item) => item.key === location.pathname);
+    return found ? found.label?.props?.children || "Dashboard" : "Dashboard";
+  };
 
   return (
     <Layout style={{ minHeight: "100vh", background: "#f3f4f6" }}>
@@ -531,7 +542,10 @@ const AdminLayout = () => {
       >
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
           {collapsed ? (
-            <Link to="/admin" className="flex items-center justify-center w-full">
+            <Link
+              to="/admin"
+              className="flex items-center justify-center w-full"
+            >
               <Text className="text-xl font-bold text-white">AB</Text>
             </Link>
           ) : (
@@ -543,11 +557,17 @@ const AdminLayout = () => {
         <div className="p-4 border-b border-gray-800">
           {!collapsed && (
             <div className="flex items-center space-x-3">
-              <Avatar size={40} src={avatarUrl} className="border-2 border-gray-700">
+              <Avatar
+                size={40}
+                src={avatarUrl}
+                className="border-2 border-gray-700"
+              >
                 {!avatarUrl && displayName.charAt(0).toUpperCase()}
               </Avatar>
               <div>
-                <Text className="font-medium text-white block truncate">{displayName}</Text>
+                <Text className="font-medium text-white block truncate">
+                  {displayName}
+                </Text>
                 <Text className="text-xs text-gray-400">Administrator</Text>
               </div>
             </div>
@@ -675,11 +695,17 @@ const AdminLayout = () => {
           </div>
           <div className="p-4 border-b border-gray-800">
             <div className="flex items-center space-x-3">
-              <Avatar size={40} src={avatarUrl} className="border-2 border-gray-700">
+              <Avatar
+                size={40}
+                src={avatarUrl}
+                className="border-2 border-gray-700"
+              >
                 {!avatarUrl && displayName.charAt(0).toUpperCase()}
               </Avatar>
               <div>
-                <Text className="font-medium text-white block truncate">{displayName}</Text>
+                <Text className="font-medium text-white block truncate">
+                  {displayName}
+                </Text>
                 <Text className="text-xs text-gray-400">Administrator</Text>
               </div>
             </div>
@@ -698,7 +724,7 @@ const AdminLayout = () => {
         </div>
       </div>
     </Layout>
-  )
-}
+  );
+};
 
-export default AdminLayout
+export default AdminLayout;
