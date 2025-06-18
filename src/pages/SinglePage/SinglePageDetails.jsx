@@ -1,4 +1,3 @@
-
 // import { useState, useContext, useEffect } from "react"
 // import { useNavigate, useParams } from "react-router-dom"
 // import DOMPurify from "dompurify"
@@ -1223,35 +1222,37 @@
 // }
 
 // export default SinglePageDetails
-"use client"
+"use client";
 
-import { useState, useContext, useEffect } from "react"
-import { useNavigate, useParams } from "react-router-dom"
-import DOMPurify from "dompurify"
-import { AuthContext } from "../../context/AuthContext"
-import { apiRequest } from "../../lib/apiRequest"
-import Slider from "../../components/slider/Slider"
-import Map from "../../components/map/Map"
-import { toast } from "react-hot-toast"
-import { Button, Modal, Form, Input } from "antd"
-const { TextArea } = Input
+import { useState, useContext, useEffect } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import DOMPurify from "dompurify";
+import { AuthContext } from "../../context/AuthContext";
+import { apiRequest } from "../../lib/apiRequest";
+import Slider from "../../components/slider/Slider";
+import Map from "../../components/map/Map";
+import { toast } from "react-hot-toast";
+import { Button, Modal, Form, Input } from "antd";
+import PropertyCard from "../../components/PropertyCard";
+const { TextArea } = Input;
 
 function SinglePageDetails() {
-  const { slug } = useParams()
-  const [post, setPost] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [isSaved, setIsSaved] = useState(false)
-  const [bookmarkLoading, setBookmarkLoading] = useState(false)
-  const { currentUser } = useContext(AuthContext)
-  const navigate = useNavigate()
-  const [selectedImage, setSelectedImage] = useState(0)
+  const { slug } = useParams();
+  const [post, setPost] = useState(null);
+  const [relevantPost, setRelevantPost] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [bookmarkLoading, setBookmarkLoading] = useState(false);
+  const { currentUser } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const [selectedImage, setSelectedImage] = useState(0);
 
   // Modal states
-  const [isTourModalOpen, setIsTourModalOpen] = useState(false)
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false)
-  const [tourStep, setTourStep] = useState(1)
-  const [form] = Form.useForm()
+  const [isTourModalOpen, setIsTourModalOpen] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(1);
+  const [form] = Form.useForm();
 
   // Form states
   const [tourForm, setTourForm] = useState({
@@ -1263,25 +1264,27 @@ function SinglePageDetails() {
       { date: "", time: "" },
       { date: "", time: "" },
     ],
-  })
+  });
 
   const [contactForm, setContactForm] = useState({
     name: "",
     phone: "",
     message: "I am interested in this property",
-  })
+  });
 
   useEffect(() => {
     const fetchProperty = async () => {
       try {
-        setLoading(true)
-        const response = await apiRequest.get(`/property-details/${slug}`)
+        setLoading(true);
+        const response = await apiRequest.get(`/property-details/${slug}`);
         if (response.data && response.data.success) {
           setPost({
-            ...response.data.data,
+            ...response.data.data.property,
             user: {
               username: response.data.data.userName || "Property Agent",
-              avatar: response.data.data.userAvatar || "https://via.placeholder.com/40",
+              avatar:
+                response.data.data.userAvatar ||
+                "https://via.placeholder.com/40",
               email: response.data.data.userEmail || "",
             },
             post: {
@@ -1293,127 +1296,148 @@ function SinglePageDetails() {
               restaurant: response.data.data.restaurant,
             },
             isSaved: false,
-          })
-          const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]")
-          setIsSaved(bookmarks.includes(response.data.data.id))
+          });
+          setRelevantPost(response.data.data.relevantProperties);
+
+          console.log(relevantPost);
+          const bookmarks = JSON.parse(
+            localStorage.getItem("bookmarks") || "[]"
+          );
+          setIsSaved(bookmarks.includes(response.data.data.id));
         } else {
-          setError("Property not found")
+          setError("Property not found");
         }
       } catch (err) {
-        console.error("Error fetching property:", err)
-        setError("Failed to load property details")
+        console.error("Error fetching property:", err);
+        setError("Failed to load property details");
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
     if (slug) {
-      fetchProperty()
+      fetchProperty();
     } else {
-      setError("Invalid property ID")
-      setLoading(false)
+      setError("Invalid property ID");
+      setLoading(false);
     }
-  }, [slug])
+  }, [slug]);
 
   const handleSave = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (!currentUser?.id) {
-      toast.error("Please login or sign up")
-      return
+      toast.error("Please login or sign up");
+      return;
     }
 
     if (!post?.id) {
-      toast.error("Invalid property")
-      return
+      toast.error("Invalid property");
+      return;
     }
 
-    setBookmarkLoading(true)
+    setBookmarkLoading(true);
     try {
-      const payload = { userId: currentUser.id, propertyId: post.id }
-      let response
-      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]")
+      const payload = { userId: currentUser.id, propertyId: post.id };
+      let response;
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
 
       if (!isSaved) {
-        response = await apiRequest.post("/property/bookmark", payload)
+        response = await apiRequest.post("/property/bookmark", payload);
         if (response.data.success) {
-          localStorage.setItem("bookmarks", JSON.stringify([...bookmarks, post.id]))
-          setIsSaved(true)
-          toast.success("Property saved!")
+          localStorage.setItem(
+            "bookmarks",
+            JSON.stringify([...bookmarks, post.id])
+          );
+          setIsSaved(true);
+          toast.success("Property saved!");
         } else {
-          throw new Error("Failed to add bookmark")
+          throw new Error("Failed to add bookmark");
         }
       } else {
-        response = await apiRequest.put("/property/bookmark", payload)
+        response = await apiRequest.put("/property/bookmark", payload);
         if (response.data.success) {
-          localStorage.setItem("bookmarks", JSON.stringify(bookmarks.filter((bookmarkId) => bookmarkId !== post.id)))
-          setIsSaved(false)
-          toast.success("Property removed from saved!")
+          localStorage.setItem(
+            "bookmarks",
+            JSON.stringify(
+              bookmarks.filter((bookmarkId) => bookmarkId !== post.id)
+            )
+          );
+          setIsSaved(false);
+          toast.success("Property removed from saved!");
         } else {
-          throw new Error("Failed to remove bookmark")
+          throw new Error("Failed to remove bookmark");
         }
       }
     } catch (err) {
-      console.error("Error handling bookmark:", err)
-      toast.error(`Failed to ${isSaved ? "remove" : "add"} bookmark`)
+      console.error("Error handling bookmark:", err);
+      toast.error(`Failed to ${isSaved ? "remove" : "add"} bookmark`);
     } finally {
-      setBookmarkLoading(false)
+      setBookmarkLoading(false);
     }
-  }
+  };
 
   const handleContactSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     if (!currentUser) {
-      navigate("/login")
-      return
+      navigate("/login");
+      return;
     }
 
-    const formData = new FormData(e.target)
+    const formData = new FormData(e.target);
     try {
       const payload = {
         name: formData.get("name"),
         phone: formData.get("phone"),
         message: formData.get("message"),
         propertyId: post.id,
-      }
+      };
 
-      console.log("Sending contact payload:", JSON.stringify(payload, null, 2))
+      console.log("Sending contact payload:", JSON.stringify(payload, null, 2));
 
-      const response = await apiRequest.post("/property/contact-user", payload, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
+      const response = await apiRequest.post(
+        "/property/contact-user",
+        payload,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
-      console.log("Contact response:", response.data)
+      console.log("Contact response:", response.data);
 
-      toast.success("Message sent successfully!")
-      e.target.reset()
+      toast.success("Message sent successfully!");
+      e.target.reset();
     } catch (err) {
-      console.error("Error sending message:", err)
-      console.error("Error response:", err.response?.data)
-      toast.error("Failed to send message")
+      console.error("Error sending message:", err);
+      console.error("Error response:", err.response?.data);
+      toast.error("Failed to send message");
     }
-  }
+  };
 
   const handleTourSubmit = async () => {
     if (tourStep === 1) {
-      const validTimes = tourForm.selectedTimes.filter((time) => time.date && time.time)
+      const validTimes = tourForm.selectedTimes.filter(
+        (time) => time.date && time.time
+      );
       if (validTimes.length === 0) {
-        toast.error("Please select at least one tour time")
-        return
+        toast.error("Please select at least one tour time");
+        return;
       }
-      setTourStep(2)
-      return
+      setTourStep(2);
+      return;
     }
 
     if (!tourForm.name || !tourForm.phone) {
-      toast.error("Please fill in all required fields")
-      return
+      toast.error("Please fill in all required fields");
+      return;
     }
 
     try {
-      const validTimes = tourForm.selectedTimes.filter((time) => time.date && time.time)
+      const validTimes = tourForm.selectedTimes.filter(
+        (time) => time.date && time.time
+      );
 
       const payload = {
         name: tourForm.name.trim(),
@@ -1421,21 +1445,28 @@ function SinglePageDetails() {
         message: tourForm.message.trim(),
         tourTimes: validTimes,
         propertyId: post.id,
-      }
+      };
 
-      console.log("Sending tour request payload:", JSON.stringify(payload, null, 2))
+      console.log(
+        "Sending tour request payload:",
+        JSON.stringify(payload, null, 2)
+      );
 
-      const response = await apiRequest.post("/property/tour-request", payload, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
+      const response = await apiRequest.post(
+        "/property/tour-request",
+        payload,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
-      console.log("Tour request response:", response.data)
+      console.log("Tour request response:", response.data);
 
-      toast.success("Tour request submitted successfully!")
-      setIsTourModalOpen(false)
-      setTourStep(1)
+      toast.success("Tour request submitted successfully!");
+      setIsTourModalOpen(false);
+      setTourStep(1);
       setTourForm({
         name: "",
         phone: "",
@@ -1446,18 +1477,18 @@ function SinglePageDetails() {
           { date: "", time: "" },
           { date: "", time: "" },
         ],
-      })
+      });
     } catch (err) {
-      console.error("Error submitting tour request:", err)
-      console.error("Error response:", err.response?.data)
-      toast.error("Failed to submit tour request")
+      console.error("Error submitting tour request:", err);
+      console.error("Error response:", err.response?.data);
+      toast.error("Failed to submit tour request");
     }
-  }
+  };
 
   const handleModalContactSubmit = async () => {
     if (!contactForm.name || !contactForm.phone) {
-      toast.error("Please fill in all required fields")
-      return
+      toast.error("Please fill in all required fields");
+      return;
     }
 
     try {
@@ -1466,61 +1497,65 @@ function SinglePageDetails() {
         phone: contactForm.phone,
         message: contactForm.message,
         propertyId: post.id,
-      }
+      };
 
-      await apiRequest.post("/property/contact-user", payload)
-      toast.success("Message sent successfully!")
-      setIsContactModalOpen(false)
+      await apiRequest.post("/property/contact-user", payload);
+      toast.success("Message sent successfully!");
+      setIsContactModalOpen(false);
       setContactForm({
         name: "",
         phone: "",
         message: "I am interested in this property",
-      })
+      });
     } catch (err) {
-      console.error("Error sending message:", err)
-      toast.error("Failed to send message")
+      console.error("Error sending message:", err);
+      toast.error("Failed to send message");
     }
-  }
+  };
 
   const handleTimeSelection = (time) => {
     setTourForm((prev) => ({
       ...prev,
       selectedTimes: [time], // Only allow one selection
-    }))
-  }
+    }));
+  };
 
   // Add these helper functions before the main component return
   const getNextDays = (count = 7) => {
-    const days = []
-    const today = new Date()
+    const days = [];
+    const today = new Date();
     for (let i = 0; i < count; i++) {
-      const date = new Date(today)
-      date.setDate(today.getDate() + i)
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
       days.push({
         date: date.toISOString().split("T")[0],
-        dayName: date.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase(),
+        dayName: date
+          .toLocaleDateString("en-US", { weekday: "short" })
+          .toUpperCase(),
         dayNumber: date.getDate(),
         monthName: date.toLocaleDateString("en-US", { month: "short" }),
-      })
+      });
     }
-    return days
-  }
+    return days;
+  };
 
-  const availableDays = getNextDays(7)
+  const availableDays = getNextDays(7);
 
   const updateTourTime = (index, field, value) => {
     setTourForm((prev) => ({
       ...prev,
-      selectedTimes: prev.selectedTimes.map((time, i) => (i === index ? { ...time, [field]: value } : time)),
-    }))
-  }
+      selectedTimes: prev.selectedTimes.map((time, i) =>
+        i === index ? { ...time, [field]: value } : time
+      ),
+    }));
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
       </div>
-    )
+    );
   }
 
   if (error || !post) {
@@ -1537,13 +1572,13 @@ function SinglePageDetails() {
           </button>
         </div>
       </div>
-    )
+    );
   }
 
   const propertyImages =
     Array.isArray(post.images) && post.images.length > 0
       ? post.images.map((img) => (typeof img === "string" ? img : img.url))
-      : ["https://via.placeholder.com/800x500?text=No+Image+Available"]
+      : ["https://via.placeholder.com/800x500?text=No+Image+Available"];
 
   const allowedTimes = [
     "09:00 AM",
@@ -1567,7 +1602,7 @@ function SinglePageDetails() {
     "06:00 PM",
     "06:30 PM",
     "07:00 PM",
-  ]
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -1580,7 +1615,9 @@ function SinglePageDetails() {
             </div>
             <div className="absolute top-4 right-4 flex gap-2 z-10">
               <button
-                onClick={() => navigator.clipboard.writeText(window.location.href)}
+                onClick={() =>
+                  navigator.clipboard.writeText(window.location.href)
+                }
                 className="bg-white rounded-full p-2 shadow hover:bg-gray-100 transition-colors"
                 title="Copy Link"
               >
@@ -1611,13 +1648,19 @@ function SinglePageDetails() {
                 </svg>
               </a>
               <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`}
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                  window.location.href
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-white rounded-full p-2 shadow hover:bg-gray-100 transition-colors"
                 title="Share on Facebook"
               >
-                <svg className="w-5 h-5 text-[#416577]" fill="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-5 h-5 text-[#416577]"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 5 3.657 9.127 8.438 9.877v-6.987h-2.54v-2.89h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.242 0-1.632.771-1.632 1.562v1.875h2.773l-.443 2.89h-2.33v6.987C18.343 21.127 22 17 22 12z" />
                 </svg>
               </a>
@@ -1644,7 +1687,12 @@ function SinglePageDetails() {
               <button
                 className="bg-white rounded-full p-2 shadow hover:bg-gray-100 transition-colors"
                 title="View Map"
-                onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })}
+                onClick={() =>
+                  window.scrollTo({
+                    top: document.body.scrollHeight,
+                    behavior: "smooth",
+                  })
+                }
               >
                 <svg
                   className="w-5 h-5 text-[#416577]"
@@ -1664,7 +1712,9 @@ function SinglePageDetails() {
                 key={index}
                 onClick={() => setSelectedImage(index)}
                 className={`relative h-[120px] lg:h-[156px] rounded-lg overflow-hidden cursor-pointer transition-all ${
-                  selectedImage === index ? "ring-2 ring-[#4C924D]" : "hover:opacity-90"
+                  selectedImage === index
+                    ? "ring-2 ring-[#4C924D]"
+                    : "hover:opacity-90"
                 }`}
               >
                 <img
@@ -1686,7 +1736,9 @@ function SinglePageDetails() {
               <div className="p-6 border-b border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="flex-1">
-                    <h1 className="text-2xl lg:text-3xl font-bold text-[#416577] mb-2">{post.title}</h1>
+                    <h1 className="text-2xl lg:text-3xl font-bold text-[#416577] mb-2">
+                      {post.title}
+                    </h1>
                     <div className="flex items-center text-gray-600 mb-3">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1720,7 +1772,9 @@ function SinglePageDetails() {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-3">
-                    <div className="text-2xl lg:text-3xl font-bold text-[#4C924D]">${post.price?.toLocaleString()}</div>
+                    <div className="text-2xl lg:text-3xl font-bold text-[#4C924D]">
+                      ${post.price?.toLocaleString()}
+                    </div>
                     <div className="flex flex-col sm:flex-row gap-2">
                       <button
                         onClick={() => setIsTourModalOpen(true)}
@@ -1740,7 +1794,9 @@ function SinglePageDetails() {
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                           />
                         </svg>
-                        {post.type === "rent" ? "Request a Tour" : "Schedule Tour"}
+                        {post.type === "rent"
+                          ? "Request a Tour"
+                          : "Schedule Tour"}
                       </button>
                       {post.type === "buy" && (
                         <button
@@ -1757,25 +1813,38 @@ function SinglePageDetails() {
 
               {/* Price History */}
               <div className="p-6 border-b border-gray-100">
-                <h2 className="text-xl font-semibold text-[#416577] mb-4">Price History & Estimate</h2>
+                <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                  Price History & Estimate
+                </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
-                    <div className="text-2xl font-bold text-[#c99133] mb-1">${post.price?.toLocaleString()}</div>
-                    <div className="text-gray-500 text-sm mb-2">AksumBase Estimate</div>
-                    <div className="text-xs text-gray-400">Confidence: High</div>
+                    <div className="text-2xl font-bold text-[#c99133] mb-1">
+                      ${post.price?.toLocaleString()}
+                    </div>
+                    <div className="text-gray-500 text-sm mb-2">
+                      AksumBase Estimate
+                    </div>
+                    <div className="text-xs text-gray-400">
+                      Confidence: High
+                    </div>
                   </div>
                   <div>
-                    <div className="font-semibold text-gray-700 mb-2">Price History</div>
+                    <div className="font-semibold text-gray-700 mb-2">
+                      Price History
+                    </div>
                     <ul className="text-sm text-gray-500 space-y-1">
                       <li>
-                        Listed for ${post.price?.toLocaleString()} on {new Date(post.createdAt).toLocaleDateString()}
+                        Listed for ${post.price?.toLocaleString()} on{" "}
+                        {new Date(post.createdAt).toLocaleDateString()}
                       </li>
                       <li>Previous sale: $850,000 (2021)</li>
                       <li>Price change: -$23,000 (2022)</li>
                     </ul>
                   </div>
                   <div>
-                    <div className="font-semibold text-gray-700 mb-2">Nearby Comps</div>
+                    <div className="font-semibold text-gray-700 mb-2">
+                      Nearby Comps
+                    </div>
                     <ul className="text-sm text-gray-500 space-y-1">
                       <li>123 Oak St: $1,020,000</li>
                       <li>456 Pine Ave: $1,080,000</li>
@@ -1786,64 +1855,95 @@ function SinglePageDetails() {
 
               {/* Monthly Cost Breakdown */}
               <div className="p-6 border-b border-gray-100">
-                <h2 className="text-xl font-semibold text-[#416577] mb-4">Monthly Cost Breakdown</h2>
+                <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                  Monthly Cost Breakdown
+                </h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Principal & Interest</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Principal & Interest
+                    </label>
                     <div className="font-semibold">$2,500</div>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Property Taxes</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Property Taxes
+                    </label>
                     <div className="font-semibold">$350</div>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Home Insurance</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Home Insurance
+                    </label>
                     <div className="font-semibold">$120</div>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">HOA Fees</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      HOA Fees
+                    </label>
                     <div className="font-semibold">${post.hoaFees || 0}</div>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">PMI</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      PMI
+                    </label>
                     <div className="font-semibold">$0</div>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">Total Est. Payment</label>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Total Est. Payment
+                    </label>
                     <div className="font-bold text-[#4C924D]">$2,970</div>
                   </div>
                 </div>
-                <div className="text-xs text-gray-400 mt-3">Adjustable calculator coming soon.</div>
+                <div className="text-xs text-gray-400 mt-3">
+                  Adjustable calculator coming soon.
+                </div>
               </div>
 
               {/* Description */}
               <div className="p-6 border-b border-gray-100">
-                <h2 className="text-xl font-semibold text-[#416577] mb-4">Description</h2>
+                <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                  Description
+                </h2>
                 <div
                   className="prose max-w-none text-gray-700"
                   dangerouslySetInnerHTML={{
-                    __html: DOMPurify.sanitize(post.description || "No description available"),
+                    __html: DOMPurify.sanitize(
+                      post.description || "No description available"
+                    ),
                   }}
                 />
               </div>
 
               {/* Location & Neighborhood */}
               <div className="p-6 border-b border-gray-100">
-                <h2 className="text-xl font-semibold text-[#416577] mb-4">Location & Neighborhood</h2>
-                <div id="map" className="h-64 lg:h-80 rounded-lg overflow-hidden mb-4 bg-gray-200 z-0 relative">
+                <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                  Location & Neighborhood
+                </h2>
+                <div
+                  id="map"
+                  className="h-64 lg:h-80 rounded-lg overflow-hidden mb-4 bg-gray-200 z-0 relative"
+                >
                   <Map items={[post]} />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="font-semibold text-gray-700 mb-1">Nearby Listings</div>
+                    <div className="font-semibold text-gray-700 mb-1">
+                      Nearby Listings
+                    </div>
                     <div className="text-xs text-gray-400">Coming soon</div>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="font-semibold text-gray-700 mb-1">Commute Times</div>
+                    <div className="font-semibold text-gray-700 mb-1">
+                      Commute Times
+                    </div>
                     <div className="text-xs text-gray-400">Coming soon</div>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="font-semibold text-gray-700 mb-1">Crime Data</div>
+                    <div className="font-semibold text-gray-700 mb-1">
+                      Crime Data
+                    </div>
                     <div className="text-xs text-gray-400">Coming soon</div>
                   </div>
                 </div>
@@ -1851,21 +1951,56 @@ function SinglePageDetails() {
 
               {/* Schools */}
               <div className="p-6 border-b border-gray-100">
-                <h2 className="text-xl font-semibold text-[#416577] mb-4">Schools</h2>
-                <div className="text-sm text-gray-700">{post.post?.school || "School information coming soon."}</div>
+                <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                  Schools
+                </h2>
+                <div className="text-sm text-gray-700">
+                  {post.post?.school || "School information coming soon."}
+                </div>
               </div>
 
               {/* Comparable Homes */}
               <div className="p-6 border-b border-gray-100">
-                <h2 className="text-xl font-semibold text-[#416577] mb-4">Comparable Homes</h2>
-                <div className="text-xs text-gray-400">Auto-generated comps coming soon.</div>
+                <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                  Comparable Homes
+                </h2>
+                <div className="text-xs text-gray-400">
+                  Auto-generated comps coming soon.
+                </div>
               </div>
 
               {/* Market Trends */}
               <div className="p-6">
-                <h2 className="text-xl font-semibold text-[#416577] mb-4">Market Trends</h2>
-                <div className="text-xs text-gray-400">Area market trends coming soon.</div>
+                <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                  Market Trends
+                </h2>
+                <div className="text-xs text-gray-400">
+                  Area market trends coming soon.
+                </div>
               </div>
+            </div>
+            <div className="bg-white rounded-xl shadow-sm overflow-hidden mt-8 p-6">
+              <h1 className="text-2xl lg:text-3xl font-bold text-[#416577] mb-2">
+                Relevant Properties
+              </h1>
+
+              {Array.isArray(relevantPost) && relevantPost.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
+                  {relevantPost.map((property) => (
+                    <Link
+                      key={property.id}
+                      to={`/property/${property.slug}`}
+                      className="group transform hover:-translate-y-1 transition-transform duration-300"
+                    >
+                      <PropertyCard property={property} />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-gray-500 text-base mt-4">
+                  No relevant properties available.
+                </div>
+              )}
             </div>
           </div>
 
@@ -1878,7 +2013,9 @@ function SinglePageDetails() {
                   onClick={handleSave}
                   disabled={bookmarkLoading}
                   className={`w-full flex items-center justify-center py-3 px-4 border border-[#E1C521] rounded-md shadow-sm text-sm font-medium transition-colors ${
-                    isSaved ? "bg-[#E1C521] text-white" : "bg-white text-[#E1C521]"
+                    isSaved
+                      ? "bg-[#E1C521] text-white"
+                      : "bg-white text-[#E1C521]"
                   } hover:bg-[#E1C521]/10 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#E1C521] disabled:opacity-50`}
                 >
                   <svg
@@ -1895,7 +2032,11 @@ function SinglePageDetails() {
                       d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
                     />
                   </svg>
-                  {bookmarkLoading ? "Loading..." : isSaved ? "Saved" : "Save Property"}
+                  {bookmarkLoading
+                    ? "Loading..."
+                    : isSaved
+                    ? "Saved"
+                    : "Save Property"}
                 </button>
                 <button
                   className="w-full flex items-center justify-center py-3 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
@@ -1923,16 +2064,24 @@ function SinglePageDetails() {
               {post.type === "buy" && (
                 <div className="bg-white rounded-xl shadow-sm overflow-hidden">
                   <div className="p-6">
-                    <h2 className="text-xl font-semibold text-[#416577] mb-4">Contact Agent</h2>
+                    <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                      Contact Agent
+                    </h2>
                     <div className="flex items-center mb-4">
                       <img
-                        src={post.userAvatar || "https://via.placeholder.com/40"}
+                        src={
+                          post.userAvatar || "https://via.placeholder.com/40"
+                        }
                         alt={post.userName}
                         className="h-10 w-10 rounded-full object-cover border-2 border-[#4C924D]"
                       />
                       <div className="ml-3">
-                        <div className="font-medium text-gray-700">{post.userName}</div>
-                        <div className="text-xs text-gray-500">AksumBase Agent</div>
+                        <div className="font-medium text-gray-700">
+                          {post.userName}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          AksumBase Agent
+                        </div>
                       </div>
                     </div>
                     <form onSubmit={handleContactSubmit} className="space-y-3">
@@ -1972,16 +2121,24 @@ function SinglePageDetails() {
               {post.type === "rent" && (
                 <div className="bg-white rounded-xl shadow-sm overflow-hidden">
                   <div className="p-6">
-                    <h2 className="text-xl font-semibold text-[#416577] mb-4">Schedule a Tour</h2>
+                    <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                      Schedule a Tour
+                    </h2>
                     <div className="flex items-center mb-4">
                       <img
-                        src={post.userAvatar || "https://via.placeholder.com/40"}
+                        src={
+                          post.userAvatar || "https://via.placeholder.com/40"
+                        }
                         alt={post.userName}
                         className="h-10 w-10 rounded-full object-cover border-2 border-[#4C924D]"
                       />
                       <div className="ml-3">
-                        <div className="font-medium text-gray-700">{post.userName}</div>
-                        <div className="text-xs text-gray-500">Property Manager</div>
+                        <div className="font-medium text-gray-700">
+                          {post.userName}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          Property Manager
+                        </div>
                       </div>
                     </div>
                     <button
@@ -1990,7 +2147,9 @@ function SinglePageDetails() {
                     >
                       Request a Tour
                     </button>
-                    <p className="text-xs text-gray-500 mt-2 text-center">Schedule a viewing at your convenience</p>
+                    <p className="text-xs text-gray-500 mt-2 text-center">
+                      Schedule a viewing at your convenience
+                    </p>
                   </div>
                 </div>
               )}
@@ -1998,7 +2157,9 @@ function SinglePageDetails() {
               {/* Property Details */}
               <div className="bg-white rounded-xl shadow-sm overflow-hidden">
                 <div className="p-6">
-                  <h2 className="text-xl font-semibold text-[#416577] mb-4">Property Details</h2>
+                  <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                    Property Details
+                  </h2>
                   <div className="space-y-4">
                     <div className="flex items-start">
                       <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
@@ -2018,8 +2179,12 @@ function SinglePageDetails() {
                         </svg>
                       </div>
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-900">Utilities</p>
-                        <p className="text-sm text-gray-500">{post.utilities || "Not specified"}</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          Utilities
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {post.utilities || "Not specified"}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-start">
@@ -2040,8 +2205,12 @@ function SinglePageDetails() {
                         </svg>
                       </div>
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-900">Pet Policy</p>
-                        <p className="text-sm text-gray-500">{post.pet || "Not specified"}</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          Pet Policy
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {post.pet || "Not specified"}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-start">
@@ -2062,8 +2231,12 @@ function SinglePageDetails() {
                         </svg>
                       </div>
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-900">Income Policy</p>
-                        <p className="text-sm text-gray-500">{post.income || "Not specified"}</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          Income Policy
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {post.income || "Not specified"}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -2073,7 +2246,9 @@ function SinglePageDetails() {
               {/* Nearby Places */}
               <div className="bg-white rounded-xl shadow-sm overflow-hidden">
                 <div className="p-6">
-                  <h2 className="text-xl font-semibold text-[#416577] mb-4">Nearby Places</h2>
+                  <h2 className="text-xl font-semibold text-[#416577] mb-4">
+                    Nearby Places
+                  </h2>
                   <div className="space-y-4">
                     <div className="flex items-start">
                       <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
@@ -2095,8 +2270,12 @@ function SinglePageDetails() {
                         </svg>
                       </div>
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-900">School</p>
-                        <p className="text-sm text-gray-500">{post.post?.school || "Information not available"}</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          School
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {post.post?.school || "Information not available"}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-start">
@@ -2117,8 +2296,12 @@ function SinglePageDetails() {
                         </svg>
                       </div>
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-900">Bus Stop</p>
-                        <p className="text-sm text-gray-500">{post.post?.bus || "Information not available"}</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          Bus Stop
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {post.post?.bus || "Information not available"}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-start">
@@ -2139,8 +2322,12 @@ function SinglePageDetails() {
                         </svg>
                       </div>
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-900">Restaurant</p>
-                        <p className="text-sm text-gray-500">{post.post?.restaurant || "Information not available"}</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          Restaurant
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {post.post?.restaurant || "Information not available"}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -2156,8 +2343,8 @@ function SinglePageDetails() {
         title={tourStep === 1 ? "Request a tour" : "Confirm your tour"}
         open={isTourModalOpen}
         onCancel={() => {
-          setIsTourModalOpen(false)
-          setTourStep(1)
+          setIsTourModalOpen(false);
+          setTourStep(1);
         }}
         footer={null}
         width={500}
@@ -2187,7 +2374,11 @@ function SinglePageDetails() {
             <div>
               <div className="flex items-start gap-2 p-3 bg-blue-50 rounded-lg mb-4">
                 <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <svg
+                    className="w-3 h-3 text-white"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
                     <path
                       fillRule="evenodd"
                       d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
@@ -2197,13 +2388,16 @@ function SinglePageDetails() {
                 </div>
                 <div>
                   <p className="text-sm text-blue-800 font-medium">
-                    Tip: Selecting multiple times helps schedule your tour faster
+                    Tip: Selecting multiple times helps schedule your tour
+                    faster
                   </p>
                 </div>
               </div>
 
               <div className="space-y-4">
-                <h3 className="font-medium text-gray-900">Select up to 3 times</h3>
+                <h3 className="font-medium text-gray-900">
+                  Select up to 3 times
+                </h3>
 
                 {tourForm.selectedTimes
                   .map((timeSlot, index) => ({ timeSlot, index }))
@@ -2213,19 +2407,31 @@ function SinglePageDetails() {
                       timeSlot.date ||
                       timeSlot.time ||
                       // Show if previous slot has both date and time
-                      (index > 0 && tourForm.selectedTimes[index - 1].date && tourForm.selectedTimes[index - 1].time),
+                      (index > 0 &&
+                        tourForm.selectedTimes[index - 1].date &&
+                        tourForm.selectedTimes[index - 1].time)
                   )
                   .map(({ timeSlot, index: actualIndex }) => {
                     return (
-                      <div key={actualIndex} className="space-y-3 p-4 border border-gray-200 rounded-lg">
+                      <div
+                        key={actualIndex}
+                        className="space-y-3 p-4 border border-gray-200 rounded-lg"
+                      >
                         {actualIndex > 0 && (
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-gray-700">Alternative time</span>
+                            <span className="text-sm font-medium text-gray-700">
+                              Alternative time
+                            </span>
                             <Button
                               type="text"
                               size="small"
                               icon={
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg
+                                  className="w-4 h-4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
                                   <path
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
@@ -2237,10 +2443,13 @@ function SinglePageDetails() {
                               onClick={() => {
                                 setTourForm((prev) => ({
                                   ...prev,
-                                  selectedTimes: prev.selectedTimes.map((time, i) =>
-                                    i === actualIndex ? { date: "", time: "" } : time,
+                                  selectedTimes: prev.selectedTimes.map(
+                                    (time, i) =>
+                                      i === actualIndex
+                                        ? { date: "", time: "" }
+                                        : time
                                   ),
-                                }))
+                                }));
                               }}
                               className="text-red-500 hover:text-red-700"
                             />
@@ -2249,18 +2458,29 @@ function SinglePageDetails() {
 
                         {/* Date Picker */}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Date
+                          </label>
                           <div className="flex gap-2 overflow-x-auto pb-2">
                             {availableDays.map((day) => (
                               <Button
                                 key={day.date}
                                 size="small"
-                                type={tourForm.selectedTimes[actualIndex]?.date === day.date ? "primary" : "default"}
-                                onClick={() => updateTourTime(actualIndex, "date", day.date)}
+                                type={
+                                  tourForm.selectedTimes[actualIndex]?.date ===
+                                  day.date
+                                    ? "primary"
+                                    : "default"
+                                }
+                                onClick={() =>
+                                  updateTourTime(actualIndex, "date", day.date)
+                                }
                                 className="flex-shrink-0 min-w-[70px] h-auto py-2"
                               >
                                 <div className="text-center">
-                                  <div className="text-xs font-medium">{day.dayName}</div>
+                                  <div className="text-xs font-medium">
+                                    {day.dayName}
+                                  </div>
                                   <div className="text-xs">
                                     {day.monthName} {day.dayNumber}
                                   </div>
@@ -2272,25 +2492,42 @@ function SinglePageDetails() {
 
                         {/* Time Picker */}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Time</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Time
+                          </label>
                           <select
-                            value={tourForm.selectedTimes[actualIndex]?.time || ""}
-                            onChange={(e) => updateTourTime(actualIndex, "time", e.target.value)}
+                            value={
+                              tourForm.selectedTimes[actualIndex]?.time || ""
+                            }
+                            onChange={(e) =>
+                              updateTourTime(
+                                actualIndex,
+                                "time",
+                                e.target.value
+                              )
+                            }
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            disabled={!tourForm.selectedTimes[actualIndex]?.date}
+                            disabled={
+                              !tourForm.selectedTimes[actualIndex]?.date
+                            }
                           >
                             <option value="">Select time</option>
                             {allowedTimes
                               .filter((time) => {
                                 // Get all selected times from other slots (excluding current slot)
                                 const selectedTimes = tourForm.selectedTimes
-                                  .filter((slot, index) => index !== actualIndex && slot.time)
-                                  .map((slot) => slot.time)
+                                  .filter(
+                                    (slot, index) =>
+                                      index !== actualIndex && slot.time
+                                  )
+                                  .map((slot) => slot.time);
 
                                 // Allow current time or times not selected in any other slot
                                 return (
-                                  time === tourForm.selectedTimes[actualIndex]?.time || !selectedTimes.includes(time)
-                                )
+                                  time ===
+                                    tourForm.selectedTimes[actualIndex]?.time ||
+                                  !selectedTimes.includes(time)
+                                );
                               })
                               .map((time) => (
                                 <option key={time} value={time}>
@@ -2300,37 +2537,54 @@ function SinglePageDetails() {
                           </select>
                         </div>
                       </div>
-                    )
+                    );
                   })}
 
                 {/* Add Time Button */}
-                {tourForm.selectedTimes.filter((time) => time.date && time.time).length < 3 && (
+                {tourForm.selectedTimes.filter((time) => time.date && time.time)
+                  .length < 3 && (
                   <Button
                     type="dashed"
                     icon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 4v16m8-8H4"
+                        />
                       </svg>
                     }
                     onClick={() => {
                       // Find the next empty slot and mark it as "active" by setting a placeholder
-                      const nextEmptyIndex = tourForm.selectedTimes.findIndex((time) => !time.date && !time.time)
+                      const nextEmptyIndex = tourForm.selectedTimes.findIndex(
+                        (time) => !time.date && !time.time
+                      );
                       if (nextEmptyIndex !== -1) {
                         setTourForm((prev) => ({
                           ...prev,
                           selectedTimes: prev.selectedTimes.map((time, i) =>
-                            i === nextEmptyIndex ? { date: "placeholder", time: "" } : time,
+                            i === nextEmptyIndex
+                              ? { date: "placeholder", time: "" }
+                              : time
                           ),
-                        }))
+                        }));
                         // Immediately clear the placeholder to trigger re-render
                         setTimeout(() => {
                           setTourForm((prev) => ({
                             ...prev,
                             selectedTimes: prev.selectedTimes.map((time, i) =>
-                              i === nextEmptyIndex ? { date: "", time: "" } : time,
+                              i === nextEmptyIndex
+                                ? { date: "", time: "" }
+                                : time
                             ),
-                          }))
-                        }, 0)
+                          }));
+                        }, 0);
                       }
                     }}
                     className="w-full"
@@ -2346,7 +2600,11 @@ function SinglePageDetails() {
                   onClick={handleTourSubmit}
                   className="flex-1"
                   style={{ backgroundColor: "#1976d2", borderColor: "#1976d2" }}
-                  disabled={!tourForm.selectedTimes.some((time) => time.date && time.time)}
+                  disabled={
+                    !tourForm.selectedTimes.some(
+                      (time) => time.date && time.time
+                    )
+                  }
                 >
                   Next
                 </Button>
@@ -2354,29 +2612,49 @@ function SinglePageDetails() {
             </div>
           ) : (
             <div>
-              <p className="text-sm text-gray-600 mb-4">How can we reach out to confirm the tour?</p>
+              <p className="text-sm text-gray-600 mb-4">
+                How can we reach out to confirm the tour?
+              </p>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Name *
+                  </label>
                   <Input
                     value={tourForm.name}
-                    onChange={(e) => setTourForm((prev) => ({ ...prev, name: e.target.value }))}
+                    onChange={(e) =>
+                      setTourForm((prev) => ({ ...prev, name: e.target.value }))
+                    }
                     placeholder="Your full name"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Phone *
+                  </label>
                   <Input
                     value={tourForm.phone}
-                    onChange={(e) => setTourForm((prev) => ({ ...prev, phone: e.target.value }))}
+                    onChange={(e) =>
+                      setTourForm((prev) => ({
+                        ...prev,
+                        phone: e.target.value,
+                      }))
+                    }
                     placeholder="Your phone number"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Message
+                  </label>
                   <TextArea
                     value={tourForm.message}
-                    onChange={(e) => setTourForm((prev) => ({ ...prev, message: e.target.value }))}
+                    onChange={(e) =>
+                      setTourForm((prev) => ({
+                        ...prev,
+                        message: e.target.value,
+                      }))
+                    }
                     placeholder="Additional message"
                     rows={3}
                   />
@@ -2386,7 +2664,11 @@ function SinglePageDetails() {
                 <Button onClick={() => setTourStep(1)} className="flex-1">
                   Back
                 </Button>
-                <Button type="primary" onClick={handleTourSubmit} className="flex-1">
+                <Button
+                  type="primary"
+                  onClick={handleTourSubmit}
+                  className="flex-1"
+                >
                   Request Tour
                 </Button>
               </div>
@@ -2426,40 +2708,59 @@ function SinglePageDetails() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Name *
+              </label>
               <Input
                 value={contactForm.name}
-                onChange={(e) => setContactForm((prev) => ({ ...prev, name: e.target.value }))}
+                onChange={(e) =>
+                  setContactForm((prev) => ({ ...prev, name: e.target.value }))
+                }
                 placeholder="Your full name"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Phone *
+              </label>
               <Input
                 value={contactForm.phone}
-                onChange={(e) => setContactForm((prev) => ({ ...prev, phone: e.target.value }))}
+                onChange={(e) =>
+                  setContactForm((prev) => ({ ...prev, phone: e.target.value }))
+                }
                 placeholder="Your phone number"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Message
+              </label>
               <TextArea
                 value={contactForm.message}
-                onChange={(e) => setContactForm((prev) => ({ ...prev, message: e.target.value }))}
+                onChange={(e) =>
+                  setContactForm((prev) => ({
+                    ...prev,
+                    message: e.target.value,
+                  }))
+                }
                 placeholder="Your message"
                 rows={4}
               />
             </div>
           </div>
           <div className="pt-4">
-            <Button type="primary" onClick={handleModalContactSubmit} className="w-full">
+            <Button
+              type="primary"
+              onClick={handleModalContactSubmit}
+              className="w-full"
+            >
               Contact Agent
             </Button>
           </div>
         </div>
       </Modal>
     </div>
-  )
+  );
 }
 
-export default SinglePageDetails
+export default SinglePageDetails;
