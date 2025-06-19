@@ -1,16 +1,15 @@
-import { Link } from "react-router-dom";
-import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  UserCircleIcon,
-  Cog6ToothIcon,
   ArrowRightStartOnRectangleIcon,
   ChartBarIcon,
   ChevronDownIcon,
+  Cog6ToothIcon,
+  UserCircleIcon,
 } from "@heroicons/react/24/outline";
+import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Logo from "../../assets/images/AksumBase_logo.png";
 import { AuthContext } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiRequest";
-import Logo from "../../assets/images/AksumBase_logo.png";
 // import { useCurrentUser } from "../hooks/useCurrentUser";
 // import { logoutFunc } from "../../lib/auth";
 
@@ -105,11 +104,11 @@ const Navbar = () => {
                 >
                   Advertise
                 </Link>
-                 <Link
+                <Link
                   to="/bookmarks"
                   className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
                 >
-                 BookMarks
+                  BookMarks
                 </Link>
               </div>
             </div>
@@ -152,7 +151,7 @@ const Navbar = () => {
                         <p className="text-sm font-medium text-[#2e261d]">
                           {displayName}
                         </p>
-                        <p className="text-xs text-[#2e261d]/60">
+                        <p className="text-xs text-[#2e261d]/60 break-words">
                           {currentUser.email}
                         </p>
                       </div>
