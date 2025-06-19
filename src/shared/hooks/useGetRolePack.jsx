@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { message } from "antd";
+import { useEffect, useState } from "react";
 import apiRequest from "../../lib/apiRequest";
 
 function useGetRolePack() {
@@ -10,8 +10,9 @@ function useGetRolePack() {
     const fetchPackages = async () => {
       try {
         const response = await apiRequest.get("/role-package");
+        console.log(response, "response ");
 
-        const transformed = response.data.map((pkg) => ({
+        const transformed = response?.data?.data?.map((pkg) => ({
           id: pkg.id,
           name: pkg.name,
           price: pkg.price,
