@@ -201,7 +201,7 @@ const Login = () => {
     if (error) {
       console.error("Google login failed:", error);
       Swal.fire({
-        icon: "false",
+        icon: "error",
         title: "Login Failed!",
         timer: 1500,
         showConfirmButton: false,
@@ -210,14 +210,21 @@ const Login = () => {
       console.log("Google login successful!");
       console.log("Token:", token);
       console.log("Role:", role);
-      localStorage.setItem("user", { id, username, email, role, status });
+
+      // ✅ Convert object to string before storing
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ id, username, email, role, status })
+      );
       localStorage.setItem("token", token);
+
       Swal.fire({
         icon: "success",
         title: "Login Successful!",
         timer: 1500,
         showConfirmButton: false,
       });
+
       navigate("/");
     }
   }, [location, navigate]);
