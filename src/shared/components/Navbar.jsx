@@ -1,3 +1,4 @@
+import React from "react";
 import {
   ArrowRightStartOnRectangleIcon,
   ChartBarIcon,
@@ -6,24 +7,19 @@ import {
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
 import { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import Logo from "../../assets/images/AksumBase_logo.png";
 import { AuthContext } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiRequest";
-// import { useCurrentUser } from "../hooks/useCurrentUser";
-// import { logoutFunc } from "../../lib/auth";
+import { Button, Dropdown, Menu } from "antd";
+import { MenuOutlined, CloseOutlined } from "@ant-design/icons";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const { logout, currentUser, isAdmin } = useContext(AuthContext);
   const navigate = useNavigate();
-
-  // const { user: currentUser } = useCurrentUser();
-
-  console.log(currentUser);
-
-  // Debug log to check currentUser
+  const location = useLocation();
 
   console.log(currentUser);
 
@@ -44,7 +40,6 @@ const Navbar = () => {
     }
   };
 
-  // Get user display name and avatar
   const displayName =
     currentUser?.displayName ||
     currentUser?.username ||
@@ -53,15 +48,193 @@ const Navbar = () => {
 
   const avatarUrl = currentUser?.avatar || currentUser?.photoURL;
 
+  // Profile Dropdown Menu
+  const profileMenu = (
+    <Menu
+      className="w-48 bg-white rounded-md shadow-lg border border-[#8cb4d4]/20 mt-2"
+      style={{ padding: 0 }}
+    >
+      <Menu.ItemGroup>
+        <div className="px-4 py-2 border-b border-[#8cb4d4]/10">
+          <p className="text-sm font-medium text-[#2e261d]">{displayName}</p>
+          <p className="text-xs text-[#2e261d]/60 break-words">
+            {currentUser?.email}
+          </p>
+        </div>
+      </Menu.ItemGroup>
+      {isAdmin && (
+        <Menu.Item
+          key="admin"
+          className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
+        >
+          <Link
+            to="/admin"
+            className={`flex items-center w-full ${
+              location.pathname === "/admin"
+                ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                : ""
+            }`}
+            onClick={() => setIsProfileOpen(false)}
+          >
+            <ChartBarIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
+            Dashboard
+          </Link>
+        </Menu.Item>
+      )}
+      <Menu.Item
+        key="settings"
+        className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
+      >
+        <Link
+          to="/settings"
+          className={`flex items-center w-full ${
+            location.pathname === "/settings"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+          onClick={() => setIsProfileOpen(false)}
+        >
+          <Cog6ToothIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
+          Settings
+        </Link>
+      </Menu.Item>
+      <Menu.Item
+        key="logout"
+        className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
+      >
+        <button
+          onClick={handleLogout}
+          className="flex items-center w-full text-left"
+        >
+          <ArrowRightStartOnRectangleIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
+          Sign Out
+        </button>
+      </Menu.Item>
+    </Menu>
+  );
+
+  // Mobile Menu Items
+  const mobileMenuItems = [
+    {
+      key: "buy",
+      label: (
+        <Link
+          to="/buy"
+          className={`block w-full ${
+            location.pathname === "/buy"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Buy
+        </Link>
+      ),
+    },
+    {
+      key: "rent",
+      label: (
+        <Link
+          to="/rent"
+          className={`block w-full ${
+            location.pathname === "/rent"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Rent
+        </Link>
+      ),
+    },
+    {
+      key: "sell",
+      label: (
+        <Link
+          to="/sell"
+          className={`block w-full ${
+            location.pathname === "/sell"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Sell
+        </Link>
+      ),
+    },
+    {
+      key: "home-loans",
+      label: (
+        <Link
+          to="/home-loans"
+          className={`block w-full ${
+            location.pathname === "/home-loans"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Home Loans
+        </Link>
+      ),
+    },
+    {
+      key: "find-agent",
+      label: (
+        <Link
+          to="/find-agent"
+          className={`block w-full ${
+            location.pathname === "/find-agent"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Find an Agent
+        </Link>
+      ),
+    },
+    {
+      key: "advertise",
+      label: (
+        <Link
+          to="/advertise"
+          className={`block w-full ${
+            location.pathname === "/advertise"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Advertise
+        </Link>
+      ),
+    },
+    {
+      key: "bookmarks",
+      label: (
+        <Link
+          to="/bookmarks"
+          className={`block w-full ${
+            location.pathname === "/bookmarks"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Bookmarks
+        </Link>
+      ),
+    },
+  ];
+
   return (
     <header className="bg-white border-b border-[#8cb4d4]/20 sticky top-0 z-50 shadow-sm">
-      <div className="max-w-8xl mx-auto">
-        <nav className="px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav>
           <div className="flex justify-between items-center py-3">
             {/* Logo */}
             <div className="flex-shrink-0 flex items-center">
               <Link to="/" className="text-2xl font-bold text-[#1e498c]">
-                <img src={Logo} alt="AKSUMBASE" className="lg:w-52 w-36" />
+                <img
+                  src={Logo}
+                  alt="AKSUMBASE"
+                  className="w-36 sm:w-44 lg:w-52 h-auto"
+                />
               </Link>
             </div>
 
@@ -70,45 +243,73 @@ const Navbar = () => {
               <div className="flex items-center space-x-6">
                 <Link
                   to="/buy"
-                  className="text-[#2e261d]  hover:text-[#1e498c] transition-colors"
+                  className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
+                    location.pathname === "/buy"
+                      ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                      : ""
+                  }`}
                 >
                   Buy
                 </Link>
                 <Link
                   to="/rent"
-                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                  className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
+                    location.pathname === "/rent"
+                      ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                      : ""
+                  }`}
                 >
                   Rent
                 </Link>
                 <Link
                   to="/sell"
-                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                  className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
+                    location.pathname === "/sell"
+                      ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                      : ""
+                  }`}
                 >
                   Sell
                 </Link>
                 <Link
                   to="/home-loans"
-                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                  className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
+                    location.pathname === "/home-loans"
+                      ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                      : ""
+                  }`}
                 >
                   Home Loans
                 </Link>
                 <Link
                   to="/find-agent"
-                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                  className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
+                    location.pathname === "/find-agent"
+                      ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                      : ""
+                  }`}
                 >
                   Find an Agent
                 </Link>
                 <Link
                   to="/advertise"
-                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                  className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
+                    location.pathname === "/advertise"
+                      ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                      : ""
+                  }`}
                 >
                   Advertise
                 </Link>
                 <Link
                   to="/bookmarks"
-                  className="text-[#2e261d] hover:text-[#1e498c] transition-colors"
+                  className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
+                    location.pathname === "/bookmarks"
+                      ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                      : ""
+                  }`}
                 >
-                  BookMarks
+                  Bookmarks
                 </Link>
               </div>
             </div>
@@ -116,17 +317,22 @@ const Navbar = () => {
             {/* Right Navigation */}
             <div className="flex items-center space-x-4">
               {currentUser ? (
-                <div className="relative">
-                  <button
-                    onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="flex items-center space-x-2 text-[#2e261d] hover:text-[#1e498c] focus:outline-none"
-                  >
+                <Dropdown
+                  overlay={profileMenu}
+                  trigger={["click"]}
+                  onOpenChange={(visible) => setIsProfileOpen(visible)}
+                >
+                  <div className="flex items-center space-x-2 text-[#2e261d] hover:text-[#1e498c] focus:outline-none cursor-pointer transition-colors duration-150">
                     {avatarUrl ? (
                       <div className="flex items-center space-x-2">
-                        <span className="text-sm font-medium text-[#2e261d]">
+                        <span className="text-sm font-medium text-[#2e261d] hidden sm:inline">
                           {displayName}
                         </span>
-                        <ChevronDownIcon className="h-5 w-5 text-[#1e498c]" />
+                        <ChevronDownIcon
+                          className={`h-5 w-5 text-[#1e498c] transition-transform duration-200 ease-in-out ${
+                            isProfileOpen ? "rotate-180" : "rotate-0"
+                          }`}
+                        />
                         <img
                           src={avatarUrl}
                           alt="Profile"
@@ -136,136 +342,78 @@ const Navbar = () => {
                     ) : (
                       <div className="flex items-center space-x-1">
                         <UserCircleIcon className="h-8 w-8 text-[#1e498c]" />
-                        <span className="text-sm font-medium text-[#2e261d]">
+                        <span className="text-sm font-medium text-[#2e261d] hidden sm:inline">
                           {displayName}
                         </span>
-                        <ChevronDownIcon className="h-5 w-5 text-[#1e498c]" />
+                        <ChevronDownIcon
+                          className={`h-5 w-5 text-[#1e498c] transition-transform duration-200 ease-in-out ${
+                            isProfileOpen ? "rotate-180" : "rotate-0"
+                          }`}
+                        />
                       </div>
                     )}
-                  </button>
-
-                  {/* Profile Dropdown */}
-                  {isProfileOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-[#8cb4d4]/20">
-                      <div className="px-4 py-2 border-b border-[#8cb4d4]/10">
-                        <p className="text-sm font-medium text-[#2e261d]">
-                          {displayName}
-                        </p>
-                        <p className="text-xs text-[#2e261d]/60 break-words">
-                          {currentUser.email}
-                        </p>
-                      </div>
-                      {/* <Link
-                        to="/profile"
-                        className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
-                        onClick={() => setIsProfileOpen(false)}
-                      >
-                        <UserCircleIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
-                        Profile
-                      </Link> */}
-                      {isAdmin && (
-                        <Link
-                          to="/admin"
-                          className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
-                          onClick={() => setIsProfileOpen(false)}
-                        >
-                          <ChartBarIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
-                          Dashboard
-                        </Link>
-                      )}
-                      <Link
-                        to="/settings"
-                        className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
-                        onClick={() => setIsProfileOpen(false)}
-                      >
-                        <Cog6ToothIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
-                        Settings
-                      </Link>
-                      <button
-                        onClick={handleLogout}
-                        className="flex items-center w-full text-left px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10"
-                      >
-                        <ArrowRightStartOnRectangleIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
-                        Sign Out
-                      </button>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                </Dropdown>
               ) : (
-                <div className="flex items-center space-x-4">
-                  <Link
-                    to="/login"
-                    className="px-3 lg:px-6 py-2 text-sm font-semibold text-white bg-[#1e498c] hover:bg-[#1e498c]/90 rounded-md transition duration-150 ease-in-out"
-                  >
-                    Sign in
-                  </Link>
-                </div>
+                <Button
+                  type="primary"
+                  className="px-3 sm:px-4 lg:px-6 py-1.5 text-sm font-semibold text-white bg-[#1e498c] hover:bg-[#1e498c]/90 rounded-md transition duration-150 ease-in-out h-auto"
+                >
+                  <Link to="/login">Sign in</Link>
+                </Button>
               )}
 
               {/* Mobile menu button */}
-              <button
+              <Button
+                type="text"
+                className="lg:hidden  rounded-md hover:bg-[#8cb4d4]/10 transition-colors duration-150 flex items-center justify-center"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="lg:hidden p-2 rounded-md hover:bg-[#8cb4d4]/10"
-              >
-                <svg
-                  className="h-6 w-6 text-[#1e498c]"
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  {isMenuOpen ? (
-                    <path d="M6 18L18 6M6 6l12 12" />
+                icon={
+                  isMenuOpen ? (
+                    <CloseOutlined className="text-[#1e498c] text-xl" />
                   ) : (
-                    <path d="M4 6h16M4 12h16M4 18h16" />
-                  )}
-                </svg>
-              </button>
+                    <MenuOutlined className="text-[#1e498c] text-xl" />
+                  )
+                }
+                style={{
+                  padding: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              />
             </div>
           </div>
 
           {/* Mobile menu */}
-          <div className={`lg:hidden ${isMenuOpen ? "block" : "hidden"}`}>
-            <div className="px-2 pt-2 pb-3 space-y-1">
-              <Link
-                to="/buy"
-                className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
-              >
-                Buy
-              </Link>
-              <Link
-                to="/rent"
-                className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
-              >
-                Rent
-              </Link>
-              <Link
-                to="/sell"
-                className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
-              >
-                Sell
-              </Link>
-              <Link
-                to="/home-loans"
-                className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
-              >
-                Home Loans
-              </Link>
-              <Link
-                to="/find-agent"
-                className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
-              >
-                Find an Agent
-              </Link>
-              <Link
-                to="/advertise"
-                className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md"
-              >
-                Advertise
-              </Link>
-            </div>
+          <div
+            className={`lg:hidden transition-all duration-300 ease-in-out transform ${
+              isMenuOpen
+                ? "max-h-screen opacity-100 translate-y-0"
+                : "max-h-0 opacity-0 -translate-y-4 overflow-hidden"
+            }`}
+          >
+            <Menu
+              mode="vertical"
+              items={mobileMenuItems}
+              className="px-2 pt-2 pb-3 space-y-1 bg-white"
+              style={{ border: "none" }}
+            >
+              {mobileMenuItems.map((item, index) => (
+                <Menu.Item
+                  key={item.key}
+                  className="block px-3 py-2 text-base font-medium text-[#2e261d] hover:text-[#1e498c] hover:bg-[#8cb4d4]/10 rounded-md transition-all duration-200 ease-in-out"
+                  style={{
+                    transform: isMenuOpen
+                      ? "translateX(0)"
+                      : "translateX(-10px)",
+                    transitionDelay: `${index * 50}ms`,
+                  }}
+                >
+                  {item.label}
+                </Menu.Item>
+              ))}
+            </Menu>
           </div>
         </nav>
       </div>
