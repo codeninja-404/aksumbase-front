@@ -347,11 +347,11 @@
 
 //   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 // };
-import { createContext, useState, useEffect } from "react";
-import { apiRequest } from "../lib/apiRequest";
-import { app } from "../firbase/firebase.config";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { createContext, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
+import { app } from "../firbase/firebase.config";
+import { apiRequest } from "../lib/apiRequest";
 
 const auth = getAuth(app);
 
