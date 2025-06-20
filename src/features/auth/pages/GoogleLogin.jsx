@@ -1,6 +1,6 @@
 function GoogleLoginCompo() {
   const handleGoogleLogin = () => {
-    window.location.href = `${import.meta.env.VITE_API_URL}auth/google`;
+    window.location.href = `https://aksumbase-server.vercel.app/api/auth/google`;
   };
 
   return (
