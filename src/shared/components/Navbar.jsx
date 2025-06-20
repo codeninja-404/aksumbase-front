@@ -364,30 +364,31 @@ const Navbar = () => {
               )}
 
               {/* Mobile menu button */}
-              <Button
-                type="text"
-                className="lg:hidden  rounded-md hover:bg-[#8cb4d4]/10 transition-colors duration-150 flex items-center justify-center"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                icon={
-                  isMenuOpen ? (
-                    <CloseOutlined className="text-[#1e498c] text-xl" />
-                  ) : (
-                    <MenuOutlined className="text-[#1e498c] text-xl" />
-                  )
-                }
-                style={{
-                  padding: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              />
+              <div className="block lg:hidden">
+                <Button
+                  type="text"
+                  className="rounded-md hover:bg-[#8cb4d4]/10 transition-colors duration-150 flex items-center justify-center "
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  icon={
+                    isMenuOpen ? (
+                      <CloseOutlined className="text-[#1e498c] text-xl" />
+                    ) : (
+                      <MenuOutlined className="text-[#1e498c] text-xl" />
+                    )
+                  }
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                />
+              </div>
             </div>
           </div>
 
           {/* Mobile menu */}
           <div
-            className={`lg:hidden transition-all duration-300 ease-in-out transform ${
+            className={`!lg:hidden transition-all duration-300 ease-in-out transform ${
               isMenuOpen
                 ? "max-h-screen opacity-100 translate-y-0"
                 : "max-h-0 opacity-0 -translate-y-4 overflow-hidden"
