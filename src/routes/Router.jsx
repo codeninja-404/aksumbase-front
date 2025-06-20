@@ -28,6 +28,7 @@ import MarketTrends from "../pages/Sell/MarketTrends";
 import SellerGuide from "../pages/Sell/SellerGuide";
 import TermsOfUsePage from "../pages/TermsOfUsePage";
 import Tips from "../pages/Tips";
+import RolePaymentSuccess from "../payment/RolePaymentSuccess";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -337,6 +338,15 @@ export const router = createBrowserRouter([
       </SuspenseWrapper>
     ),
   },
+  {
+    path: "/payment-success",
+    element: (
+      <SuspenseWrapper>
+        <RolePaymentSuccess />
+      </SuspenseWrapper>
+    ),
+  },
+
   {
     path: "/admin",
     element: (
