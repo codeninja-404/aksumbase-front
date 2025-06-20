@@ -1341,8 +1341,7 @@
 //                 ))}
 //               </div>
 //             )}
-               
-              
+
 //           </div>
 //         </div>
 //       </div>
@@ -1351,31 +1350,32 @@
 // };
 
 // export default Buy;
+import React from "react";
+import { useState, useEffect } from "react";
+import { apiRequest } from "../../lib/apiRequest";
+import PropertyCard from "../../components/PropertyCard";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import GoogleMapComponent from "../../components/map/GoogleMapComponent";
+import PropertySearchBar from "../../components/PropertySearchBar";
+import PropertyFiltersPanel from "../../components/PropertyFiltersPanel";
+import { Pagination, Select } from "antd"; // Import antd Pagination and Select
+import "antd/dist/reset.css"; // Import antd CSS
 
-
-import { useState, useEffect } from "react"
-import { apiRequest } from "../../lib/apiRequest"
-import PropertyCard from "../../components/PropertyCard"
-import { Link, useSearchParams, useNavigate } from "react-router-dom"
-import GoogleMapComponent from "../../components/map/GoogleMapComponent"
-import PropertySearchBar from "../../components/PropertySearchBar"
-import PropertyFiltersPanel from "../../components/PropertyFiltersPanel"
-
-const DEFAULT_CENTER = [23.8103, 90.4125] // Dhaka, Bangladesh
+const DEFAULT_CENTER = [23.8103, 90.4125]; // Dhaka, Bangladesh
 
 const Buy = () => {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const navigate = useNavigate()
-  const searchValue = searchParams.get("search")
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const searchValue = searchParams.get("search");
 
-  const [properties, setProperties] = useState([])
+  const [properties, setProperties] = useState([]);
   const [pagination, setPagination] = useState({
     total: 0,
     skip: 0,
     limit: 10,
     currentPage: 1,
     totalPages: 0,
-  })
+  });
   const [filters, setFilters] = useState({
     type: "buy",
     search: searchValue || "",
@@ -1392,44 +1392,47 @@ const Buy = () => {
     listingType: "",
     listingStatus: "",
     amenities: [],
-  })
-  const [loading, setLoading] = useState(false)
-  const [showFilters, setShowFilters] = useState(false)
+  });
+  const [loading, setLoading] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [showLayers, setShowLayers] = useState({
     schoolZones: false,
     priceHeatmap: false,
     crimeHeatmap: false,
-  })
-  const [showMap, setShowMap] = useState(false) // Toggle map on mobile
+  });
+  const [showMap, setShowMap] = useState(false); // Toggle map on mobile
 
   // Get pagination params from URL
   useEffect(() => {
-    const page = Number.parseInt(searchParams.get("page")) || 1
-    const limit = Number.parseInt(searchParams.get("limit")) || 10
+    const page = Number.parseInt(searchParams.get("page")) || 1;
+    const limit = Number.parseInt(searchParams.get("limit")) || 10;
 
     setPagination((prev) => ({
       ...prev,
       currentPage: page,
       limit: limit,
       skip: (page - 1) * limit,
-    }))
-  }, [searchParams])
+    }));
+  }, [searchParams]);
 
   // Fetch properties
   useEffect(() => {
     const fetchProperties = async () => {
-      setLoading(true)
+      setLoading(true);
       try {
-        const params = new URLSearchParams()
+        const params = new URLSearchParams();
 
         // Add pagination parameters
-        params.append("page", pagination.currentPage.toString())
-        params.append("limit", pagination.limit.toString())
+        params.append("page", pagination.currentPage.toString());
+        params.append("limit", pagination.limit.toString());
 
         // Only add non-empty filters
-        const filtersToSend = { ...filters }
-        if (filtersToSend.amenities && !Array.isArray(filtersToSend.amenities)) {
-          filtersToSend.amenities = [filtersToSend.amenities]
+        const filtersToSend = { ...filters };
+        if (
+          filtersToSend.amenities &&
+          !Array.isArray(filtersToSend.amenities)
+        ) {
+          filtersToSend.amenities = [filtersToSend.amenities];
         }
 
         Object.entries(filtersToSend).forEach(([key, value]) => {
@@ -1441,23 +1444,23 @@ const Buy = () => {
             !(Array.isArray(value) && value.length === 0)
           ) {
             if (Array.isArray(value)) {
-              value.forEach((v) => params.append(key, v))
+              value.forEach((v) => params.append(key, v));
             } else {
-              params.append(key, value)
+              params.append(key, value);
             }
           }
-        })
+        });
 
-        const endpoint = `/property?${params.toString()}`
+        const endpoint = `/property?${params.toString()}`;
 
-        const res = await apiRequest.get(endpoint)
+        const res = await apiRequest.get(endpoint);
         const validProperties = res.data.data.map((p) => ({
           ...p,
           latitude: p.latitude || DEFAULT_CENTER[0],
           longitude: p.longitude || DEFAULT_CENTER[1],
-        }))
+        }));
 
-        setProperties(validProperties)
+        setProperties(validProperties);
 
         // Update pagination state with response data
         if (res.data.pagination) {
@@ -1466,46 +1469,46 @@ const Buy = () => {
             total: res.data.pagination.total,
             skip: res.data.pagination.skip,
             totalPages: Math.ceil(res.data.pagination.total / prev.limit),
-          }))
+          }));
         }
       } catch (err) {
-        console.error("Buy page - Error:", err)
-        setProperties([])
+        console.error("Buy page - Error:", err);
+        setProperties([]);
         setPagination((prev) => ({
           ...prev,
           total: 0,
           totalPages: 0,
-        }))
+        }));
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
     if (pagination.currentPage && pagination.limit) {
-      fetchProperties()
+      fetchProperties();
     }
-  }, [filters, pagination.currentPage, pagination.limit])
+  }, [filters, pagination.currentPage, pagination.limit]);
 
   // Handle page change
   const handlePageChange = (newPage) => {
-    if (newPage >= 1 && newPage <= pagination.totalPages) {
-      const newSearchParams = new URLSearchParams(searchParams)
-      newSearchParams.set("page", newPage.toString())
-      newSearchParams.set("limit", pagination.limit.toString())
-      setSearchParams(newSearchParams)
+    if (newPage >= 1 && newPage <= Math.max(1, pagination.totalPages)) {
+      const newSearchParams = new URLSearchParams(searchParams);
+      newSearchParams.set("page", newPage.toString());
+      newSearchParams.set("limit", pagination.limit.toString());
+      setSearchParams(newSearchParams);
 
       // Scroll to top when page changes
-      window.scrollTo({ top: 0, behavior: "smooth" })
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }
+  };
 
   // Handle limit change
   const handleLimitChange = (newLimit) => {
-    const newSearchParams = new URLSearchParams(searchParams)
-    newSearchParams.set("page", "1") // Reset to first page
-    newSearchParams.set("limit", newLimit.toString())
-    setSearchParams(newSearchParams)
-  }
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set("page", "1"); // Reset to first page
+    newSearchParams.set("limit", newLimit.toString());
+    setSearchParams(newSearchParams);
+  };
 
   // Filter change handler
   const handleFilterChange = (update) => {
@@ -1513,27 +1516,27 @@ const Buy = () => {
       ...prev,
       ...(typeof update === "function" ? update(prev) : update),
       type: "buy",
-    }))
+    }));
 
     // Reset to first page when filters change
-    const newSearchParams = new URLSearchParams(searchParams)
-    newSearchParams.set("page", "1")
-    setSearchParams(newSearchParams)
-  }
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set("page", "1");
+    setSearchParams(newSearchParams);
+  };
 
   // Search handler
   const handleSearch = () => {
-    setFilters({ ...filters })
+    setFilters({ ...filters });
     // Reset to first page when searching
-    const newSearchParams = new URLSearchParams(searchParams)
-    newSearchParams.set("page", "1")
-    setSearchParams(newSearchParams)
-  }
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set("page", "1");
+    setSearchParams(newSearchParams);
+  };
 
   // Save search handler
   const handleSaveSearch = () => {
-    alert("Search saved!")
-  }
+    alert("Search saved!");
+  };
 
   // Reset filters handler
   const resetFilters = () => {
@@ -1553,14 +1556,14 @@ const Buy = () => {
       listingType: "",
       listingStatus: "",
       amenities: [],
-    })
+    });
 
     // Reset pagination when filters are reset
-    const newSearchParams = new URLSearchParams()
-    newSearchParams.set("page", "1")
-    newSearchParams.set("limit", pagination.limit.toString())
-    setSearchParams(newSearchParams)
-  }
+    const newSearchParams = new URLSearchParams();
+    newSearchParams.set("page", "1");
+    newSearchParams.set("limit", pagination.limit.toString());
+    setSearchParams(newSearchParams);
+  };
 
   // Map center
   const mapCenter = properties.length
@@ -1568,7 +1571,7 @@ const Buy = () => {
         Number.parseFloat(properties[0].latitude) || DEFAULT_CENTER[0],
         Number.parseFloat(properties[0].longitude) || DEFAULT_CENTER[1],
       ]
-    : DEFAULT_CENTER
+    : DEFAULT_CENTER;
 
   // Skeleton Loader Component
   const SkeletonCard = () => (
@@ -1580,150 +1583,58 @@ const Buy = () => {
         <div className="h-4 bg-gray-200 rounded w-1/4"></div>
       </div>
     </div>
-  )
+  );
 
   // Pagination Component
   const PaginationComponent = () => {
-    const { currentPage, totalPages, total, limit } = pagination
+    const { currentPage, totalPages, total, limit } = pagination;
 
-    if (totalPages <= 1) return null
-
-    const getPageNumbers = () => {
-      const pages = []
-      const maxVisiblePages = 5
-
-      if (totalPages <= maxVisiblePages) {
-        for (let i = 1; i <= totalPages; i++) {
-          pages.push(i)
-        }
-      } else {
-        if (currentPage <= 3) {
-          for (let i = 1; i <= 4; i++) {
-            pages.push(i)
-          }
-          pages.push("...")
-          pages.push(totalPages)
-        } else if (currentPage >= totalPages - 2) {
-          pages.push(1)
-          pages.push("...")
-          for (let i = totalPages - 3; i <= totalPages; i++) {
-            pages.push(i)
-          }
-        } else {
-          pages.push(1)
-          pages.push("...")
-          for (let i = currentPage - 1; i <= currentPage + 1; i++) {
-            pages.push(i)
-          }
-          pages.push("...")
-          pages.push(totalPages)
-        }
-      }
-
-      return pages
-    }
-
-    const startItem = (currentPage - 1) * limit + 1
-    const endItem = Math.min(currentPage * limit, total)
+    const startItem = (currentPage - 1) * limit + 1;
+    const endItem = Math.min(currentPage * limit, total);
 
     return (
       <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6 mt-8">
-        <div className="flex-1 flex justify-between sm:hidden">
-          <button
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-            className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Previous
-          </button>
-          <button
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Next
-          </button>
-        </div>
-
-        <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-          <div className="flex items-center space-x-4">
-            <p className="text-sm text-gray-700">
-              Showing <span className="font-medium">{startItem}</span> to <span className="font-medium">{endItem}</span>{" "}
-              of <span className="font-medium">{total}</span> results
-            </p>
-
+        <div className="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center space-x-4 mb-4 sm:mb-0">
             <div className="flex items-center space-x-2">
               <label htmlFor="limit-select" className="text-sm text-gray-700">
                 Show:
               </label>
-              <select
+              <Select
                 id="limit-select"
                 value={limit}
-                onChange={(e) => handleLimitChange(Number.parseInt(e.target.value))}
-                className="border border-gray-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value={5}>5</option>
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
+                onChange={handleLimitChange}
+                style={{ width: 80 }}
+                options={[
+                  { value: 5, label: "5" },
+                  { value: 10, label: "10" },
+                  { value: 20, label: "20" },
+                  { value: 50, label: "50" },
+                ]}
+              />
             </div>
           </div>
+          <p className="text-sm text-gray-700">
+            Showing <span className="font-medium">{startItem}</span> to{" "}
+            <span className="font-medium">{endItem}</span> of{" "}
+            <span className="font-medium">{total}</span> results
+          </p>
 
           <div>
-            <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-              <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="sr-only">Previous</span>
-                <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                  <path
-                    fillRule="evenodd"
-                    d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-
-              {getPageNumbers().map((page, index) => (
-                <button
-                  key={index}
-                  onClick={() => (typeof page === "number" ? handlePageChange(page) : null)}
-                  disabled={page === "..."}
-                  className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
-                    page === currentPage
-                      ? "z-10 bg-blue-50 border-blue-500 text-blue-600"
-                      : page === "..."
-                        ? "border-gray-300 bg-white text-gray-500 cursor-default"
-                        : "border-gray-300 bg-white text-gray-500 hover:bg-gray-50"
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-
-              <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="sr-only">Next</span>
-                <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                  <path
-                    fillRule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-            </nav>
+            <Pagination
+              current={currentPage}
+              total={total}
+              pageSize={limit}
+              onChange={handlePageChange}
+              showSizeChanger={false}
+              showQuickJumper={false}
+              className="ant-pagination"
+            />
           </div>
         </div>
       </div>
-    )
-  }
+    );
+  };
 
   return (
     <div className="bg-white min-h-screen flex flex-col font-inter">
@@ -1743,7 +1654,11 @@ const Buy = () => {
       {showFilters && (
         <div className="fixed inset-0 z-30 bg-black/50 flex items-center justify-center p-4 sm:p-6 transition-opacity duration-500">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[85vh] overflow-y-auto p-6 sm:p-8">
-            <PropertyFiltersPanel filters={filters} setFilters={setFilters} onClose={() => setShowFilters(false)} />
+            <PropertyFiltersPanel
+              filters={filters}
+              setFilters={setFilters}
+              onClose={() => setShowFilters(false)}
+            />
           </div>
         </div>
       )}
@@ -1751,7 +1666,9 @@ const Buy = () => {
       {/* Mobile Map Toggle */}
       <div className="lg:hidden p-4 bg-white border-b border-gray-200 sticky top-[80px] z-10">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg sm:text-xl font-semibold text-blue-600">{showMap ? "Map View" : "List View"}</h2>
+          <h2 className="text-lg sm:text-xl font-semibold text-blue-600">
+            {showMap ? "Map View" : "List View"}
+          </h2>
           <button
             className="px-4 py-2 rounded-md bg-blue-600 text-white font-medium text-sm sm:text-base hover:bg-blue-700 transition-colors duration-300"
             onClick={() => setShowMap(!showMap)}
@@ -1781,8 +1698,14 @@ const Buy = () => {
         <div className="w-full lg:w-1/2 flex-1 bg-gray-50">
           <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Luxury Homes For Sale</h2>
-              {pagination.total > 0 && <p className="text-sm text-gray-600">{pagination.total} properties found</p>}
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+                Luxury Homes For Sale
+              </h2>
+              {pagination.total > 0 && (
+                <p className="text-sm text-gray-600">
+                  {pagination.total} properties found
+                </p>
+              )}
             </div>
 
             {loading ? (
@@ -1817,7 +1740,7 @@ const Buy = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Buy
+export default Buy;
