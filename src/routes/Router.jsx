@@ -8,6 +8,7 @@ import MarketInsightsManagement from "../features/admin/MarketInsightsManagement
 import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 import PressManagement from "../features/admin/press/PressManagement";
 import PrivacyPolicyPage from "../features/admin/privacy-policy/PrivacyPolicyPage";
+import RolePackageTransaction from "../features/admin/role-package-transaction/RolePackageTransaction";
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
 import TermsOfUse from "../features/admin/terms-of-use/TermsOfUse";
 import ForgetPassword from "../features/auth/ForgetPassword";
@@ -387,6 +388,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <Listings />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "role-package-transaction",
+        element: (
+          <SuspenseWrapper>
+            <RolePackageTransaction />
           </SuspenseWrapper>
         ),
       },

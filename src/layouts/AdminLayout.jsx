@@ -367,39 +367,39 @@
 // export default AdminLayout;
 "use client";
 
-import { useState, useContext } from "react";
 import {
-  Layout,
-  Menu,
-  Avatar,
-  Button,
-  Typography,
-  Space,
-  theme as antdTheme,
-} from "antd";
-import {
-  HomeOutlined,
-  SafetyOutlined,
-  TeamOutlined,
-  SoundOutlined,
-  MailOutlined,
+  HomeOutlined as BackHomeOutlined,
   BarChartOutlined,
-  ToolOutlined,
-  SettingOutlined,
-  UserOutlined,
-  PaperClipOutlined,
-  ShoppingOutlined,
+  DollarCircleFilled,
   FileTextOutlined,
+  HomeOutlined,
+  LogoutOutlined,
+  MailOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  LogoutOutlined,
-  HomeOutlined as BackHomeOutlined,
+  PaperClipOutlined,
+  SafetyOutlined,
+  SettingOutlined,
+  ShoppingOutlined,
+  SoundOutlined,
+  TeamOutlined,
+  ToolOutlined,
 } from "@ant-design/icons";
+import {
+  Avatar,
+  Button,
+  Layout,
+  Menu,
+  Space,
+  Typography,
+  theme as antdTheme,
+} from "antd";
+import { List } from "lucide-react";
+import { useContext, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import apiRequest from "../lib/apiRequest";
-import { List } from "lucide-react";
 import useScrollToTop from "../hooks/useScrollToTop";
+import apiRequest from "../lib/apiRequest";
 
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
@@ -458,6 +458,15 @@ const AdminLayout = () => {
       key: "/admin/listings",
       icon: <TeamOutlined />,
       label: <Link to="/admin/listings">Listings & Profiles</Link>,
+    },
+    {
+      key: "/admin/role-package-transaction",
+      icon: <DollarCircleFilled />,
+      label: (
+        <Link to="/admin/role-package-transaction">
+          Role Package Transaction
+        </Link>
+      ),
     },
     {
       key: "/admin/advertising",
