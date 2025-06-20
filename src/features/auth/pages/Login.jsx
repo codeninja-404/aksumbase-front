@@ -183,6 +183,10 @@ import GoogleLoginCompo from "./GoogleLogin";
 
 const Login = () => {
   const location = useLocation();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
@@ -217,10 +221,6 @@ const Login = () => {
       navigate("/");
     }
   }, [location, navigate]);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { login } = useContext(AuthContext);
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
