@@ -1,21 +1,20 @@
-import { useState, useEffect, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { apiRequest } from '../../../lib/apiRequest';
-import { AuthContext } from '../../../context/AuthContext';
+import { useState, useEffect, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { apiRequest } from "../../../lib/apiRequest";
+import { AuthContext } from "../../../context/AuthContext";
 import {
   UserGroupIcon,
   HomeIcon,
   FlagIcon,
   CurrencyDollarIcon,
-  BellIcon,
   ShieldCheckIcon,
   ChartBarIcon,
   EnvelopeIcon,
   UserCircleIcon,
-} from '@heroicons/react/24/outline';
-import { toast } from 'react-toastify';
+} from "@heroicons/react/24/outline";
+import { toast } from "react-toastify";
 
-const DemoDashboard = () => { 
+const DemoDashboard = () => {
   const { isAdmin } = useContext(AuthContext);
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
@@ -25,20 +24,20 @@ const DemoDashboard = () => {
     totalUsers: 0,
     totalPosts: 0,
     recentPosts: [],
-    recentUsers: []
+    recentUsers: [],
   });
 
   useEffect(() => {
     if (!isAdmin) {
-      navigate('/');
+      navigate("/");
       return;
     }
 
     const fetchDashboardData = async () => {
       try {
         const [usersResponse, statsResponse] = await Promise.all([
-          apiRequest.get('/users'),
-          apiRequest.get('/users/dashboard')
+          apiRequest.get("/users"),
+          apiRequest.get("/users/dashboard"),
         ]);
 
         if (usersResponse.data.success) {
@@ -49,8 +48,8 @@ const DemoDashboard = () => {
           setStats(statsResponse.data.data);
         }
       } catch (err) {
-        console.error('Error fetching dashboard data:', err);
-        setError('Failed to load dashboard data');
+        console.error("Error fetching dashboard data:", err);
+        setError("Failed to load dashboard data");
       } finally {
         setLoading(false);
       }
@@ -61,37 +60,37 @@ const DemoDashboard = () => {
 
   const dashboardStats = [
     {
-      name: 'Total Users',
+      name: "Total Users",
       value: stats.totalUsers,
-      change: '+12%',
+      change: "+12%",
       icon: UserGroupIcon,
-      changeType: 'increase'
+      changeType: "increase",
     },
     {
-      name: 'Active Listings',
+      name: "Active Listings",
       value: stats.totalPosts,
-      change: '+8%',
+      change: "+8%",
       icon: HomeIcon,
-      changeType: 'increase'
+      changeType: "increase",
     },
     {
-      name: 'Flagged Content',
-      value: '23',
-      change: '-5%',
+      name: "Flagged Content",
+      value: "23",
+      change: "-5%",
       icon: FlagIcon,
-      changeType: 'decrease'
+      changeType: "decrease",
     },
     {
-      name: 'Revenue',
-      value: '$ 45,231',
-      change: '+15%',
+      name: "Revenue",
+      value: "$ 45,231",
+      change: "+15%",
       icon: CurrencyDollarIcon,
-      changeType: 'increase'
+      changeType: "increase",
     },
   ];
 
   if (!isAdmin) {
-    toast.error('You are not authorized to access this page');
+    toast.error("You are not authorized to access this page");
     return null;
   }
 
@@ -104,11 +103,7 @@ const DemoDashboard = () => {
   }
 
   if (error) {
-    return (
-      <div className="text-center text-[#E91D24] p-4">
-        {error}
-      </div>
-    );
+    return <div className="text-center text-[#E91D24] p-4">{error}</div>;
   }
 
   return (
@@ -135,13 +130,19 @@ const DemoDashboard = () => {
               <div className="absolute rounded-md bg-[#4C924D] p-3">
                 <stat.icon className="h-6 w-6 text-white" aria-hidden="true" />
               </div>
-              <p className="ml-16 truncate text-sm font-medium text-[#416577]">{stat.name}</p>
+              <p className="ml-16 truncate text-sm font-medium text-[#416577]">
+                {stat.name}
+              </p>
             </dt>
             <dd className="ml-16 flex items-baseline">
-              <p className="text-2xl font-semibold text-[#416577]">{stat.value}</p>
+              <p className="text-2xl font-semibold text-[#416577]">
+                {stat.value}
+              </p>
               <p
                 className={`ml-2 flex items-baseline text-sm font-semibold ${
-                  stat.changeType === 'increase' ? 'text-[#4C924D]' : 'text-[#E91D24]'
+                  stat.changeType === "increase"
+                    ? "text-[#4C924D]"
+                    : "text-[#E91D24]"
                 }`}
               >
                 {stat.change}
@@ -182,8 +183,12 @@ const DemoDashboard = () => {
                       </div>
                       <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                         <div>
-                          <p className="text-sm text-[#416577]">{user.username}</p>
-                          <p className="text-sm text-[#416577]/60">{user.email}</p>
+                          <p className="text-sm text-[#416577]">
+                            {user.username}
+                          </p>
+                          <p className="text-sm text-[#416577]/60">
+                            {user.email}
+                          </p>
                         </div>
                         <div className="whitespace-nowrap text-right text-sm text-[#416577]/60">
                           <time dateTime={user.createdAt}>
@@ -203,7 +208,9 @@ const DemoDashboard = () => {
       {/* Recent Listings Section */}
       <div className="overflow-hidden rounded-lg bg-white shadow">
         <div className="p-6">
-          <h2 className="text-lg font-medium text-[#416577]">Recent Listings</h2>
+          <h2 className="text-lg font-medium text-[#416577]">
+            Recent Listings
+          </h2>
           <div className="mt-6 flow-root">
             <ul role="list" className="-mb-8">
               {stats.recentPosts.map((post, idx) => (
@@ -225,7 +232,8 @@ const DemoDashboard = () => {
                         <div>
                           <p className="text-sm text-[#416577]">{post.title}</p>
                           <p className="text-sm text-[#416577]/60">
-                            {post.type === 'rent' ? 'For Rent' : 'For Sale'} - {post.address}
+                            {post.type === "rent" ? "For Rent" : "For Sale"} -{" "}
+                            {post.address}
                           </p>
                         </div>
                         <div className="whitespace-nowrap text-right text-sm text-[#416577]/60">
@@ -292,4 +300,4 @@ const DemoDashboard = () => {
   );
 };
 
-  export default DemoDashboard;
+export default DemoDashboard;
