@@ -28,6 +28,7 @@ import MarketTrends from "../pages/Sell/MarketTrends";
 import SellerGuide from "../pages/Sell/SellerGuide";
 import TermsOfUsePage from "../pages/TermsOfUsePage";
 import Tips from "../pages/Tips";
+import RolePaymentCancelled from "../payment/RolePaymentCancelled";
 import RolePaymentSuccess from "../payment/RolePaymentSuccess";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
@@ -343,6 +344,14 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <RolePaymentSuccess />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/payment-cancelled",
+    element: (
+      <SuspenseWrapper>
+        <RolePaymentCancelled />
       </SuspenseWrapper>
     ),
   },
