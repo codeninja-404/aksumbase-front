@@ -188,19 +188,35 @@ const Login = () => {
     const query = new URLSearchParams(location.search);
     const token = query.get("token");
     const role = query.get("role");
+    const id = query.get("id");
+    const username = query.get("username");
+    const status = query.get("status");
+    const email = query.get("email");
     const error = query.get("error");
 
     if (error) {
       console.error("Google login failed:", error);
-    } else if (token && role) {
+      Swal.fire({
+        icon: "false",
+        title: "Login Failed!",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    } else if (token && role && id && email && username && status) {
       console.log("Google login successful!");
       console.log("Token:", token);
       console.log("Role:", role);
-      // You can store token and role in localStorage or context if needed
-      // localStorage.setItem("token", token);
-      // localStorage.setItem("role", role);
+      localStorage.setItem("user", { id, username, email, role, status });
+      localStorage.setItem("token", token);
+      Swal.fire({
+        icon: "success",
+        title: "Login Successful!",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      navigate("/");
     }
-  }, [location]);
+  }, [location, navigate]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useContext(AuthContext);
