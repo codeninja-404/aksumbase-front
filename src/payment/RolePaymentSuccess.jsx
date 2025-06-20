@@ -20,7 +20,7 @@ export default function RolePaymentSuccess() {
     const fetchSession = async () => {
       try {
         const { data } = await apiRequest.get(
-          `/api/stripe/session?sessionId=${sessionId}`
+          `/stripe/session?sessionId=${sessionId}`
         );
 
         if (!data) throw new Error("Failed to fetch session");
