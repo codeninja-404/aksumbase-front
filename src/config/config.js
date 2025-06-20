@@ -1,12 +1,11 @@
 export const config = {
   development: {
-    //     apiUrl: "http://localhost:8800/api",
-    // apiUrl: "https://aksumbase-real-estate.onrender.com/api",
-    apiUrl: "https://aksumbase-server.vercel.app/api/",
+    apiUrl: "http://localhost:8800/api/",
+    // apiUrl: "https://aksumbase-server.vercel.app/api/",
   },
   production: {
-    apiUrl: "https://aksumbase-server.vercel.app/api/",
-    // apiUrl: "https://aksumbase-real-estate.onrender.com/api",
+    // apiUrl: "https://aksumbase-server.vercel.app/api/",
+    apiUrl: "http://localhost:8800/api/",
   },
 };
 
