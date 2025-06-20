@@ -1,10 +1,10 @@
 // import { useState, useContext } from "react";
 // import { Link, useNavigate } from "react-router-dom";
-// import { apiRequest } from "../../../lib/apiRequest";
 // import { AuthContext } from "../../../context/AuthContext";
 // import Swal from "sweetalert2";
 // import Logo from "../../../assets/images/AksumBase_logo.png";
 // import GoogleLoginCompo from "./GoogleLogin";
+// import apiRequest from "../../../lib/apiRequest";
 
 // const Login = () => {
 //   const [error, setError] = useState("");
@@ -16,22 +16,30 @@
 //     e.preventDefault();
 //     setError("");
 //     setLoading(true);
-//     const fromData = new FormData(e.target);
-//     const email = fromData.get("email");
-//     const password = fromData.get("password");
+
+//     const formData = new FormData(e.target);
+//     const email = formData.get("email");
+//     const password = formData.get("password");
+
 //     try {
-//       await apiRequest.post("/authentication/login", {
+//       const response = await apiRequest.post("/authentication/login", {
 //         email,
 //         password,
 //       });
-//       login(email, password);
-//       Swal.fire({
-//         icon: "success",
-//         title: "Login Successful!",
-//         timer: 1500,
-//         showConfirmButton: false,
-//       });
-//       navigate("/");
+//       if (response?.data.step === "2fa") {
+//         return navigate(`/2f-verify?email=${email}`);
+//       }
+//       const res = await login(email, password);
+
+//       if (res.success) {
+//         Swal.fire({
+//           icon: "success",
+//           title: "Login Successful!",
+//           timer: 1500,
+//           showConfirmButton: false,
+//         });
+//         navigate("/");
+//       }
 //     } catch (error) {
 //       Swal.fire({
 //         icon: "error",
@@ -39,7 +47,6 @@
 //         text: error?.response?.data?.message || error.message,
 //       });
 //       setError(error?.response?.data?.message || error.message);
-//     } finally {
 //       setLoading(false);
 //     }
 //   };
@@ -115,7 +122,7 @@
 //                   id="remember-me"
 //                   name="rememberMe"
 //                   type="checkbox"
-//                   className="h-4 w-4 text-[#1e498c] focus:ring-[#1e498c] border-[#8cb4d4]/20 rounded"
+//                   className="h-4 w-4 text-[#1e498c] focus:ring-[#2e4500] border-[#8cb4d4]/20 rounded"
 //                 />
 //                 <label
 //                   htmlFor="remember-me"
@@ -138,7 +145,8 @@
 //             <div>
 //               <button
 //                 type="submit"
-//                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#1e498c] hover:bg-[#1e498c]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1e498c]"
+//                 disabled={loading}
+//                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#1e498c] hover:bg-[#1e498c]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1e498c] disabled:opacity-50"
 //               >
 //                 {loading ? "Signing in..." : "Sign in"}
 //               </button>
@@ -164,15 +172,35 @@
 // };
 
 // export default Login;
-import { useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { AuthContext } from "../../../context/AuthContext";
+
+import { useContext, useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Logo from "../../../assets/images/AksumBase_logo.png";
-import GoogleLoginCompo from "./GoogleLogin";
+import { AuthContext } from "../../../context/AuthContext";
 import apiRequest from "../../../lib/apiRequest";
+import GoogleLoginCompo from "./GoogleLogin";
 
 const Login = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    const query = new URLSearchParams(location.search);
+    const token = query.get("token");
+    const role = query.get("role");
+    const error = query.get("error");
+
+    if (error) {
+      console.error("Google login failed:", error);
+    } else if (token && role) {
+      console.log("Google login successful!");
+      console.log("Token:", token);
+      console.log("Role:", role);
+      // You can store token and role in localStorage or context if needed
+      // localStorage.setItem("token", token);
+      // localStorage.setItem("role", role);
+    }
+  }, [location]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useContext(AuthContext);

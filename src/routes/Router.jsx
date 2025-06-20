@@ -1,35 +1,35 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import BlogManagement from "../features/admin/blog/BlogManagement";
+import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
+import CMSmenu from "../features/admin/CMSmenu/CMSmenu";
 import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
+import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
+import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
 import PressManagement from "../features/admin/press/PressManagement";
 import PrivacyPolicyPage from "../features/admin/privacy-policy/PrivacyPolicyPage";
+import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
 import TermsOfUse from "../features/admin/terms-of-use/TermsOfUse";
 import ForgetPassword from "../features/auth/ForgetPassword";
+import TwoFactorForm from "../features/auth/pages/TwoFactorModal";
 import ResetPassword from "../features/auth/ResetPassword";
+import Advertise from "../pages/advertise/Advertise";
 import Blog from "../pages/Blogpage/Blog";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
+import BookmarkPage from "../pages/BookmarksPage/BookmarkPage";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
 import Guides from "../pages/Guides";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
 import Press from "../pages/Press";
 import PrivacyPolicys from "../pages/PrivacyPolicys";
+import HomeImprovement from "../pages/Sell/HomeImprovement";
+import MarketTrends from "../pages/Sell/MarketTrends";
+import SellerGuide from "../pages/Sell/SellerGuide";
 import TermsOfUsePage from "../pages/TermsOfUsePage";
 import Tips from "../pages/Tips";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
-import Advertise from "../pages/advertise/Advertise";
 import ProtectedRoute from "./ProtectedRoute";
-import TwoFactorForm from "../features/auth/pages/TwoFactorModal";
-import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
-import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
-import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
-import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
-import BookmarkPage from "../pages/BookmarksPage/BookmarkPage";
-import CMSmenu from "../features/admin/CMSmenu/CMSmenu";
-import SellerGuide from "../pages/Sell/SellerGuide";
-import MarketTrends from "../pages/Sell/MarketTrends";
-import HomeImprovement from "../pages/Sell/HomeImprovement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -133,7 +133,7 @@ export const router = createBrowserRouter([
           </SuspenseWrapper>
         ),
       },
-        {
+      {
         path: "seller-guide",
         element: (
           <SuspenseWrapper>
@@ -141,7 +141,7 @@ export const router = createBrowserRouter([
           </SuspenseWrapper>
         ),
       },
-         {
+      {
         path: "market-trends",
         element: (
           <SuspenseWrapper>
@@ -149,7 +149,7 @@ export const router = createBrowserRouter([
           </SuspenseWrapper>
         ),
       },
-            {
+      {
         path: "home-improvement",
         element: (
           <SuspenseWrapper>
@@ -181,7 +181,7 @@ export const router = createBrowserRouter([
           </SuspenseWrapper>
         ),
       },
-        {
+      {
         path: "bookmarks",
         element: (
           <SuspenseWrapper>
@@ -291,6 +291,14 @@ export const router = createBrowserRouter([
 
   {
     path: "/login",
+    element: (
+      <SuspenseWrapper>
+        <Login />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/auth/google/callback",
     element: (
       <SuspenseWrapper>
         <Login />
@@ -484,7 +492,7 @@ export const router = createBrowserRouter([
           </SuspenseWrapper>
         ),
       },
-           {
+      {
         path: "cmsmenu",
 
         element: (
