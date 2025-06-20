@@ -194,16 +194,14 @@ import {
   Col,
   Divider,
   Form,
-  Input,
   List,
   Modal,
   Row,
   Tag,
   Typography,
-  Upload,
   message as antdMessage,
 } from "antd";
-import { CheckCircle, UploadCloud } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
@@ -280,21 +278,19 @@ const Advertise = () => {
 
   const handleModalOk = async () => {
     try {
-      const values = await form.validateFields();
-
       const formData = new FormData();
       formData.append("rolePackageId", selectedPackage.id);
-      formData.append("message", values.message);
-      formData.append("image", values.image[0].originFileObj);
 
-      await apiRequest.post("/purchase", formData, {
+      const res = await apiRequest.post("/purchase-intent", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      antdMessage.success("Successfully purchased the role package.");
-      setModalVisible(false);
-      form.resetFields();
-      setSelectedPackage(null);
+      if (res.data.success) {
+        window.location.href = res.data.url;
+        antdMessage.success("Redirecting to payment...");
+        setModalVisible(false);
+        setSelectedPackage(null);
+      }
     } catch (error) {
       console.error("Purchase error:", error);
       antdMessage.error(
@@ -429,6 +425,7 @@ const Advertise = () => {
       </Row>
 
       {/* Purchase Modal */}
+      {/* Purchase Modal */}
       <Modal
         title={`Purchase: ${selectedPackage?.name || ""}`}
         visible={modalVisible}
@@ -441,35 +438,10 @@ const Advertise = () => {
         okText="Submit"
         cancelText="Cancel"
       >
-        <Form form={form} layout="vertical">
-          <Form.Item
-            name="message"
-            label="Message"
-            rules={[{ required: true, message: "Message is required" }]}
-          >
-            <Input.TextArea rows={3} />
-          </Form.Item>
-
-          {/* <Form.Item
-            name="passport"
-            label="Passport Number"
-            rules={[{ required: true, message: "Passport number is required" }]}
-          >
-            <Input />
-          </Form.Item> */}
-
-          <Form.Item
-            name="image"
-            label="Upload Passport Image"
-            valuePropName="fileList"
-            getValueFromEvent={(e) => (Array.isArray(e) ? e : e && e.fileList)}
-            rules={[{ required: true, message: "Image is required" }]}
-          >
-            <Upload beforeUpload={() => false} maxCount={1} accept="image/*">
-              <Button icon={<UploadCloud />}>Select Image</Button>
-            </Upload>
-          </Form.Item>
-        </Form>
+        <p>
+          Are you sure you want to purchase{" "}
+          <strong>{selectedPackage?.name}</strong>?
+        </p>
       </Modal>
     </div>
   );
