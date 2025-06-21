@@ -1,55 +1,55 @@
-import { useState, useContext, useEffect } from "react";
-import { AuthContext } from "../../../context/AuthContext";
-import { toast } from "react-hot-toast";
-import GoogleTranslate2 from "./GoogleTranslate2";
-import UploadWidget from "../../../components/uploadWidget/UploadWidget";
-import { apiRequest } from "../../../lib/apiRequest";
 import {
-  Tabs,
+  DevicePhoneMobileIcon,
+  GlobeAltIcon,
+} from "@heroicons/react/24/outline";
+import {
+  Alert,
+  Avatar,
+  Badge,
+  Button,
   Card,
+  Col,
+  Descriptions,
   Form,
   Input,
-  Button,
-  Table,
-  Modal,
-  Switch,
-  Avatar,
-  Row,
-  Col,
-  Statistic,
-  Tag,
-  Space,
-  Typography,
-  Badge,
-  Skeleton,
-  Alert,
   List,
-  Timeline,
-  Descriptions,
   message,
+  Modal,
+  Row,
+  Skeleton,
+  Space,
+  Statistic,
+  Switch,
+  Table,
+  Tabs,
+  Tag,
+  Timeline,
+  Typography,
 } from "antd";
 import {
   BarChart,
   Bell,
   CheckCircle,
   CreditCard,
-  Trash2,
   DollarSign,
   Edit,
   Home,
   PauseCircle,
   PlayCircle,
-  Shield,
-  User,
   Rocket,
+  Shield,
+  Trash2,
+  User,
 } from "lucide-react";
-import {
-  GlobeAltIcon,
-  DevicePhoneMobileIcon,
-} from "@heroicons/react/24/outline";
-import ChangePassword from "../ChangePassword";
+import { useContext, useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
+import UploadWidget from "../../../components/uploadWidget/UploadWidget";
+import { AuthContext } from "../../../context/AuthContext";
+import { apiRequest } from "../../../lib/apiRequest";
 import handlePurchasePackage from "../../../shared/hooks/handlePurchasePackage";
 import useGetRolePack from "../../../shared/hooks/useGetRolePack";
+import ChangePassword from "../ChangePassword";
+import GoogleTranslate2 from "./GoogleTranslate2";
 
 const { Title, Text } = Typography;
 
