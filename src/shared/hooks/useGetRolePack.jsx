@@ -9,7 +9,7 @@ function useGetRolePack() {
   useEffect(() => {
     const fetchPackages = async () => {
       try {
-        const response = await apiRequest.get("/role-package");
+        const response = await apiRequest.get("/user/role-package-purchase");
         console.log(response, "response ");
 
         const transformed = response?.data?.data?.map((pkg) => ({
