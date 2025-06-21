@@ -225,20 +225,11 @@
 // };
 
 // export default Listings;
-
-
+import React from "react";
 import { useState, useEffect } from "react";
 import { apiRequest } from "../../../lib/apiRequest";
-import {
-  Users,
-  Home,
-  FileText,
-  CheckCircle,
-  Pencil,
-  Trash2,
-  Archive,
-} from "lucide-react";
-import { Table, Tabs, Select, Button, Pagination, Spin, Alert, Card, Space } from "antd";
+import { Users, Home, FileText } from "lucide-react";
+import { Table, Tabs, Select, Pagination, Alert, Card, Space } from "antd";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -267,7 +258,9 @@ const Listings = () => {
             ...prev,
             total: response.data.pagination.total,
           }));
-          const uniqueRoles = [...new Set(response.data.data.map((user) => user.role))];
+          const uniqueRoles = [
+            ...new Set(response.data.data.map((user) => user.role)),
+          ];
           setRoles(uniqueRoles);
           if (!activeTab && uniqueRoles.length > 0) {
             setActiveTab(uniqueRoles[0]);
@@ -284,7 +277,9 @@ const Listings = () => {
     fetchUsers();
   }, [pagination.page, pagination.limit, activeTab]);
 
-  const filteredUsers = activeTab ? users.filter((user) => user.role === activeTab) : users;
+  const filteredUsers = activeTab
+    ? users.filter((user) => user.role === activeTab)
+    : users;
 
   const tabs = roles.map((role, index) => ({
     key: role,
@@ -312,7 +307,11 @@ const Listings = () => {
       render: (username, record) => (
         <div className="flex items-center">
           {record.avatar ? (
-            <img src={record.avatar} alt={username} className="w-8 h-8 rounded-full mr-2" />
+            <img
+              src={record.avatar}
+              alt={username}
+              className="w-8 h-8 rounded-full mr-2"
+            />
           ) : (
             <Users size={20} className="text-[#416577]/40 mr-2" />
           )}
@@ -324,39 +323,43 @@ const Listings = () => {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      render: (email) => <span className="text-sm text-[#416577]/60">{email}</span>,
+      render: (email) => (
+        <span className="text-sm text-[#416577]/60">{email}</span>
+      ),
     },
     {
       title: "Created At",
       dataIndex: "createdAt",
       key: "createdAt",
       render: (date) => (
-        <span className="text-sm text-[#416577]/60">{new Date(date).toLocaleDateString()}</span>
+        <span className="text-sm text-[#416577]/60">
+          {new Date(date).toLocaleDateString()}
+        </span>
       ),
     },
-    {
-      title: "Actions",
-      key: "actions",
-      render: () => (
-        <Space size="small">
-          <Button
-            type="text"
-            icon={<Pencil size={16} className="text-[#E1C521]" />}
-            className="hover:text-[#E1C521]/80"
-          />
-          <Button
-            type="text"
-            icon={<Trash2 size={16} className="text-[#E91D24]" />}
-            className="hover:text-[#E91D24]/80"
-          />
-          <Button
-            type="text"
-            icon={<Archive size={16} className="text-[#416577]" />}
-            className="hover:text-[#416577]/80"
-          />
-        </Space>
-      ),
-    },
+    // {
+    //   title: "Actions",
+    //   key: "actions",
+    //   render: () => (
+    //     <Space size="small">
+    //       <Button
+    //         type="text"
+    //         icon={<Pencil size={16} className="text-[#E1C521]" />}
+    //         className="hover:text-[#E1C521]/80"
+    //       />
+    //       <Button
+    //         type="text"
+    //         icon={<Trash2 size={16} className="text-[#E91D24]" />}
+    //         className="hover:text-[#E91D24]/80"
+    //       />
+    //       <Button
+    //         type="text"
+    //         icon={<Archive size={16} className="text-[#416577]" />}
+    //         className="hover:text-[#416577]/80"
+    //       />
+    //     </Space>
+    //   ),
+    // },
   ];
 
   const handlePageChange = (page, pageSize) => {
@@ -396,7 +399,8 @@ const Listings = () => {
               tab={tab.label}
               key={tab.key}
               style={{
-                borderBottom: activeTab === tab.key ? "2px solid #4C924D" : "none",
+                borderBottom:
+                  activeTab === tab.key ? "2px solid #4C924D" : "none",
                 color: activeTab === tab.key ? "#4C924D" : "#41657799",
               }}
             />
@@ -478,14 +482,16 @@ const Listings = () => {
             onChange={handlePageChange}
             showSizeChanger={false}
             size="small"
-            showTotal={(total, range) => `Page ${range[0]}-${range[1]} of ${total}`}
+            showTotal={(total, range) =>
+              `Page ${range[0]}-${range[1]} of ${total}`
+            }
             style={{ color: "#416577" }}
           />
         </div>
       </Card>
 
       {/* Bulk Actions */}
-      <Card className="shadow-sm">
+      {/* <Card className="shadow-sm">
         <div className="flex justify-between items-center">
           <Space>
             <Button
@@ -514,7 +520,7 @@ const Listings = () => {
             Showing {filteredUsers.length} of {pagination.total} entries
           </span>
         </div>
-      </Card>
+      </Card> */}
     </div>
   );
 };

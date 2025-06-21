@@ -1,67 +1,32 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-
 export default function RolePaymentCancelled() {
-  const [searchParams] = useSearchParams();
-  const sessionId = searchParams.get("session_id");
-
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (sessionId) {
-      // Optionally log or notify backend about the cancellation
-      console.log("Cancelled session:", sessionId);
-    }
-
-    setTimeout(() => {
-      setLoading(false);
-    }, 1000); // simulate loading
-  }, [sessionId]);
-
-  if (loading) {
-    return (
-      <div style={styles.container}>
-        <p>Verifying cancellation...</p>
-      </div>
-    );
-  }
-
   return (
-    <div style={styles.container}>
-      <h1 style={{ color: "#d93025" }}>Payment Cancelled</h1>
-      <p>Your payment was not completed.</p>
+    <div className="min-h-screen bg-gray-100 px-4 flex items-center justify-center">
+      <div className="bg-white border rounded-2xl shadow-md w-full max-w-xl p-8 md:p-10">
+        <div className="mb-6">
+          <h1 className="text-3xl font-semibold text-red-600">
+            Payment Cancelled
+          </h1>
+          <p className="text-gray-600 mt-1 text-sm">
+            Your payment was not completed.
+          </p>
+        </div>
 
-      <p style={{ color: "#888", marginTop: 10 }}>
-        If this was a mistake, you can try again anytime.
-      </p>
+        <div className="border rounded-lg bg-gray-50 p-5 text-sm text-gray-800">
+          <p>
+            If this was a mistake or the session expired, you can restart the
+            payment process from your dashboard.
+          </p>
+        </div>
 
-      <div style={{ marginTop: 30 }}>
-        <a
-          href="/"
-          style={{
-            padding: "10px 20px",
-            backgroundColor: "#0070f3",
-            color: "#fff",
-            borderRadius: 6,
-            textDecoration: "none",
-            fontWeight: 500,
-          }}
-        >
-          Back to Home
-        </a>
+        <div className="mt-8 text-right">
+          <a
+            href="/"
+            className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md text-sm font-medium"
+          >
+            Back to Home
+          </a>
+        </div>
       </div>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: 600,
-    margin: "3rem auto",
-    padding: "2rem",
-    textAlign: "center",
-    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-    borderRadius: 8,
-  },
-};

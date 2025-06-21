@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import apiRequest from "../lib/apiRequest"; // Assuming this is axios or similar
+import apiRequest from "../lib/apiRequest";
 
 export default function RolePaymentSuccess() {
   const [searchParams] = useSearchParams();
@@ -10,6 +10,7 @@ export default function RolePaymentSuccess() {
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [error, setError] = useState(null);
 
+  // Fetch Stripe session info
   useEffect(() => {
     if (!sessionId) {
       setError("No session ID provided");
@@ -22,9 +23,7 @@ export default function RolePaymentSuccess() {
         const { data } = await apiRequest.get(
           `/stripe/session?sessionId=${sessionId}`
         );
-
         if (!data) throw new Error("Failed to fetch session");
-
         setPaymentInfo(data);
       } catch (err) {
         setError(err.message || "Something went wrong");
@@ -36,78 +35,98 @@ export default function RolePaymentSuccess() {
     fetchSession();
   }, [sessionId]);
 
+  // Notify backend of successful role payment
+  useEffect(() => {
+    const processPaymentSuccess = async () => {
+      if (!sessionId) return;
+
+      try {
+        await apiRequest.get(
+          `/role-package-payment-success?sessionId=${sessionId}`
+        );
+        console.log("Role + Transaction handled by frontend route");
+      } catch (err) {
+        console.error("Failed to trigger role-package-payment-success:", err);
+      }
+    };
+
+    processPaymentSuccess();
+  }, [sessionId]);
+
   if (loading) {
     return (
-      <div style={styles.container}>
-        <p>Loading payment details...</p>
+      <div className="h-screen flex items-center justify-center bg-gray-50">
+        <p className="text-gray-500 text-base">Loading payment details...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div style={styles.container}>
-        <p style={{ color: "red" }}>Error: {error}</p>
+      <div className="h-screen flex items-center justify-center bg-gray-50">
+        <p className="text-red-600 text-base font-medium">Error: {error}</p>
       </div>
     );
   }
 
   return (
-    <div style={styles.container}>
-      <h1>Payment Successful!</h1>
-      <p>Thank you for your purchase.</p>
+    <div className="min-h-screen bg-gray-100 px-4 flex items-center justify-center">
+      <div className="bg-white border rounded-2xl shadow-md w-full max-w-xl p-8 md:p-10">
+        <div className="mb-6">
+          <h1 className="text-3xl font-semibold text-green-600">
+            Payment Successful
+          </h1>
+          <p className="text-gray-600 mt-1 text-sm">
+            Your payment has been processed successfully.
+          </p>
+        </div>
 
-      <h3>Payment Details</h3>
-      <ul style={styles.list}>
-        <li>
-          <strong>Amount:</strong> {(paymentInfo.amount_total / 100).toFixed(2)}{" "}
-          {paymentInfo.currency.toUpperCase()}
-        </li>
-        <li>
-          <strong>Status:</strong> {paymentInfo.payment_status}
-        </li>
-        <li>
-          <strong>Receipt Email:</strong>{" "}
-          {paymentInfo.customer_details?.email || "N/A"}
-        </li>
-        <li>
-          <strong>Payment Method:</strong>{" "}
-          {paymentInfo.payment_method_types?.[0] || "N/A"}
-        </li>
-        <li>
-          <strong>Invoice URL:</strong>{" "}
-          {paymentInfo.invoice ? (
-            <a
-              href={paymentInfo.invoice}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: "#0070f3" }}
-            >
-              View Invoice
-            </a>
-          ) : (
-            "N/A"
-          )}
-        </li>
-      </ul>
+        <div className="border rounded-lg bg-gray-50 p-5 space-y-4 text-sm text-gray-800">
+          <div className="flex justify-between">
+            <span className="font-medium">Amount:</span>
+            <span>
+              {(paymentInfo.amount_total / 100).toFixed(2)}{" "}
+              {paymentInfo.currency?.toUpperCase()}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-medium">Status:</span>
+            <span className="capitalize">{paymentInfo.payment_status}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-medium">Receipt Email:</span>
+            <span>{paymentInfo.customer_details?.email || "N/A"}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-medium">Payment Method:</span>
+            <span>{paymentInfo.payment_method_types?.[0] || "N/A"}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-medium">Invoice:</span>
+            {paymentInfo.invoice ? (
+              <a
+                href={paymentInfo.invoice}
+                target="_blank"
+                rel="noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                View Invoice
+              </a>
+            ) : (
+              "N/A"
+            )}
+          </div>
+        </div>
+
+        <div className="mt-8 text-right">
+          <a
+            href="/"
+            className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md text-sm font-medium"
+          >
+            Back to Home
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: 600,
-    margin: "3rem auto",
-    padding: "2rem",
-    textAlign: "center",
-    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-    borderRadius: 8,
-  },
-  list: {
-    listStyleType: "none",
-    paddingLeft: 0,
-    textAlign: "left",
-    marginTop: "1rem",
-  },
-};
