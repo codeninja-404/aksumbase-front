@@ -84,7 +84,7 @@
 //       setLoadingProperties(true);
 //       try {
 //         const res = await apiRequest.get(
-//           `/posts/user?userId=${encodeURIComponent(currentUser.id)}`
+//
 //         );
 //         setUserProperties(res.data.data || []);
 //       } catch (err) {
@@ -539,8 +539,6 @@ const UserProfile = () => {
   const [previewTitle, setPreviewTitle] = useState("");
   const [fileList, setFileList] = useState([]);
   const [form] = Form.useForm();
-  const [userProperties, setUserProperties] = useState([]);
-  const [loadingProperties, setLoadingProperties] = useState(false);
   const [recentActivity, setRecentActivity] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(false);
 
@@ -568,26 +566,6 @@ const UserProfile = () => {
       });
     }
   }, [avatar]);
-
-  // Fetch user properties
-  useEffect(() => {
-    const fetchUserProperties = async () => {
-      if (!currentUser?.id) return;
-      setLoadingProperties(true);
-      try {
-        const res = await apiRequest.get(
-          `/posts/user?userId=${encodeURIComponent(currentUser.id)}`
-        );
-        setUserProperties(res.data.data || []);
-      } catch (err) {
-        setUserProperties([]);
-        console.error("Error fetching properties:", err);
-      } finally {
-        setLoadingProperties(false);
-      }
-    };
-    fetchUserProperties();
-  }, [currentUser?.id]);
 
   // Fetch recent activity
   useEffect(() => {
