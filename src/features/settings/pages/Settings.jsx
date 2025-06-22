@@ -2878,7 +2878,7 @@
 // };
 
 // export default Settings;
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect } from "react";
 import {
   DevicePhoneMobileIcon,
   GlobeAltIcon,
@@ -2891,7 +2891,6 @@ import {
   Input,
   List,
   message,
-  Modal,
   Row,
   Skeleton,
   Space,
@@ -2907,15 +2906,12 @@ import {
   Bell,
   CheckCircle,
   CreditCard,
-  DollarSign,
   Home,
-  PauseCircle,
   Rocket,
   Shield,
   User,
 } from "lucide-react";
 import { useContext, useState } from "react";
-import { toast } from "react-hot-toast";
 import { AuthContext } from "../../../context/AuthContext";
 import useGetRolePack from "../../../shared/hooks/useGetRolePack";
 import ChangePassword from "../ChangePassword";

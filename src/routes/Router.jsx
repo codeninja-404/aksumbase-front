@@ -1,3 +1,4 @@
+import React from "react";
 import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import BlogManagement from "../features/admin/blog/BlogManagement";
@@ -33,6 +34,7 @@ import RolePaymentCancelled from "../payment/RolePaymentCancelled";
 import RolePaymentSuccess from "../payment/RolePaymentSuccess";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
+import UserSessions from "../features/admin/usersSessions/UsersSessions";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -535,6 +537,15 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <NodeComponent />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "users-sessions",
+
+        element: (
+          <SuspenseWrapper>
+            <UserSessions />
           </SuspenseWrapper>
         ),
       },

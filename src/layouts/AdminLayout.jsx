@@ -383,7 +383,6 @@ import {
   ShoppingOutlined,
   SoundOutlined,
   TeamOutlined,
-  ToolOutlined,
 } from "@ant-design/icons";
 import {
   Avatar,
@@ -468,9 +467,7 @@ const AdminLayout = () => {
       key: "/admin/role-package-transaction",
       icon: <DollarCircleFilled />,
       label: (
-        <Link to="/admin/role-package-transaction">
-          Role Package Transaction
-        </Link>
+        <Link to="/admin/role-package-transaction">Package Transactions</Link>
       ),
     },
     {
@@ -493,11 +490,11 @@ const AdminLayout = () => {
       icon: <SafetyOutlined />,
       label: <Link to="/admin/security">Security</Link>,
     },
-    {
-      key: "/admin/tools",
-      icon: <ToolOutlined />,
-      label: <Link to="/admin/tools">Tools</Link>,
-    },
+    // {
+    //   key: "/admin/tools",
+    //   icon: <ToolOutlined />,
+    //   label: <Link to="/admin/tools">Tools</Link>,
+    // },
     {
       key: "/admin/settings",
       icon: <SettingOutlined />,

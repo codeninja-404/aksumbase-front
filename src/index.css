@@ -54,3 +54,6 @@
 /* .gm-ui-hover-effect {
   @apply absolute bg-white p-1 rounded-full !important;
 } */
+.ant-table-wrapper {
+  @apply overflow-x-scroll;
+}
