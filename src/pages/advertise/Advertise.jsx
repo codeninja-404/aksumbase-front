@@ -204,7 +204,6 @@ const Advertise = () => {
       key={pkg.id}
       hoverable={!isActive}
       bordered={false}
-      className="package-card"
       style={{
         height: "100%",
         display: "flex",
@@ -218,7 +217,9 @@ const Advertise = () => {
           : "transform 0.2s ease, box-shadow 0.2s ease",
         padding: "16px",
       }}
-      className={isActive ? "" : "hover:-translate-y-1 hover:shadow-lg"}
+      className={`package-card ${
+        isActive ? "" : "hover:-translate-y-1 hover:shadow-lg"
+      }`}
     >
       <div style={{ position: "relative" }}>
         <div

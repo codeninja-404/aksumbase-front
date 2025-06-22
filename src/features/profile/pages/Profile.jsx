@@ -31,31 +31,11 @@ const Profile = () => {
   const [userProperties, setUserProperties] = useState([]);
   const [loadingProperties, setLoadingProperties] = useState(false);
 
-  console.log(currentUser, "sdfsdfs dsfds");
-
   useEffect(() => {
     if (avatar.length > 0) {
       setPreviewUrl(avatar[0]);
     }
   }, [avatar]);
-
-  useEffect(() => {
-    const fetchUserProperties = async () => {
-      if (!currentUser?.id) return;
-      setLoadingProperties(true);
-      try {
-        const res = await apiRequest.get(
-          `/posts/user?userId=${encodeURIComponent(currentUser.id)}`
-        );
-        setUserProperties(res.data.data || []);
-      } catch (err) {
-        setUserProperties([]);
-      } finally {
-        setLoadingProperties(false);
-      }
-    };
-    fetchUserProperties();
-  }, [currentUser?.id]);
 
   const _handleFileChange = (e) => {
     const file = e.target.files[0];

@@ -365,7 +365,7 @@
 // };
 
 // export default AdminLayout;
-"use client";
+import React from "react";
 
 import {
   HomeOutlined as BackHomeOutlined,
@@ -394,7 +394,7 @@ import {
   Typography,
   theme as antdTheme,
 } from "antd";
-import { List } from "lucide-react";
+import { Lamp, List } from "lucide-react";
 import { useContext, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
@@ -453,6 +453,11 @@ const AdminLayout = () => {
       key: "/admin/moderation",
       icon: <SafetyOutlined />,
       label: <Link to="/admin/moderation">Content Moderation</Link>,
+    },
+    {
+      key: "/admin/users-sessions",
+      icon: <Lamp size={15} />,
+      label: <Link to="/admin/users-sessions">Users Sessions</Link>,
     },
     {
       key: "/admin/listings",
