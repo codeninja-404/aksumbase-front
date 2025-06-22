@@ -467,9 +467,7 @@ const AdminLayout = () => {
       key: "/admin/role-package-transaction",
       icon: <DollarCircleFilled />,
       label: (
-        <Link to="/admin/role-package-transaction">
-          Role Package Transaction
-        </Link>
+        <Link to="/admin/role-package-transaction">Package Transactions</Link>
       ),
     },
     {
