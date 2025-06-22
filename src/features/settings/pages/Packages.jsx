@@ -222,7 +222,6 @@ const Packages = () => {
       key={pkg.id}
       hoverable={!isActive}
       bordered={false}
-      className="package-card"
       style={{
         height: "100%",
         display: "flex",
@@ -234,9 +233,11 @@ const Packages = () => {
         transition: isActive
           ? "none"
           : "transform 0.2s ease, box-shadow 0.2s ease",
-        padding: "16px",
+        // padding: "6px",
       }}
-      className={isActive ? "" : "hover:-translate-y-1 hover:shadow-lg"}
+      className={`${
+        isActive ? "" : "hover:-translate-y-1 hover:shadow-lg"
+      } package-card`}
     >
       <div style={{ position: "relative" }}>
         <div
