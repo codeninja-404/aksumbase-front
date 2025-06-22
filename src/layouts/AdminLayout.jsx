@@ -383,7 +383,6 @@ import {
   ShoppingOutlined,
   SoundOutlined,
   TeamOutlined,
-  ToolOutlined,
 } from "@ant-design/icons";
 import {
   Avatar,
@@ -493,11 +492,11 @@ const AdminLayout = () => {
       icon: <SafetyOutlined />,
       label: <Link to="/admin/security">Security</Link>,
     },
-    {
-      key: "/admin/tools",
-      icon: <ToolOutlined />,
-      label: <Link to="/admin/tools">Tools</Link>,
-    },
+    // {
+    //   key: "/admin/tools",
+    //   icon: <ToolOutlined />,
+    //   label: <Link to="/admin/tools">Tools</Link>,
+    // },
     {
       key: "/admin/settings",
       icon: <SettingOutlined />,

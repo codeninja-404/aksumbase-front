@@ -486,6 +486,7 @@
 // };
 
 // export default UserProfile;
+import React from "react";
 import { useState, useContext, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { AuthContext } from "../../../context/AuthContext";

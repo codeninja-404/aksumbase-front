@@ -1,13 +1,6 @@
+import React from "react";
 import { useState, useEffect, useContext } from "react";
-import {
-  User,
-  Settings2,
-  Bell,
-  Lock,
-  Globe,
-  CreditCard,
-  Mail,
-} from "lucide-react";
+import { User, Bell, Lock, CreditCard, Mail } from "lucide-react";
 import { AuthContext } from "../../../context/AuthContext";
 import { toast } from "react-hot-toast";
 import { apiRequest } from "../../../lib/apiRequest";
@@ -29,6 +22,7 @@ import {
   Switch,
 } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
+import StripeConfig from "./StripeConfig";
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -62,6 +56,8 @@ const Settings = () => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
+  const [isEnabled, setIsEnabled] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [profileData, setProfileData] = useState({
     id: "",
     username: "",
@@ -74,14 +70,18 @@ const Settings = () => {
     isAdmin: false,
     status: "",
     isTwoFactorEnabled: false,
+    address: "",
+    city: "",
+    state: "",
+    zipCode: "",
   });
 
   const tabs = [
     { id: "profile", name: "Profile", icon: User },
-    { id: "account", name: "Account", icon: Settings2 },
+    // { id: "account", name: "Account", icon: Settings2 },
     { id: "notifications", name: "Notifications", icon: Bell },
     { id: "security", name: "Security", icon: Lock },
-    { id: "preferences", name: "Preferences", icon: Globe },
+    // { id: "preferences", name: "Preferences", icon: Globe },
     { id: "stripe", name: "Stripe Config", icon: CreditCard },
     { id: "email", name: "Email Config", icon: Mail },
   ];
@@ -120,6 +120,10 @@ const Settings = () => {
             phone: userData.phone,
             role: userData.role,
             bio: userData.bio,
+            address: userData.address || "",
+            city: userData.city || "",
+            state: userData.state || "",
+            zipCode: userData.zipCode || "",
           });
         }
       }
@@ -134,7 +138,29 @@ const Settings = () => {
   useEffect(() => {
     fetchProfileData();
   }, [currentUser, profileForm]);
+  useEffect(() => {
+    if (currentUser?.isNotificationEnabled !== undefined) {
+      setIsEnabled(currentUser?.isNotificationEnabled);
+    }
+  }, [currentUser]);
 
+  const handleToggle = async (checked) => {
+    setIsUpdating(true);
+    try {
+      await apiRequest.put("/authentication/update-profile", {
+        isNotificationEnabled: checked,
+        email: currentUser.email,
+      });
+      setIsEnabled(checked);
+      message.success(
+        `Notifications ${checked ? "enabled" : "disabled"} successfully`
+      );
+    } catch (err) {
+      message.error("Failed to update notification settings");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
   useEffect(() => {
     const fetchEmailConfig = async () => {
       try {
@@ -213,6 +239,10 @@ const Settings = () => {
       formDataToSend.append("username", values.username);
       formDataToSend.append("phone", values.phone);
       formDataToSend.append("bio", values.bio);
+      formDataToSend.append("address", values.address || "");
+      formDataToSend.append("city", values.city || "");
+      formDataToSend.append("state", values.state || "");
+      formDataToSend.append("zipCode", values.zipCode || "");
 
       // Only append avatar if a new file is selected
       if (selectedFile) {
@@ -528,19 +558,24 @@ const Settings = () => {
                     <Input.TextArea rows={3} />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item label="Status">
-                    <Input value={profileData.status} disabled />
+                <Col xs={24} sm={12}>
+                  <Form.Item label="Address" name="address">
+                    <Input />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item label="Two-Factor Authentication">
-                    <Input
-                      value={
-                        profileData.isTwoFactorEnabled ? "Enabled" : "Disabled"
-                      }
-                      disabled
-                    />
+                <Col xs={24} sm={12}>
+                  <Form.Item label="City" name="city">
+                    <Input />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12}>
+                  <Form.Item label="State" name="state">
+                    <Input />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12}>
+                  <Form.Item label="Zip Code" name="zipCode">
+                    <Input />
                   </Form.Item>
                 </Col>
               </Row>
@@ -554,7 +589,7 @@ const Settings = () => {
         </Card>
       )}
 
-      {activeTab === "account" && (
+      {/* {activeTab === "account" && (
         <Card>
           <Title level={4}>Account Settings</Title>
           <Form layout="vertical">
@@ -583,59 +618,24 @@ const Settings = () => {
             </Form.Item>
           </Form>
         </Card>
-      )}
+      )} */}
 
       {activeTab === "notifications" && (
         <Card>
           <Title level={4}>Notification Preferences</Title>
-          <Form
-            form={notificationForm}
-            layout="vertical"
-            onFinish={handleNotificationUpdate}
-          >
-            <Form.Item name="emailNotifications" valuePropName="checked">
-              <Checkbox>
-                <Space direction="vertical">
-                  <Text strong>Email Notifications</Text>
-                  <Text type="secondary">
-                    Receive email notifications for important updates
-                  </Text>
-                </Space>
-              </Checkbox>
-            </Form.Item>
-            <Form.Item name="pushNotifications" valuePropName="checked">
-              <Checkbox>
-                <Space direction="vertical">
-                  <Text strong>Push Notifications</Text>
-                  <Text type="secondary">
-                    Receive push notifications for real-time updates
-                  </Text>
-                </Space>
-              </Checkbox>
-            </Form.Item>
-            <Form.Item name="marketingEmails" valuePropName="checked">
-              <Checkbox>
-                <Space direction="vertical">
-                  <Text strong>Marketing Emails</Text>
-                  <Text type="secondary">
-                    Receive marketing and promotional emails
-                  </Text>
-                </Space>
-              </Checkbox>
-            </Form.Item>
-            <Form.Item label="Email Frequency" name="emailFrequency">
-              <Select defaultValue="daily">
-                <Option value="instant">Instant</Option>
-                <Option value="daily">Daily Digest</Option>
-                <Option value="weekly">Weekly Summary</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item>
-              <Button type="primary" htmlType="submit" loading={isLoading}>
-                {isLoading ? "Updating..." : "Update Preferences"}
-              </Button>
-            </Form.Item>
-          </Form>
+          <Space direction="vertical" style={{ width: "100%" }}>
+            <Text strong>Email Notifications</Text>
+            <Text type="secondary">
+              Receive email notifications for important updates
+            </Text>
+            <Switch
+              checkedChildren="On"
+              unCheckedChildren="Off"
+              checked={isEnabled}
+              onChange={handleToggle}
+              loading={isUpdating}
+            />
+          </Space>
         </Card>
       )}
 
@@ -776,69 +776,9 @@ const Settings = () => {
       )}
 
       {activeTab === "stripe" && (
-        <Card>
-          <Title level={4}>Stripe Configuration</Title>
-          <Form
-            form={billingForm}
-            layout="vertical"
-            onFinish={handleBillingUpdate}
-          >
-            <Form.Item
-              label="Card Holder Name"
-              name="cardHolderName"
-              rules={[{ required: true }]}
-            >
-              <Input />
-            </Form.Item>
-            <Form.Item
-              label="Card Number"
-              name="cardNumber"
-              rules={[{ required: true }]}
-            >
-              <Input placeholder="**** **** **** ****" />
-            </Form.Item>
-            <Row gutter={16}>
-              <Col span={12}>
-                <Form.Item
-                  label="Expiry Date"
-                  name="expiryDate"
-                  rules={[{ required: true }]}
-                >
-                  <Input placeholder="MM/YY" />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item label="CVC" name="cvc" rules={[{ required: true }]}>
-                  <Input placeholder="***" />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Form.Item
-              label="Billing Address"
-              name="billingAddress"
-              rules={[{ required: true }]}
-            >
-              <Input.TextArea rows={3} />
-            </Form.Item>
-            <Form.Item
-              label="Country"
-              name="country"
-              rules={[{ required: true }]}
-            >
-              <Select placeholder="Select country">
-                <Option value="USA">United States</Option>
-                <Option value="UK">United Kingdom</Option>
-                <Option value="Canada">Canada</Option>
-                <Option value="Australia">Australia</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item>
-              <Button type="primary" htmlType="submit" loading={isLoading}>
-                {isLoading ? "Updating..." : "Update Payment Method"}
-              </Button>
-            </Form.Item>
-          </Form>
-        </Card>
+        <div>
+          <StripeConfig />
+        </div>
       )}
 
       {activeTab === "email" && (
