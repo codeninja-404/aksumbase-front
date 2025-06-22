@@ -36,6 +36,7 @@ import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
 import UserSessions from "../features/admin/usersSessions/UsersSessions";
 import AgentDetails from "../pages/AgentFinder/AgentDetails";
+import SubscriptionPackages from "../features/admin/subscription_packages/SubscriptionPackages";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -528,6 +529,15 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <BlogManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "subscription_packages",
+
+        element: (
+          <SuspenseWrapper>
+            <SubscriptionPackages />
           </SuspenseWrapper>
         ),
       },

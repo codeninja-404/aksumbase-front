@@ -399,6 +399,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import useScrollToTop from "../hooks/useScrollToTop";
 import apiRequest from "../lib/apiRequest";
+import { GoPackage } from "react-icons/go";
 
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
@@ -519,6 +520,13 @@ const AdminLayout = () => {
       key: "/admin/blogmanagement",
       icon: <FileTextOutlined />,
       label: <Link to="/admin/blogmanagement">Blog Management</Link>,
+    },
+    {
+      key: "/admin/subscription_packages",
+      icon: <GoPackage />,
+      label: (
+        <Link to="/admin/subscription_packages">Subscription Packages</Link>
+      ),
     },
     {
       key: "/admin/cmsmenu",
