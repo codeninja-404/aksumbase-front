@@ -16,11 +16,17 @@ const UserSessions = () => {
     total: 0,
   });
   const [filters, setFilters] = useState({
-    userId: "",
     email: "",
-    status: "all",
+    role: "all",
   });
   const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+  const ROLE_OPTIONS = [
+    "all",
+    "agent_broker",
+    "loan_officer",
+    "property_manager",
+    "homeowner_landlord",
+  ]; // Updated roles
 
   useEffect(() => {
     fetchSessions();
@@ -30,9 +36,8 @@ const UserSessions = () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (filters.userId) params.append("userId", filters.userId);
       if (filters.email) params.append("email", filters.email);
-      if (filters.status !== "all") params.append("isActive", filters.status);
+      if (filters.role !== "all") params.append("role", filters.role);
       params.append("page", pagination.page);
       params.append("limit", pagination.limit);
 
@@ -71,7 +76,7 @@ const UserSessions = () => {
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await apiRequest.delete(`/admin/session/${sessionId}`);
+        await apiRequest.delete(`/sessions/${sessionId}`);
         setSessions(
           sessions.map((session) =>
             session.id === sessionId ? { ...session, isActive: false } : session
@@ -100,11 +105,20 @@ const UserSessions = () => {
   };
 
   const handleFilterReset = () => {
-    setFilters({ userId: "", email: "", status: "all" });
+    setFilters({ email: "", role: "all" });
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
   const sessionsColumns = [
+    {
+      title: "S.No.",
+      key: "serial",
+      render: (_, __, index) => (
+        <span className="text-sm text-[#416577]">
+          {(pagination.page - 1) * pagination.limit + index + 1}
+        </span>
+      ),
+    },
     {
       title: "User",
       dataIndex: "user",
@@ -130,7 +144,14 @@ const UserSessions = () => {
       dataIndex: "user",
       key: "role",
       render: (user) => (
-        <span className="text-sm text-[#416577]/60">{user?.role || "N/A"}</span>
+        <span className="text-sm text-[#416577]/60">
+          {user?.role
+            ? user.role
+                .split("_")
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(" ")
+            : "N/A"}
+        </span>
       ),
     },
     {
@@ -166,7 +187,6 @@ const UserSessions = () => {
         return <span className="text-sm text-[#416577]/60">{ip}</span>;
       },
     },
-
     {
       title: "Actions",
       key: "actions",
@@ -191,21 +211,7 @@ const UserSessions = () => {
     <div className="p-3 space-y-3">
       {/* Filters */}
       <Card className="shadow-sm">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label className="block text-sm font-medium text-[#416577] mb-1">
-              User ID
-            </label>
-            <Input
-              placeholder="Enter User ID"
-              value={filters.userId}
-              onChange={(e) =>
-                setFilters((prev) => ({ ...prev, userId: e.target.value }))
-              }
-              size="small"
-              style={{ borderColor: "#41657733" }}
-            />
-          </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-[#416577] mb-1">
               Email
@@ -222,20 +228,29 @@ const UserSessions = () => {
           </div>
           <div>
             <label className="block text-sm font-medium text-[#416577] mb-1">
-              Status
+              Role
             </label>
             <Select
-              value={filters.status}
+              value={filters.role}
               onChange={(value) =>
-                setFilters((prev) => ({ ...prev, status: value }))
+                setFilters((prev) => ({ ...prev, role: value }))
               }
               size="small"
               className="w-full"
               style={{ borderColor: "#41657733" }}
             >
-              <Option value="all">All Status</Option>
-              <Option value="true">Active</Option>
-              <Option value="false">Inactive</Option>
+              {ROLE_OPTIONS.map((role) => (
+                <Option key={role} value={role}>
+                  {role === "all"
+                    ? "All Roles"
+                    : role
+                        .split("_")
+                        .map(
+                          (word) => word.charAt(0).toUpperCase() + word.slice(1)
+                        )
+                        .join(" ")}
+                </Option>
+              ))}
             </Select>
           </div>
         </div>
