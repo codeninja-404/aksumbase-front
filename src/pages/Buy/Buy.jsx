@@ -1304,7 +1304,7 @@ const Buy = () => {
         <div
           className={`${
             showMap ? "block" : "hidden"
-          } lg:block w-full lg:w-1/2 h-[50vh] lg:h-[calc(100vh-128px)] transition-opacity duration-500`}
+          } lg:block w-full lg:w-1/2 h-[50vh]  lg:h-[calc(100vh-110px)] transition-opacity duration-500`}
         >
           <GoogleMapComponent
             properties={properties}
