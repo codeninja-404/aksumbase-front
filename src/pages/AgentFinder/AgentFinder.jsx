@@ -16,10 +16,10 @@ const FindAgent = () => {
   const [selectedTab, setSelectedTab] = useState("search");
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen container mx-auto px-4 sm:px-6 lg:px-8">
       {/* Hero Section */}
       <div className="bg-white py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className=" mx-auto ">
           <Title
             level={1}
             style={{ textAlign: "center", fontSize: "1.8rem", marginBottom: 8 }}
@@ -78,7 +78,7 @@ const FindAgent = () => {
                 bodyStyle={{ padding: 12 }}
               >
                 <CheckCircleOutlined
-                  style={{ fontSize: 32, color: "#3d7a3e", marginBottom: 8 }}
+                  style={{ fontSize: 32, color: "#1677ff", marginBottom: 8 }}
                 />
                 <Title level={5} style={{ fontSize: 14, marginBottom: 4 }}>
                   Verified Reviews
@@ -95,7 +95,7 @@ const FindAgent = () => {
                 bodyStyle={{ padding: 12 }}
               >
                 <BellOutlined
-                  style={{ fontSize: 32, color: "#3d7a3e", marginBottom: 8 }}
+                  style={{ fontSize: 32, color: "#1677ff", marginBottom: 8 }}
                 />
                 <Title level={5} style={{ fontSize: 14, marginBottom: 4 }}>
                   Fast Response
@@ -112,7 +112,7 @@ const FindAgent = () => {
                 bodyStyle={{ padding: 12 }}
               >
                 <SafetyCertificateOutlined
-                  style={{ fontSize: 32, color: "#3d7a3e", marginBottom: 8 }}
+                  style={{ fontSize: 32, color: "#1677ff", marginBottom: 8 }}
                 />
                 <Title level={5} style={{ fontSize: 14, marginBottom: 4 }}>
                   Trusted Network
