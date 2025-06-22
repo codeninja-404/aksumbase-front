@@ -2878,7 +2878,7 @@
 // };
 
 // export default Settings;
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import {
   DevicePhoneMobileIcon,
   GlobeAltIcon,
@@ -2922,6 +2922,9 @@ import ChangePassword from "../ChangePassword";
 import GoogleTranslate2 from "./GoogleTranslate2";
 import UserProfile from "./UserProfile";
 import Packages from "./Packages";
+import useGetUserSessions from "../../../shared/hooks/useGetUserSessions";
+import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
+import apiRequest from "../../../lib/apiRequest";
 
 const { Title, Text } = Typography;
 
@@ -2932,7 +2935,6 @@ const Settings = () => {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(
     currentUser?.isTwoFactorEnabled || false
   );
-  const [selectedProperty, setSelectedProperty] = useState(null);
   const [actionType, setActionType] = useState("");
   const {
     packages: apiPackages,
@@ -2941,75 +2943,8 @@ const Settings = () => {
   } = useGetRolePack();
 
   // Properties states
-  const [activeProperties, setActiveProperties] = useState([
-    {
-      id: "1",
-      title: "Luxury Villa",
-      price: 1250000,
-      status: "active",
-      boosted: false,
-      advertised: false,
-    },
-    {
-      id: "2",
-      title: "Downtown Apartment",
-      price: 450000,
-      status: "active",
-      boosted: false,
-      advertised: false,
-    },
-    {
-      id: "3",
-      title: "Beachfront Condo",
-      price: 780000,
-      status: "active",
-      boosted: false,
-      advertised: false,
-    },
-    {
-      id: "4",
-      title: "Suburban House",
-      price: 600000,
-      status: "active",
-      boosted: false,
-      advertised: false,
-    },
-    {
-      id: "5",
-      title: "City Loft",
-      price: 400000,
-      status: "active",
-      boosted: false,
-      advertised: false,
-    },
-  ]);
-  const [soldProperties, setSoldProperties] = useState([
-    {
-      id: "s1",
-      title: "Lake Cottage",
-      price: 350000,
-      status: "sold",
-      saleDate: "2025-03-10",
-    },
-    {
-      id: "s2",
-      title: "Mountain Cabin",
-      price: 280000,
-      status: "sold",
-      saleDate: "2025-02-15",
-    },
-    {
-      id: "s3",
-      title: "Urban Studio",
-      price: 320000,
-      status: "sold",
-      saleDate: "2025-01-20",
-    },
-  ]);
-  const [activeSearch, setActiveSearch] = useState("");
-  const [soldSearch, setSoldSearch] = useState("");
-  const [activePage, setActivePage] = useState(1);
-  const [soldPage, setSoldPage] = useState(1);
+  const [isLoadingTwoFac, setIsLoadingTwoFac] = useState(false);
+
   const itemsPerPage = 5;
 
   // Static statistics
@@ -3038,6 +2973,7 @@ const Settings = () => {
   };
 
   const handleTwoFactorEnabled = async (checked) => {
+    setIsLoadingTwoFac(true);
     try {
       if (checked) {
         await apiRequest.post("/authentication/setup-2fa");
@@ -3048,213 +2984,12 @@ const Settings = () => {
       }
       setTwoFactorEnabled(checked);
       updateUser({ ...currentUser, isTwoFactorEnabled: checked });
+      setIsLoadingTwoFac(false);
     } catch (error) {
       console.error("2FA toggle error:", error);
       message.error("Failed to update Two-Factor Authentication setting.");
     }
   };
-
-  // Property handlers
-  const handlePropertyAction = (propertyId, action) => {
-    const property = activeProperties.find((p) => p.id === propertyId);
-    if (property.status === "sold" && action !== "view") {
-      toast.error("Cannot modify a sold property.");
-      return;
-    }
-
-    const activeBoosts = activeProperties.filter((p) => p.boosted).length;
-    const activeAds = activeProperties.filter((p) => p.advertised).length;
-
-    if (action === "boost" && currentUser?.role === "user") {
-      toast.error("Boosting requires a Homeowner Plus or Agent Pro package.");
-      return;
-    }
-    if (
-      action === "boost" &&
-      currentUser?.role === "homeowner_plus" &&
-      activeBoosts >= 1
-    ) {
-      toast.error("Homeowner Plus allows only one active boost.");
-      return;
-    }
-    if (action === "advertise" && currentUser?.role === "user") {
-      toast.error(
-        "Advertising requires a Homeowner Plus or Agent Pro package."
-      );
-      return;
-    }
-    if (
-      action === "advertise" &&
-      currentUser?.role === "homeowner_plus" &&
-      activeAds >= 1
-    ) {
-      toast.error("Homeowner Plus allows only one active advertisement.");
-      return;
-    }
-
-    if (action === "stopBoost" || action === "sold") {
-      setSelectedProperty(propertyId);
-      setActionType(action);
-      setShowActionModal(true);
-    } else {
-      setTimeout(() => {
-        setActiveProperties((prev) =>
-          prev.map((p) =>
-            p.id === propertyId
-              ? {
-                  ...p,
-                  boosted: action === "boost" ? true : p.boosted,
-                  advertised: action === "advertise" ? true : p.advertised,
-                }
-              : p
-          )
-        );
-        toast.success(
-          action === "boost" ? "Property boosted!" : "Advertisement started!"
-        );
-      }, 1000);
-    }
-  };
-
-  const confirmPropertyAction = () => {
-    setTimeout(() => {
-      if (actionType === "sold") {
-        const property = activeProperties.find(
-          (p) => p.id === selectedProperty
-        );
-        setActiveProperties((prev) =>
-          prev.filter((p) => p.id !== selectedProperty)
-        );
-        setSoldProperties((prev) => [
-          ...prev,
-          {
-            ...property,
-            status: "sold",
-            saleDate: new Date().toISOString().split("T")[0],
-          },
-        ]);
-        toast.success("Property marked as sold!");
-      } else {
-        setActiveProperties((prev) =>
-          prev.map((p) =>
-            p.id === selectedProperty ? { ...p, boosted: false } : p
-          )
-        );
-        toast.success("Boost stopped!");
-      }
-      setShowActionModal(false);
-    }, 1000);
-  };
-
-  // Pagination and search
-  const filteredActiveProperties = activeProperties.filter((p) =>
-    p.title.toLowerCase().includes(activeSearch.toLowerCase())
-  );
-  const filteredSoldProperties = soldProperties.filter((p) =>
-    p.title.toLowerCase().includes(soldSearch.toLowerCase())
-  );
-
-  // Table columns
-  const activePropertiesColumns = [
-    {
-      title: "Title",
-      dataIndex: "title",
-      key: "title",
-    },
-    {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      render: (price) => `$${price.toLocaleString()}`,
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (_, record) => (
-        <Tag
-          color={
-            record.boosted ? "green" : record.advertised ? "blue" : "default"
-          }
-        >
-          {record.boosted
-            ? "Boosted"
-            : record.advertised
-            ? "Advertised"
-            : "Active"}
-        </Tag>
-      ),
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      render: (_, record) => (
-        <Space size="small" wrap>
-          <Button
-            size="small"
-            type={record.boosted ? "default" : "primary"}
-            onClick={() =>
-              handlePropertyAction(
-                record.id,
-                record.boosted ? "stopBoost" : "boost"
-              )
-            }
-            disabled={
-              record.status === "sold" ||
-              isPlansLoading ||
-              (currentUser?.role === "user" && !record.boosted)
-            }
-            icon={
-              record.boosted ? <PauseCircle size={14} /> : <Rocket size={14} />
-            }
-          >
-            {record.boosted ? "Stop Boost" : "Boost"}
-          </Button>
-          <Button
-            size="small"
-            type={record.advertised ? "default" : "primary"}
-            onClick={() => handlePropertyAction(record.id, "advertise")}
-            disabled={
-              record.status === "sold" ||
-              record.advertised ||
-              isPlansLoading ||
-              currentUser?.role === "user"
-            }
-            icon={<DollarSign size={14} />}
-          >
-            {record.advertised ? "Advertised" : "Advertise"}
-          </Button>
-          <Button
-            size="small"
-            onClick={() => handlePropertyAction(record.id, "sold")}
-            disabled={record.status === "sold" || isPlansLoading}
-            icon={<CheckCircle size={14} />}
-          >
-            Mark Sold
-          </Button>
-        </Space>
-      ),
-    },
-  ];
-
-  const soldPropertiesColumns = [
-    {
-      title: "Title",
-      dataIndex: "title",
-      key: "title",
-    },
-    {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      render: (price) => `$${price.toLocaleString()}`,
-    },
-    {
-      title: "Sale Date",
-      dataIndex: "saleDate",
-      key: "saleDate",
-    },
-  ];
 
   const renderSecurityTab = () => (
     <Card title="Security Settings">
@@ -3268,6 +3003,7 @@ const Settings = () => {
               <Switch
                 checked={twoFactorEnabled}
                 onChange={(checked) => handleTwoFactorEnabled(checked)}
+                loading={isLoadingTwoFac}
               />
             ),
           },
@@ -3286,30 +3022,63 @@ const Settings = () => {
     </Card>
   );
 
-  const renderNotificationsTab = () => (
-    <Card title="Notification Preferences">
-      <List
-        itemLayout="horizontal"
-        dataSource={[
-          {
-            title: "Email Notifications",
-            description: "Receive updates about your account",
-            action: <Switch defaultChecked />,
-          },
-          {
-            title: "Push Notifications",
-            description: "Receive notifications on your devices",
-            action: <Switch />,
-          },
-        ]}
-        renderItem={(item) => (
-          <List.Item actions={[item.action]}>
-            <List.Item.Meta title={item.title} description={item.description} />
-          </List.Item>
-        )}
-      />
-    </Card>
-  );
+  const renderNotificationsTab = () => {
+    const [isEnabled, setIsEnabled] = useState(false);
+    const [isUpdating, setIsUpdating] = useState(false);
+
+    useEffect(() => {
+      if (currentUser?.isNotificationEnabled !== undefined) {
+        setIsEnabled(currentUser?.isNotificationEnabled);
+      }
+    }, [currentUser]);
+
+    const handleToggle = async (checked) => {
+      setIsUpdating(true);
+      try {
+        await apiRequest.put("/authentication/update-profile", {
+          isNotificationEnabled: checked,
+          email: currentUser.email,
+        });
+        setIsEnabled(checked);
+        message.success(
+          `Notifications ${checked ? "enabled" : "disabled"} successfully`
+        );
+      } catch (err) {
+        message.error("Failed to update notification settings");
+      } finally {
+        setIsUpdating(false);
+      }
+    };
+
+    return (
+      <Card title="Notification Preferences">
+        <List
+          itemLayout="horizontal"
+          dataSource={[
+            {
+              title: "Email Notifications",
+              description: "Receive updates about your account",
+              action: (
+                <Switch
+                  checked={isEnabled}
+                  onChange={handleToggle}
+                  loading={isUpdating}
+                />
+              ),
+            },
+          ]}
+          renderItem={(item) => (
+            <List.Item actions={[item.action]}>
+              <List.Item.Meta
+                title={item.title}
+                description={item.description}
+              />
+            </List.Item>
+          )}
+        />
+      </Card>
+    );
+  };
 
   const renderLanguageTab = () => (
     <Card title="Language Settings">
@@ -3317,115 +3086,222 @@ const Settings = () => {
     </Card>
   );
 
-  const renderDevicesTab = () => (
-    <Card title="Connected Devices">
-      <List
-        itemLayout="horizontal"
-        dataSource={[
-          {
-            title: "Current Device",
-            description: "Windows PC - Chrome Browser",
-            status: "active",
-          },
-          {
-            title: "iPhone 13",
-            description: "Last active 2 days ago",
-            status: "inactive",
-          },
-        ]}
-        renderItem={(item, index) => (
-          <List.Item
-            key={index}
-            actions={[
-              item.status === "active" ? (
-                <Badge status="success" text="Active" />
-              ) : (
-                <Button type="link" danger>
-                  Remove
-                </Button>
-              ),
-            ]}
+  const renderDevicesTab = () => {
+    const { sessions, isLoading } = useGetUserSessions();
+
+    if (isLoading) {
+      return (
+        <Card title="Connected Devices">
+          <div className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between animate-pulse p-4 border rounded-md"
+              >
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 bg-gray-300 rounded w-1/2" />
+                  <div className="h-3 bg-gray-200 rounded w-1/3" />
+                </div>
+                <div className="h-6 w-16 bg-gray-300 rounded" />
+              </div>
+            ))}
+          </div>
+        </Card>
+      );
+    }
+
+    return (
+      <Card title="Connected Devices">
+        <List
+          itemLayout="horizontal"
+          dataSource={sessions}
+          locale={{ emptyText: "No active sessions found" }}
+          renderItem={(item) => (
+            <List.Item
+              key={item.id}
+              actions={[
+                item.isActive ? (
+                  <Badge status="success" text="Active" />
+                ) : (
+                  <Button type="link" danger>
+                    Remove
+                  </Button>
+                ),
+              ]}
+            >
+              <List.Item.Meta
+                title={item.deviceInfo}
+                description={`IP: ${item.ip} • Expires: ${item.expiresAt} • Last used: ${item.lastUsedAt}`}
+              />
+            </List.Item>
+          )}
+        />
+      </Card>
+    );
+  };
+
+  const renderPropertiesTab = () => {
+    // Active Properties
+    const [activeSearch, setActiveSearch] = useState("");
+    const [activePage, setActivePage] = useState(1);
+
+    const {
+      properties: activeProperties,
+      pagination: activePagination,
+      isLoading: isActiveLoading,
+    } = useGetUserProperty({
+      statusFilter: "active",
+      search: activeSearch,
+      page: activePage,
+      limit: itemsPerPage,
+    });
+
+    // Sold Properties
+    const [soldSearch, setSoldSearch] = useState("");
+    const [soldPage, setSoldPage] = useState(1);
+
+    const {
+      properties: soldProperties,
+      pagination: soldPagination,
+      isLoading: isSoldLoading,
+    } = useGetUserProperty({
+      statusFilter: "sold",
+      search: soldSearch,
+      page: soldPage,
+      limit: itemsPerPage,
+    });
+
+    // Shared Columns
+    const getColumns = () => [
+      {
+        title: "Title",
+        dataIndex: "name",
+        key: "name",
+      },
+      {
+        title: "Price",
+        dataIndex: "price",
+        key: "price",
+        render: (price) => `${price ? `$${price}` : "N/A"}`,
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        key: "status",
+        render: (status) => (
+          <Tag color={status === "approved" ? "green" : "red"}>
+            {status.toUpperCase()}
+          </Tag>
+        ),
+      },
+      {
+        title: "Actions",
+        key: "actions",
+        render: (_, record) => (
+          <Space wrap>
+            <Button icon={<Rocket size={16} />}>Boost</Button>
+            <Button icon={<Bell size={16} />}>Advertise</Button>
+            <Button icon={<CheckCircle size={16} />}>Mark Sold</Button>
+          </Space>
+        ),
+      },
+    ];
+    const getColumns2 = () => [
+      {
+        title: "Title",
+        dataIndex: "name",
+        key: "name",
+      },
+      {
+        title: "Price",
+        dataIndex: "price",
+        key: "price",
+        render: (price) => `${price ? `$${price}` : "N/A"}`,
+      },
+      {
+        title: "Sale Date",
+        dataIndex: "updatedAt",
+        key: "updatedAt",
+        render: (date) => new Date(date).toLocaleDateString(),
+      },
+    ];
+
+    return (
+      <Row gutter={[24, 24]}>
+        {/* Active Properties */}
+        <Col xs={24}>
+          <Card
+            title="Active Listings"
+            extra={
+              <Input.Search
+                placeholder="Search properties..."
+                value={activeSearch}
+                onChange={(e) => {
+                  setActiveSearch(e.target.value);
+                  setActivePage(1);
+                }}
+                style={{ width: 200 }}
+              />
+            }
           >
-            <List.Item.Meta title={item.title} description={item.description} />
-          </List.Item>
-        )}
-      />
-    </Card>
-  );
+            {isActiveLoading ? (
+              <Skeleton active />
+            ) : (
+              <Table
+                columns={getColumns()}
+                dataSource={activeProperties}
+                rowKey="id"
+                pagination={{
+                  current: activePage,
+                  pageSize: itemsPerPage,
+                  total: activePagination.total,
+                  onChange: setActivePage,
+                  showSizeChanger: false,
+                }}
+                scroll={{ x: 800 }}
+              />
+            )}
+          </Card>
+        </Col>
 
-  const renderPropertiesTab = () => (
-    <Row gutter={[24, 24]}>
-      <Col xs={24}>
-        <Card
-          title="Active Listings"
-          extra={
-            <Input.Search
-              placeholder="Search properties..."
-              value={activeSearch}
-              onChange={(e) => {
-                setActiveSearch(e.target.value);
-                setActivePage(1);
-              }}
-              style={{ width: 200 }}
-            />
-          }
-        >
-          {isPlansLoading ? (
-            <Skeleton active />
-          ) : (
-            <Table
-              columns={activePropertiesColumns}
-              dataSource={filteredActiveProperties}
-              rowKey="id"
-              pagination={{
-                current: activePage,
-                pageSize: itemsPerPage,
-                total: filteredActiveProperties.length,
-                onChange: setActivePage,
-                showSizeChanger: false,
-              }}
-              scroll={{ x: 800 }}
-            />
-          )}
-        </Card>
-      </Col>
-
-      <Col xs={24}>
-        <Card
-          title="Sold Properties"
-          extra={
-            <Input.Search
-              placeholder="Search sold properties..."
-              value={soldSearch}
-              onChange={(e) => {
-                setSoldSearch(e.target.value);
-                setSoldPage(1);
-              }}
-              style={{ width: 200 }}
-            />
-          }
-        >
-          {isPlansLoading ? (
-            <Skeleton active />
-          ) : (
-            <Table
-              columns={soldPropertiesColumns}
-              dataSource={filteredSoldProperties}
-              rowKey="id"
-              pagination={{
-                current: soldPage,
-                pageSize: itemsPerPage,
-                total: filteredSoldProperties.length,
-                onChange: setSoldPage,
-                showSizeChanger: false,
-              }}
-              scroll={{ x: 800 }}
-            />
-          )}
-        </Card>
-      </Col>
-    </Row>
-  );
+        {/* Sold Properties */}
+        <Col xs={24}>
+          <Card
+            title="Sold Properties"
+            extra={
+              <Input.Search
+                placeholder="Search sold properties..."
+                value={soldSearch}
+                onChange={(e) => {
+                  setSoldSearch(e.target.value);
+                  setSoldPage(1);
+                }}
+                style={{ width: 200 }}
+              />
+            }
+          >
+            {isSoldLoading ? (
+              <Skeleton active />
+            ) : (
+              <Table
+                columns={getColumns2()}
+                dataSource={soldProperties}
+                rowKey="id"
+                pagination={{
+                  current: soldPage,
+                  pageSize: itemsPerPage,
+                  total: soldPagination.total,
+                  onChange: setSoldPage,
+                  showSizeChanger: false,
+                }}
+                scroll={{ x: 800 }}
+              />
+            )}
+          </Card>
+        </Col>
+      </Row>
+    );
+  };
 
   const renderStatisticsTab = () => (
     <Row gutter={[24, 24]}>
@@ -3644,7 +3520,7 @@ const Settings = () => {
           />
         </Card>
 
-        <Modal
+        {/* <Modal
           title={actionType === "stopBoost" ? "Stop Boost" : "Mark as Sold"}
           open={showActionModal}
           onCancel={() => setShowActionModal(false)}
@@ -3669,7 +3545,7 @@ const Settings = () => {
             property "
             {activeProperties.find((p) => p.id === selectedProperty)?.title}"?
           </p>
-        </Modal>
+        </Modal> */}
       </div>
     </div>
   );
