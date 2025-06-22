@@ -1,20 +1,14 @@
-
-
 import { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import {
-  MagnifyingGlassIcon,
   HomeIcon,
   KeyIcon,
-  MapPinIcon,
-  MicrophoneIcon,
   BanknotesIcon,
   ChartPieIcon,
   ArrowPathIcon,
   DocumentChartBarIcon,
   BuildingOfficeIcon,
   AcademicCapIcon,
-  BellIcon,
   DevicePhoneMobileIcon,
 } from "@heroicons/react/24/outline";
 import { AuthContext } from "../../context/AuthContext";
@@ -22,7 +16,6 @@ import SearchBar from "./SearchBar";
 import { toast } from "react-hot-toast";
 import SearchResultsPopup from "../../components/SearchResultsPopup";
 import PropertyDetailsPopup from "../../components/PropertyDetailsPopup";
-import PropertyCard from "../../components/PropertyCard";
 import { apiRequest } from "../../lib/apiRequest";
 
 const Home = () => {
@@ -46,13 +39,17 @@ const Home = () => {
     const fetchData = async () => {
       setIsDataLoading(true);
       try {
-        const [heroResponse, mortgageResponse, trendsResponse, developmentPlatformResponse] =
-          await Promise.all([
-            apiRequest.get("hero-banner"),
-            apiRequest.get("/get-mortage-tools"),
-            apiRequest.get("/get-market-trends"),
-             apiRequest.get("/development-platform"),
-          ]);
+        const [
+          heroResponse,
+          mortgageResponse,
+          trendsResponse,
+          developmentPlatformResponse,
+        ] = await Promise.all([
+          apiRequest.get("hero-banner"),
+          apiRequest.get("/get-mortage-tools"),
+          apiRequest.get("/get-market-trends"),
+          apiRequest.get("/development-platform"),
+        ]);
 
         // Hero Banner
         if (heroResponse.data.success && heroResponse.data.data.length > 0) {
@@ -119,8 +116,7 @@ const Home = () => {
               platformData.description ||
               "Search properties, get alerts, and manage your real estate journey on the go.",
             iosLink: platformData.iosLink || "#",
-            androidLink:
-              platformData.androidLink || "#",
+            androidLink: platformData.androidLink || "#",
             image:
               platformData.image ||
               "https://www.mindinventory.com/blog/wp-content/uploads/2018/12/benefits-of-mobile-app-for-business.webp",

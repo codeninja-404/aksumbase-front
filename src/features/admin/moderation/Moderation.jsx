@@ -922,12 +922,12 @@
 // //         html: `
 // //         <div class="mb-4">
 // //           <label class="block text-sm font-medium text-gray-700">Rating</label>
-// //           <input type="number" id="rating" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" 
+// //           <input type="number" id="rating" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
 // //                  min="1" max="5" value="${review.rating}">
 // //         </div>
 // //         <div>
 // //           <label class="block text-sm font-medium text-gray-700">Comment</label>
-// //           <textarea id="comment" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" 
+// //           <textarea id="comment" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
 // //                     rows="3">${review.comment}</textarea>
 // //         </div>
 // //       `,
@@ -2166,7 +2166,6 @@
 
 // // export default Moderation;
 
-
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
@@ -2192,7 +2191,6 @@ import {
   Select,
   Button,
   Pagination,
-  Spin,
   Alert,
   Card,
   Space,
@@ -2308,7 +2306,9 @@ const Moderation = () => {
         params.append("status", filters.status);
       params.append("page", pagination.page);
       params.append("limit", pagination.limit);
-      const response = await apiRequest.get(`/admin/all-property?${params.toString()}`);
+      const response = await apiRequest.get(
+        `/admin/all-property?${params.toString()}`
+      );
       if (response.data.success) {
         setPosts(Array.isArray(response.data.data) ? response.data.data : []);
         setPagination((prev) => ({
@@ -2392,7 +2392,9 @@ const Moderation = () => {
         params.append("status", flagFilters.status);
       params.append("page", pagination.page);
       params.append("limit", pagination.limit);
-      const response = await apiRequest.get(`/posts/flagged?${params.toString()}`);
+      const response = await apiRequest.get(
+        `/posts/flagged?${params.toString()}`
+      );
       if (response.data.success) {
         const filtered = (response.data.data || []).filter(
           (item) =>
@@ -2418,10 +2420,16 @@ const Moderation = () => {
   const handleInputChange = (name, value) => {
     setFormData((prev) => ({
       ...prev,
-      [name]:
-        ["price", "bedrooms", "bathrooms", "size", "zip", "state"].includes(name)
-          ? Number(value)
-          : value,
+      [name]: [
+        "price",
+        "bedrooms",
+        "bathrooms",
+        "size",
+        "zip",
+        "state",
+      ].includes(name)
+        ? Number(value)
+        : value,
     }));
   };
 
@@ -2997,7 +3005,9 @@ const Moderation = () => {
     <Card className="shadow-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <div>
-          <label className="block text-sm font-medium text-[#416577] mb-1">Region</label>
+          <label className="block text-sm font-medium text-[#416577] mb-1">
+            Region
+          </label>
           <Select
             placeholder="All Regions"
             size="small"
@@ -3008,22 +3018,30 @@ const Moderation = () => {
           >
             <Option value="">All Regions</Option>
             {filterOptions.city.map((city) => (
-              <Option key={city} value={city}>{city}</Option>
+              <Option key={city} value={city}>
+                {city}
+              </Option>
             ))}
           </Select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-[#416577] mb-1">Agent ID</label>
+          <label className="block text-sm font-medium text-[#416577] mb-1">
+            Agent ID
+          </label>
           <Input
             placeholder="Agent/User ID"
             size="small"
             value={filters.agentId}
-            onChange={(e) => setFilters({ ...filters, agentId: e.target.value })}
+            onChange={(e) =>
+              setFilters({ ...filters, agentId: e.target.value })
+            }
             style={{ borderColor: "#41657733" }}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-[#416577] mb-1">Post Type</label>
+          <label className="block text-sm font-medium text-[#416577] mb-1">
+            Post Type
+          </label>
           <Select
             placeholder="All Types"
             size="small"
@@ -3034,12 +3052,16 @@ const Moderation = () => {
           >
             <Option value="">All Types</Option>
             {filterOptions.type.map((type) => (
-              <Option key={type} value={type}>{type}</Option>
+              <Option key={type} value={type}>
+                {type}
+              </Option>
             ))}
           </Select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-[#416577] mb-1">Flagged</label>
+          <label className="block text-sm font-medium text-[#416577] mb-1">
+            Flagged
+          </label>
           <Select
             placeholder="All"
             size="small"
@@ -3057,7 +3079,9 @@ const Moderation = () => {
       <div className="flex justify-end mt-3">
         <Button
           size="small"
-          onClick={() => setFilters({ region: "", agentId: "", postType: "", flagged: "" })}
+          onClick={() =>
+            setFilters({ region: "", agentId: "", postType: "", flagged: "" })
+          }
           style={{ backgroundColor: "#f5f5f5", color: "#416577" }}
         >
           Reset Filters
@@ -3071,7 +3095,9 @@ const Moderation = () => {
       title: "Listing",
       dataIndex: "title",
       key: "title",
-      render: (title) => <span className="text-sm font-medium text-[#416577]">{title}</span>,
+      render: (title) => (
+        <span className="text-sm font-medium text-[#416577]">{title}</span>
+      ),
     },
     {
       title: "Type",
@@ -3080,7 +3106,9 @@ const Moderation = () => {
       render: (type) => (
         <span
           className={`px-2 py-1 text-xs font-semibold rounded-full ${
-            type === "buy" ? "bg-[#4C924D]/10 text-[#4C924D]" : "bg-[#E1C521]/10 text-black"
+            type === "buy"
+              ? "bg-[#4C924D]/10 text-[#4C924D]"
+              : "bg-[#E1C521]/10 text-black"
           }`}
         >
           {type}
@@ -3091,14 +3119,18 @@ const Moderation = () => {
       title: "City",
       dataIndex: "city",
       key: "city",
-      render: (city) => <span className="text-sm text-[#416577]/60">{city}</span>,
+      render: (city) => (
+        <span className="text-sm text-[#416577]/60">{city}</span>
+      ),
     },
     {
       title: "Price",
       dataIndex: "price",
       key: "price",
       render: (price) => (
-        <span className="text-sm text-[#416577]/60">${price?.toLocaleString()}</span>
+        <span className="text-sm text-[#416577]/60">
+          ${price?.toLocaleString()}
+        </span>
       ),
     },
     {
@@ -3247,7 +3279,9 @@ const Moderation = () => {
       key: "flaggedBy",
       render: (_, record) => (
         <span className="text-sm text-[#416577]">
-          {record.reportedBy?.length > 0 ? `${record.reportedBy.length} users` : "System"}
+          {record.reportedBy?.length > 0
+            ? `${record.reportedBy.length} users`
+            : "System"}
         </span>
       ),
     },
@@ -3336,7 +3370,9 @@ const Moderation = () => {
       title: "Property",
       key: "property",
       render: (_, record) => (
-        <span className="text-sm">{record.post?.title || "Deleted Property"}</span>
+        <span className="text-sm">
+          {record.post?.title || "Deleted Property"}
+        </span>
       ),
     },
     {
@@ -3354,7 +3390,9 @@ const Moderation = () => {
       dataIndex: "comment",
       key: "comment",
       render: (comment) => (
-        <span className="text-sm text-[#416577]/60">{comment || "No comment"}</span>
+        <span className="text-sm text-[#416577]/60">
+          {comment || "No comment"}
+        </span>
       ),
     },
     {
@@ -3434,7 +3472,10 @@ const Moderation = () => {
       key: "user",
       render: (_, record) => (
         <span className="text-sm text-red-500">
-          {record.user?.username || record.user?.email || record.userId || "System"}
+          {record.user?.username ||
+            record.user?.email ||
+            record.userId ||
+            "System"}
         </span>
       ),
     },
@@ -3454,11 +3495,17 @@ const Moderation = () => {
     },
   ];
 
-  if (loading && !posts.length && !reviews.length && !flaggedItems.length && !logs.length) {
+  if (
+    loading &&
+    !posts.length &&
+    !reviews.length &&
+    !flaggedItems.length &&
+    !logs.length
+  ) {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="flex-center items-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
         </span>
       </div>
     );
@@ -3471,7 +3518,10 @@ const Moderation = () => {
   return (
     <div className="p-3 space-y-3">
       {renderFilters()}
-      <Card className="shadow-sm" style={{ borderBottom: "2px solid #41657733" }}>
+      <Card
+        className="shadow-sm"
+        style={{ borderBottom: "2px solid #41657733" }}
+      >
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -3516,22 +3566,7 @@ const Moderation = () => {
               Property Listings
             </h3>
           </div>
-          <Table
-            columns={listingsColumns}
-            dataSource={posts}
-            rowKey="id"
-            pagination={false}
-            size="small"
-            bordered
-            className="border-[#416577]/20"
-            rowSelection={{
-              selectedRowKeys: selectedPosts,
-              onChange: (selectedRowKeys) => setSelectedPosts(selectedRowKeys),
-              columnWidth: 50,
-              getCheckboxProps: () => ({ disabled: loading }),
-            }}
-          />
-          <div className="flex justify-between items-center mt-3">
+          <div className="flex justify-between items-center mt-3 pb-2">
             <Space>
               <Button
                 size="small"
@@ -3571,6 +3606,21 @@ const Moderation = () => {
               </Button>
             </Space>
           </div>
+          <Table
+            columns={listingsColumns}
+            dataSource={posts}
+            rowKey="id"
+            pagination={false}
+            size="small"
+            bordered
+            className="border-[#416577]/20"
+            rowSelection={{
+              selectedRowKeys: selectedPosts,
+              onChange: (selectedRowKeys) => setSelectedPosts(selectedRowKeys),
+              columnWidth: 50,
+              getCheckboxProps: () => ({ disabled: loading }),
+            }}
+          />
         </Card>
       )}
 
@@ -3668,9 +3718,7 @@ const Moderation = () => {
       {activeTab === "logs" && (
         <Card className="shadow-sm">
           <div className="px-3 py-3">
-            <h3 className="text-base font-medium text-[#416577]">
-              Audit Logs
-            </h3>
+            <h3 className="text-base font-medium text-[#416577]">Audit Logs</h3>
           </div>
           <Table
             columns={logsColumns}
@@ -3698,7 +3746,9 @@ const Moderation = () => {
               style={{ width: 80 }}
             >
               {PAGE_SIZE_OPTIONS.map((size) => (
-                <Option key={size} value={size}>{size}</Option>
+                <Option key={size} value={size}>
+                  {size}
+                </Option>
               ))}
             </Select>
             <span className="text-sm text-[#416577]/60">entries</span>
@@ -3712,7 +3762,9 @@ const Moderation = () => {
             }
             showSizeChanger={false}
             size="small"
-            showTotal={(total, range) => `Page ${range[0]}-${range[1]} of ${total}`}
+            showTotal={(total, range) =>
+              `Page ${range[0]}-${range[1]} of ${total}`
+            }
             style={{ color: "#416577" }}
           />
         </div>
@@ -3745,14 +3797,24 @@ const Moderation = () => {
       >
         <Form onFinish={handleUpdatePost} layout="vertical">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Form.Item label="Title" name="title" initialValue={formData.title} rules={[{ required: true }]}>
+            <Form.Item
+              label="Title"
+              name="title"
+              initialValue={formData.title}
+              rules={[{ required: true }]}
+            >
               <Input
                 size="small"
                 onChange={(e) => handleInputChange("title", e.target.value)}
                 style={{ borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Price" name="price" initialValue={formData.price} rules={[{ required: true }]}>
+            <Form.Item
+              label="Price"
+              name="price"
+              initialValue={formData.price}
+              rules={[{ required: true }]}
+            >
               <InputNumber
                 size="small"
                 min={0}
@@ -3760,21 +3822,36 @@ const Moderation = () => {
                 style={{ width: "100%", borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Address" name="address" initialValue={formData.address} rules={[{ required: true }]}>
+            <Form.Item
+              label="Address"
+              name="address"
+              initialValue={formData.address}
+              rules={[{ required: true }]}
+            >
               <Input
                 size="small"
                 onChange={(e) => handleInputChange("address", e.target.value)}
                 style={{ borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="City" name="city" initialValue={formData.city} rules={[{ required: true }]}>
+            <Form.Item
+              label="City"
+              name="city"
+              initialValue={formData.city}
+              rules={[{ required: true }]}
+            >
               <Input
                 size="small"
                 onChange={(e) => handleInputChange("city", e.target.value)}
                 style={{ borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Zip" name="zip" initialValue={formData.zip} rules={[{ required: true }]}>
+            <Form.Item
+              label="Zip"
+              name="zip"
+              initialValue={formData.zip}
+              rules={[{ required: true }]}
+            >
               <InputNumber
                 size="small"
                 min={0}
@@ -3782,7 +3859,12 @@ const Moderation = () => {
                 style={{ width: "100%", borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="State" name="state" initialValue={formData.state} rules={[{ required: true }]}>
+            <Form.Item
+              label="State"
+              name="state"
+              initialValue={formData.state}
+              rules={[{ required: true }]}
+            >
               <InputNumber
                 size="small"
                 min={0}
@@ -3790,7 +3872,12 @@ const Moderation = () => {
                 style={{ width: "100%", borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Type" name="type" initialValue={formData.type} rules={[{ required: true }]}>
+            <Form.Item
+              label="Type"
+              name="type"
+              initialValue={formData.type}
+              rules={[{ required: true }]}
+            >
               <Select
                 size="small"
                 onChange={(value) => handleInputChange("type", value)}
@@ -3800,7 +3887,12 @@ const Moderation = () => {
                 <Option value="rent">Rent</Option>
               </Select>
             </Form.Item>
-            <Form.Item label="Property Type" name="property" initialValue={formData.property} rules={[{ required: true }]}>
+            <Form.Item
+              label="Property Type"
+              name="property"
+              initialValue={formData.property}
+              rules={[{ required: true }]}
+            >
               <Select
                 size="small"
                 onChange={(value) => handleInputChange("property", value)}
@@ -3811,7 +3903,12 @@ const Moderation = () => {
                 <Option value="condo">Condo</Option>
               </Select>
             </Form.Item>
-            <Form.Item label="Bedrooms" name="bedrooms" initialValue={formData.bedrooms} rules={[{ required: true }]}>
+            <Form.Item
+              label="Bedrooms"
+              name="bedrooms"
+              initialValue={formData.bedrooms}
+              rules={[{ required: true }]}
+            >
               <InputNumber
                 size="small"
                 min={1}
@@ -3819,7 +3916,12 @@ const Moderation = () => {
                 style={{ width: "100%", borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Bathrooms" name="bathrooms" initialValue={formData.bathrooms} rules={[{ required: true }]}>
+            <Form.Item
+              label="Bathrooms"
+              name="bathrooms"
+              initialValue={formData.bathrooms}
+              rules={[{ required: true }]}
+            >
               <InputNumber
                 size="small"
                 min={1}
@@ -3827,7 +3929,12 @@ const Moderation = () => {
                 style={{ width: "100%", borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Size (sqft)" name="size" initialValue={formData.size} rules={[{ required: true }]}>
+            <Form.Item
+              label="Size (sqft)"
+              name="size"
+              initialValue={formData.size}
+              rules={[{ required: true }]}
+            >
               <InputNumber
                 size="small"
                 min={0}
@@ -3835,14 +3942,24 @@ const Moderation = () => {
                 style={{ width: "100%", borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Latitude" name="latitude" initialValue={formData.latitude} rules={[{ required: true }]}>
+            <Form.Item
+              label="Latitude"
+              name="latitude"
+              initialValue={formData.latitude}
+              rules={[{ required: true }]}
+            >
               <Input
                 size="small"
                 onChange={(e) => handleInputChange("latitude", e.target.value)}
                 style={{ borderColor: "#41657733" }}
               />
             </Form.Item>
-            <Form.Item label="Longitude" name="longitude" initialValue={formData.longitude} rules={[{ required: true }]}>
+            <Form.Item
+              label="Longitude"
+              name="longitude"
+              initialValue={formData.longitude}
+              rules={[{ required: true }]}
+            >
               <Input
                 size="small"
                 onChange={(e) => handleInputChange("longitude", e.target.value)}
@@ -3885,7 +4002,10 @@ const Moderation = () => {
       >
         <Form
           onFinish={async () => {
-            await apiRequest.put(`/reviews/${editingReview.id}/edit`, reviewForm);
+            await apiRequest.put(
+              `/reviews/${editingReview.id}/edit`,
+              reviewForm
+            );
             setIsEditingReview(false);
             setEditingReview(null);
             fetchReviews();
@@ -3899,19 +4019,33 @@ const Moderation = () => {
           }}
           layout="vertical"
         >
-          <Form.Item label="Content" name="content" initialValue={reviewForm.content} rules={[{ required: true }]}>
+          <Form.Item
+            label="Content"
+            name="content"
+            initialValue={reviewForm.content}
+            rules={[{ required: true }]}
+          >
             <Input.TextArea
               size="small"
-              onChange={(e) => setReviewForm((prev) => ({ ...prev, content: e.target.value }))}
+              onChange={(e) =>
+                setReviewForm((prev) => ({ ...prev, content: e.target.value }))
+              }
               style={{ borderColor: "#41657733" }}
             />
           </Form.Item>
-          <Form.Item label="Rating" name="rating" initialValue={reviewForm.rating} rules={[{ required: true }]}>
+          <Form.Item
+            label="Rating"
+            name="rating"
+            initialValue={reviewForm.rating}
+            rules={[{ required: true }]}
+          >
             <InputNumber
               size="small"
               min={1}
               max={5}
-              onChange={(value) => setReviewForm((prev) => ({ ...prev, rating: Number(value) }))}
+              onChange={(value) =>
+                setReviewForm((prev) => ({ ...prev, rating: Number(value) }))
+              }
               style={{ width: "100%", borderColor: "#41657733" }}
             />
           </Form.Item>
