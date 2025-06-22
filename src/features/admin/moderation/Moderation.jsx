@@ -2165,7 +2165,7 @@
 // // };
 
 // // export default Moderation;
-
+import React from "react";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
@@ -2174,8 +2174,6 @@ import { apiRequest } from "../../../lib/apiRequest";
 import {
   ClipboardList,
   Flag,
-  Star,
-  Clock,
   Check,
   Archive,
   Pencil,
@@ -2266,8 +2264,8 @@ const Moderation = () => {
   const tabs = [
     { id: "listings", name: "Listings Audit", icon: ClipboardList },
     { id: "flagged", name: "Flagged Content", icon: Flag },
-    { id: "reviews", name: "Review Moderation", icon: Star },
-    { id: "logs", name: "Audit Logs", icon: Clock },
+    // { id: "reviews", name: "Review Moderation", icon: Star },
+    // { id: "logs", name: "Audit Logs", icon: Clock },
   ];
 
   useEffect(() => {
@@ -3577,7 +3575,7 @@ const Moderation = () => {
               >
                 Approve Selected
               </Button>
-              <Button
+              {/* <Button
                 size="small"
                 style={{ backgroundColor: "#E91D24", color: "white" }}
                 icon={<Archive size={16} className="mr-1" />}
@@ -3594,7 +3592,7 @@ const Moderation = () => {
                 onClick={handleBulkSuspend}
               >
                 Suspend Selected
-              </Button>
+              </Button> */}
               <Button
                 size="small"
                 style={{ backgroundColor: "#B91C1C", color: "white" }}
@@ -3715,7 +3713,7 @@ const Moderation = () => {
         </Card>
       )}
 
-      {activeTab === "logs" && (
+      {/* {activeTab === "logs" && (
         <Card className="shadow-sm">
           <div className="px-3 py-3">
             <h3 className="text-base font-medium text-[#416577]">Audit Logs</h3>
@@ -3731,7 +3729,7 @@ const Moderation = () => {
             loading={logsLoading}
           />
         </Card>
-      )}
+      )} */}
 
       <Card className="shadow-sm">
         <div className="flex justify-between items-center">
