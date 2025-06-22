@@ -16,6 +16,9 @@ import {
 } from "antd";
 import { SearchOutlined, MailOutlined } from "@ant-design/icons";
 import apiRequest from "../../lib/apiRequest";
+import AgentReview from "./AgentReview";
+import useGetAgents from "../../shared/hooks/useGetAgents";
+import { Link } from "react-router-dom";
 
 const { Option } = Select;
 const { Panel } = Collapse;
@@ -24,7 +27,10 @@ const { Title, Text } = Typography;
 const SearchAgents = () => {
   const [form] = Form.useForm();
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const [agents, setAgents] = useState([]);
+  const { agentsByRole, isLoading } = useGetAgents({
+    role: "agent_broker",
+  });
+  const [agents2, setAgents2] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const handleFinish = async (values) => {
@@ -52,9 +58,9 @@ const SearchAgents = () => {
       const mappedAgents = (res.data.data || []).map((item) => ({
         id: item.id,
         name: item.username || "Unknown Agent",
-        image: "https://via.placeholder.com/150", // Default placeholder
-        rating: 0, // Not provided
-        reviews: 0, // Not provided
+        image: item.avatar || "https://via.placeholder.com/150", // Default placeholder
+        rating: item.averageRating || 0, // Not provided
+        reviews: item.totalReviews || 0, // Not provided
         specialties: [], // Not provided
         languages: [], // Not provided
         brokerage: "", // Not provided
@@ -106,14 +112,14 @@ const SearchAgents = () => {
         return true;
       });
 
-      setAgents(filteredAgents);
+      setAgents2(filteredAgents);
       if (filteredAgents.length === 0) {
         message.warning("No agents found for the given criteria.");
       }
     } catch (err) {
       console.error("API error:", err);
       message.error("Failed to fetch agents. Please try again.");
-      setAgents([]);
+      setAgents2([]);
     } finally {
       setLoading(false);
     }
@@ -121,8 +127,10 @@ const SearchAgents = () => {
 
   const handleReset = () => {
     form.resetFields();
-    setAgents([]);
+    setAgents2([]);
   };
+
+  const agents = agents2.length ? agents2 : agentsByRole;
 
   return (
     <div>
@@ -290,113 +298,122 @@ const SearchAgents = () => {
           <Row gutter={[12, 12]}>
             {agents.map((agent) => (
               <Col xs={24} md={12} lg={8} key={agent.id}>
-                <Card
-                  hoverable
-                  cover={
-                    <img
-                      alt={agent.name}
-                      src={agent.image}
-                      style={{ height: 120, objectFit: "cover" }}
-                    />
-                  }
-                  actions={[
-                    <Button
-                      type="primary"
-                      href={`mailto:${agent.contactInfo.email}`}
-                      target="_blank"
-                      key="contact"
-                      className="!w-1/3 !text-white"
-                    >
-                      <span className="flex items-center justify-center gap-1 pt-1">
-                        <MailOutlined />
-                        Contact
-                      </span>
-                    </Button>,
-                  ]}
-                  bodyStyle={{ padding: 12 }}
-                >
-                  <Card.Meta
-                    title={
-                      <Title level={5} style={{ marginBottom: 4 }}>
-                        {agent.name}
-                      </Title>
+                <Link to={`/find-agent/${agent.id}`}>
+                  <Card
+                    hoverable
+                    cover={
+                      <img
+                        alt={agent.name}
+                        src={agent.image}
+                        style={{ height: 120, objectFit: "cover" }}
+                      />
                     }
-                    description={
-                      <>
-                        <Text type="secondary">{agent.brokerage || "N/A"}</Text>
-                        <div style={{ marginTop: 4 }}>
-                          <Rate
-                            disabled
-                            defaultValue={agent.rating}
-                            allowHalf
-                            style={{ fontSize: 14 }}
-                          />
+                    actions={[
+                      <Button
+                        type="primary"
+                        href={`mailto:${agent.contactInfo.email}`}
+                        target="_blank"
+                        key="contact"
+                        className="!w-[75%] !text-white"
+                      >
+                        <span className="flex items-center justify-center gap-1 pt-1">
+                          <MailOutlined />
+                          Contact
+                        </span>
+                      </Button>,
+                      <AgentReview targetUserId={agent.id} key={"review"} />,
+                    ]}
+                    bodyStyle={{ padding: 12 }}
+                  >
+                    <Card.Meta
+                      title={
+                        <Title level={5} style={{ marginBottom: 4 }}>
+                          {agent.name}
+                        </Title>
+                      }
+                      description={
+                        <>
                           <Text type="secondary">
-                            {" "}
-                            ({agent.reviews} reviews)
+                            {agent.brokerage || "N/A"}
                           </Text>
-                        </div>
-                        <Text
-                          style={{
-                            display: "block",
-                            marginTop: 4,
-                            fontSize: 12,
-                          }}
-                        >
-                          {agent.recentActivity || "No recent activity"}
-                        </Text>
-                        <div style={{ marginTop: 4 }}>
-                          <Text strong style={{ fontSize: 12 }}>
-                            Specialties:
-                          </Text>
-                          <div
+                          <div style={{ marginTop: 4 }}>
+                            <Rate
+                              disabled
+                              defaultValue={agent.rating}
+                              allowHalf
+                              style={{ fontSize: 14 }}
+                            />
+                            <Text type="secondary">
+                              {" "}
+                              (
+                              {parseInt(agent.reviews) - 2
+                                ? `${agent.reviews} review`
+                                : `${agent.reviews} reviews`}{" "}
+                              )
+                            </Text>
+                          </div>
+                          <Text
                             style={{
-                              display: "flex",
-                              flexWrap: "wrap",
-                              gap: 4,
-                              marginTop: 2,
+                              display: "block",
+                              marginTop: 4,
+                              fontSize: 12,
                             }}
                           >
-                            {agent.specialties.length ? (
-                              agent.specialties.map((specialty) => (
-                                <Tag
-                                  color="blue"
-                                  key={specialty}
-                                  style={{ fontSize: 10 }}
-                                >
-                                  {specialty}
-                                </Tag>
-                              ))
-                            ) : (
-                              <Text style={{ fontSize: 10 }}>None</Text>
-                            )}
+                            {agent.recentActivity || "No recent activity"}
+                          </Text>
+                          <div style={{ marginTop: 4 }}>
+                            <Text strong style={{ fontSize: 12 }}>
+                              Specialties:
+                            </Text>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                gap: 4,
+                                marginTop: 2,
+                              }}
+                            >
+                              {agent.specialties.length ? (
+                                agent.specialties.map((specialty) => (
+                                  <Tag
+                                    color="blue"
+                                    key={specialty}
+                                    style={{ fontSize: 10 }}
+                                  >
+                                    {specialty}
+                                  </Tag>
+                                ))
+                              ) : (
+                                <Text style={{ fontSize: 10 }}>None</Text>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                        <Text
-                          style={{
-                            display: "block",
-                            marginTop: 4,
-                            fontSize: 12,
-                          }}
-                        >
-                          <strong>Languages:</strong>{" "}
-                          {agent.languages.length
-                            ? agent.languages.join(", ")
-                            : "None"}
-                        </Text>
-                        <Text
-                          style={{
-                            display: "block",
-                            marginTop: 2,
-                            fontSize: 12,
-                          }}
-                        >
-                          <strong>City:</strong> {agent.city}
-                        </Text>
-                      </>
-                    }
-                  />
-                </Card>
+                          <Text
+                            style={{
+                              display: "block",
+                              marginTop: 4,
+                              fontSize: 12,
+                            }}
+                          >
+                            <strong>Languages:</strong>{" "}
+                            {agent.languages.length
+                              ? agent.languages.join(", ")
+                              : "None"}
+                          </Text>
+                          <Text
+                            style={{
+                              display: "block",
+                              marginTop: 2,
+                              fontSize: 12,
+                            }}
+                          >
+                            <strong>City:</strong> {agent.city}
+                          </Text>
+                        </>
+                      }
+                    />
+                  </Card>
+                </Link>
               </Col>
             ))}
           </Row>

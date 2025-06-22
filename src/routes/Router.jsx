@@ -35,6 +35,7 @@ import RolePaymentSuccess from "../payment/RolePaymentSuccess";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
 import UserSessions from "../features/admin/usersSessions/UsersSessions";
+import AgentDetails from "../pages/AgentFinder/AgentDetails";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -175,6 +176,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <AgentFinder />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "find-agent/:id",
+        element: (
+          <SuspenseWrapper>
+            <AgentDetails />
           </SuspenseWrapper>
         ),
       },
