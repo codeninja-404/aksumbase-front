@@ -1,21 +1,10 @@
 import React, { useState } from "react";
-import { Modal, Button, Form, Input, Rate, message } from "antd";
-import apiRequest from "../../lib/apiRequest"; // Adjust to your actual API helper path
-import { MdAddComment } from "react-icons/md";
+import { Button, Form, Input, Rate, message } from "antd";
+import apiRequest from "../../lib/apiRequest";
 
-function AgentReview({ targetUserId }) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+function AgentReview({ targetUserId, onReviewSubmit }) {
   const [form] = Form.useForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const showModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleCancel = () => {
-    setIsModalOpen(false);
-    form.resetFields();
-  };
 
   const handleSubmit = async (values) => {
     setIsSubmitting(true);
@@ -28,70 +17,55 @@ function AgentReview({ targetUserId }) {
 
       if (res.data.message) {
         message.success("Review submitted successfully!");
-        handleCancel();
+        form.resetFields();
+        onReviewSubmit();
       }
     } catch (err) {
       console.error(err);
-      message.error("Failed to submit review.");
+      message.error(err.response.data.error || "Failed to submit review.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="">
-      <Button
-        type="primary"
-        onClick={showModal}
-        key="review"
-        className="!w-[75%] !text-white"
+    <div className="border rounded-md p-4 bg-white shadow-sm">
+      <h1 className="text-center text-lg sm:text-xl sm:font-semibold">
+        Add Review
+      </h1>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        initialValues={{ rating: 0, comment: "" }}
       >
-        <span className="flex items-center justify-center gap-1 ">
-          <MdAddComment />
-          Add Review
-        </span>
-      </Button>
-
-      <Modal
-        title="Add Review for Agent"
-        open={isModalOpen}
-        onCancel={handleCancel}
-        footer={null}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmit}
-          initialValues={{ rating: 0, comment: "" }}
+        <Form.Item
+          label="Rating"
+          name="rating"
+          rules={[{ required: true, message: "Please provide a rating" }]}
         >
-          <Form.Item
-            label="Rating"
-            name="rating"
-            rules={[{ required: true, message: "Please provide a rating" }]}
-          >
-            <Rate />
-          </Form.Item>
+          <Rate />
+        </Form.Item>
 
-          <Form.Item
-            label="Comment"
-            name="comment"
-            rules={[{ required: true, message: "Please write a comment" }]}
-          >
-            <Input.TextArea rows={4} placeholder="Write your experience..." />
-          </Form.Item>
+        <Form.Item
+          label="Comment"
+          name="comment"
+          rules={[{ required: true, message: "Please write a comment" }]}
+        >
+          <Input.TextArea rows={4} placeholder="Write your experience..." />
+        </Form.Item>
 
-          <Form.Item>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={isSubmitting}
-              className="w-full"
-            >
-              Submit Review
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
+        <Form.Item>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={isSubmitting}
+            className="w-full"
+          >
+            Submit Review
+          </Button>
+        </Form.Item>
+      </Form>
     </div>
   );
 }

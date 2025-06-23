@@ -3,15 +3,24 @@ import { useEffect, useState } from "react";
 import apiRequest from "../../lib/apiRequest";
 import dayjs from "dayjs";
 
-function useGetUserSessions() {
+function useGetUserSessions(limit = 5, page = 0) {
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    limit,
+    page,
+  });
 
   useEffect(() => {
     const fetchSessions = async () => {
+      setIsLoading(true);
       try {
-        const response = await apiRequest.get("/user/users-session");
-        console.log(response, "session response");
+        const response = await apiRequest.get("/user/users-session", {
+          params: { limit, page },
+        });
+
+        console.log(response, response.data.pagination, "session response");
 
         const transformed = response?.data?.data?.map((session) => ({
           id: session.id,
@@ -29,6 +38,11 @@ function useGetUserSessions() {
         }));
 
         setSessions(transformed);
+        setPagination({
+          total: response.data.pagination?.total || 0,
+          limit: response.data.pagination?.limit || limit,
+          page: response.data.pagination?.skip || 1,
+        });
       } catch (error) {
         console.error(error);
         message.error("Failed to load user sessions");
@@ -38,9 +52,9 @@ function useGetUserSessions() {
     };
 
     fetchSessions();
-  }, []);
+  }, [limit, page]);
 
-  return { sessions, isLoading };
+  return { sessions, isLoading, pagination };
 }
 
 export default useGetUserSessions;

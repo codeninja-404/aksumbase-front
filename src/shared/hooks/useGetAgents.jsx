@@ -1,18 +1,23 @@
 import { useEffect, useState } from "react";
 import { message } from "antd";
-import apiRequest from "../../lib/apiRequest"; // Update to correct path
+import apiRequest from "../../lib/apiRequest";
 
-const useGetAgents = (filters = {}) => {
+const useGetAgents = (filters = {}, limit = 10, page = 1) => {
   const [agentsByRole, setAgentsByRole] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    limit,
+    page,
+  });
 
   useEffect(() => {
     const fetchAgents = async () => {
       setIsLoading(true);
       try {
         const queryParams = new URLSearchParams();
-        if (filters.role) queryParams.append("role", filters.role || "");
 
+        if (filters.role) queryParams.append("role", filters.role || "");
         if (filters.search) queryParams.append("search", filters.search || "");
         if (filters.address)
           queryParams.append("address", filters.address || "");
@@ -23,24 +28,33 @@ const useGetAgents = (filters = {}) => {
         if (filters.phone) queryParams.append("phone", filters.phone || "");
         if (filters.email) queryParams.append("email", filters.email || "");
 
+        queryParams.append("limit", limit);
+        queryParams.append("page", page);
+
         const res = await apiRequest.get(`/user/by-role?${queryParams}`);
         if (!res.data.success) throw new Error("API request failed");
 
         const mappedAgents = (res.data.data || []).map((item) => ({
           id: item.id,
           name: item.username || "Unknown Agent",
-          image: item.avatar || "https://via.placeholder.com/150",
+          image: item.avatar || "/User-Profile-PNG-Free-Image.png",
           rating: item.averageRating || 0,
           reviews: item.totalReviews || 0,
-          specialties: [], // Not provided
-          languages: [], // Not provided
-          brokerage: "", // Not provided
+          specialties: [],
+          languages: [],
+          brokerage: "",
           city: item.city || "Unknown",
-          recentActivity: "", // Not provided
+          recentActivity: "",
           contactInfo: { email: item.email || "", phone: item.phone || "" },
         }));
 
         setAgentsByRole(mappedAgents);
+        setPagination({
+          total: res.data.pagination?.total || 0,
+          limit: res.data.pagination?.limit || limit,
+          page: 1,
+        });
+
         if (mappedAgents.length === 0) {
           message.warning("No agents found for the given criteria.");
         }
@@ -54,9 +68,9 @@ const useGetAgents = (filters = {}) => {
     };
 
     fetchAgents();
-  }, [JSON.stringify(filters)]); // rerun if filters change
+  }, [JSON.stringify(filters), limit, page]);
 
-  return { agentsByRole, isLoading };
+  return { agentsByRole, isLoading, pagination };
 };
 
 export default useGetAgents;
