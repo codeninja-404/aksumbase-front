@@ -895,9 +895,7 @@ const AdminLayout = () => {
     {
       key: "/admin/subscription_packages",
       icon: <GoPackage />,
-      label: (
-        <Link to="/admin/subscription_packages">Subscription Packages</Link>
-      ),
+      label: <Link to="/admin/subscription_packages">Packages Management</Link>,
     },
     {
       key: "/admin/cmsmenu",
