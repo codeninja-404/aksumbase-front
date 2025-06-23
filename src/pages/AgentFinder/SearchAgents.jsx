@@ -535,14 +535,10 @@ const SearchAgents = () => {
         >
           <Row gutter={12}>
             <Col xs={24}>
-              <Form.Item
-                name="location"
-                label="Location"
-                style={{ marginBottom: 12 }}
-              >
+              <Form.Item name="location" style={{ marginBottom: 12 }}>
                 <Input
                   prefix={<SearchOutlined />}
-                  placeholder="City, ZIP code, or neighborhood"
+                  placeholder="Search by anything (city, ZIP, neighborhood...)"
                   size="middle"
                 />
               </Form.Item>
@@ -559,7 +555,7 @@ const SearchAgents = () => {
               </Button>
             </Col>
             {showAdvancedFilters && (
-              <Col xs={24}>
+              <Col xs={24} className="pb-5">
                 <Collapse>
                   <Panel header="Advanced Filters" key="1">
                     <Row gutter={12}>
@@ -617,7 +613,7 @@ const SearchAgents = () => {
                           <Input placeholder="Email address" size="middle" />
                         </Form.Item>
                       </Col>
-                      <Col xs={24} sm={12}>
+                      {/* <Col xs={24} sm={12}>
                         <Form.Item
                           name="propertyType"
                           label="Property Type"
@@ -644,7 +640,7 @@ const SearchAgents = () => {
                             <Option value="both">Both</Option>
                           </Select>
                         </Form.Item>
-                      </Col>
+                      </Col> */}
                     </Row>
                   </Panel>
                 </Collapse>
