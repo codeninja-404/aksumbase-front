@@ -148,7 +148,8 @@ export const AuthContextProvider = ({ children }) => {
   // Logout
   const logout = async () => {
     try {
-      const res = await apiRequest.post("authentication/logout");
+      const email = await currentUser?.email;
+      const res = await apiRequest.post("authentication/logout", { email });
       if (res.data.success) {
         localStorage.removeItem("token");
         localStorage.removeItem("user");

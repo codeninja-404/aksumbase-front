@@ -444,7 +444,7 @@ const Register = () => {
                   : activeTab === "user"
                   ? "Create Account"
                   : `Request Access as ${
-                      activeTab.charAt(0).toUpperCase() + activeTab.slice(1)
+                      activeTab?.charAt(0)?.toUpperCase() + activeTab.slice(1)
                     }`}
               </button>
             </div>
