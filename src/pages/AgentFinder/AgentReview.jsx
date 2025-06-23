@@ -1,12 +1,18 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Button, Form, Input, Rate, message } from "antd";
 import apiRequest from "../../lib/apiRequest";
+import { AuthContext } from "../../context/AuthContext";
 
 function AgentReview({ targetUserId, onReviewSubmit }) {
   const [form] = Form.useForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { currentUser } = useContext(AuthContext);
 
   const handleSubmit = async (values) => {
+    if (!currentUser?.email) {
+      message.error("You must be logged in to submit a review.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       const res = await apiRequest.post("/user/review", {
