@@ -127,7 +127,7 @@ const Sell = () => {
   };
 
   return (
-    <div className="min-h-screen container mx-auto px-4 sm:px-6 lg:px-8 bg-white">
+    <div className="min-h-screen  mx-auto  bg-white">
       {/* Hero Banner */}
       <div
         className="bg-cover bg-center py-12 text-gray-800"
@@ -138,7 +138,7 @@ const Sell = () => {
           backgroundColor: "rgba(0, 0, 0, 0.3)",
         }}
       >
-        <div className="max-w-7xl mx-auto text-center px-4">
+        <div className=" mx-auto text-center ">
           <Title
             level={1}
             style={{
