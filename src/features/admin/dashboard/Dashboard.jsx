@@ -298,21 +298,21 @@
 
 // export default Dashboard;
 
-import {
-  Users,
-  Home,
-  DollarSign,
-  Shield,
-  BarChart2,
-  User,
-  Mail,
-} from "lucide-react";
+import { Users, Home, DollarSign, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { AuthContext } from "../../../context/AuthContext";
 import { apiRequest } from "../../../lib/apiRequest";
-import { Card, Row, Col, Button, Spin, Alert, Typography, Timeline, Avatar, Space } from "antd";
+import {
+  Card,
+  Row,
+  Col,
+  Button,
+  Alert,
+  Typography,
+  Timeline,
+  Avatar,
+} from "antd";
 
 const { Title, Text } = Typography;
 
@@ -371,20 +371,35 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
       </div>
     );
   }
 
   if (error) {
-    return <Alert message={error} type="error" showIcon style={{ margin: 16 }} />;
+    return (
+      <Alert message={error} type="error" showIcon style={{ margin: 16 }} />
+    );
   }
 
   return (
     <div style={{ padding: 16, space: "1.5rem" }}>
       {/* Home Link */}
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 14 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          marginBottom: 14,
+        }}
+      >
         <Link to="/">
           <Button
             size="small"
@@ -406,7 +421,8 @@ const Dashboard = () => {
           <Col xs={24} sm={12} lg={8} key={stat.name}>
             <Card
               bordered
-            className="shadow-sm" style={{ borderBottom: "2px solid #41657733" ,marginBottom: 14 }}
+              className="shadow-sm"
+              style={{ borderBottom: "2px solid #41657733", marginBottom: 14 }}
             >
               <div style={{ display: "flex", alignItems: "center" }}>
                 <div
@@ -420,7 +436,9 @@ const Dashboard = () => {
                   <stat.icon size={24} color="white" />
                 </div>
                 <div>
-                  <Text style={{ color: "#416577", fontSize: 14 }}>{stat.name}</Text>
+                  <Text style={{ color: "#416577", fontSize: 14 }}>
+                    {stat.name}
+                  </Text>
                   <Title level={4} style={{ color: "#416577", margin: 0 }}>
                     {stat.value}
                   </Title>
@@ -433,9 +451,14 @@ const Dashboard = () => {
 
       {/* Recent Users Section */}
       <Card
-        title={<Title level={4} style={{ color: "#416577", margin: 0 }}>Recent Users</Title>}
+        title={
+          <Title level={4} style={{ color: "#416577", margin: 0 }}>
+            Recent Users
+          </Title>
+        }
         bordered
-      className="shadow-sm" style={{ borderBottom: "2px solid #41657733" ,marginBottom: 14 }}
+        className="shadow-sm"
+        style={{ borderBottom: "2px solid #41657733", marginBottom: 14 }}
       >
         <Timeline
           items={stats.recentUsers.map((user) => ({
@@ -447,11 +470,21 @@ const Dashboard = () => {
               />
             ),
             children: (
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
                 <div>
-                  <Text style={{ color: "#416577", fontSize: 14 }}>{user.username}</Text>
+                  <Text style={{ color: "#416577", fontSize: 14 }}>
+                    {user.username}
+                  </Text>
                   <br />
-                  <Text style={{ color: "#41657799", fontSize: 12 }}>{user.email}</Text>
+                  <Text style={{ color: "#41657799", fontSize: 12 }}>
+                    {user.email}
+                  </Text>
                 </div>
                 <Text style={{ color: "#41657799", fontSize: 12 }}>
                   {new Date(user.createdAt).toLocaleDateString()}
@@ -464,9 +497,14 @@ const Dashboard = () => {
 
       {/* Recent Listings Section */}
       <Card
-        title={<Title level={4} style={{ color: "#416577", margin: 0 }}>Recent Listings</Title>}
+        title={
+          <Title level={4} style={{ color: "#416577", margin: 0 }}>
+            Recent Listings
+          </Title>
+        }
         bordered
-      className="shadow-sm" style={{ borderBottom: "2px solid #41657733" ,marginBottom: 14 }}
+        className="shadow-sm"
+        style={{ borderBottom: "2px solid #41657733", marginBottom: 14 }}
       >
         <Timeline
           items={stats.recentListing.map((post) => ({
@@ -477,12 +515,21 @@ const Dashboard = () => {
               />
             ),
             children: (
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
                 <div>
-                  <Text style={{ color: "#416577", fontSize: 14 }}>{post.title}</Text>
+                  <Text style={{ color: "#416577", fontSize: 14 }}>
+                    {post.title}
+                  </Text>
                   <br />
                   <Text style={{ color: "#41657799", fontSize: 12 }}>
-                    {post.type === "rent" ? "For Rent" : "For Sale"} - {post.address}
+                    {post.type === "rent" ? "For Rent" : "For Sale"} -{" "}
+                    {post.address}
                   </Text>
                 </div>
                 <Text style={{ color: "#41657799", fontSize: 12 }}>
@@ -495,7 +542,7 @@ const Dashboard = () => {
       </Card>
 
       {/* Quick Actions */}
-      <Card
+      {/* <Card
         title={<Title level={4} style={{ color: "#416577", margin: 0 }}>Quick Actions</Title>}
         bordered
         style={{
@@ -553,7 +600,7 @@ const Dashboard = () => {
             </Link>
           </Col>
         </Row>
-      </Card>
+      </Card> */}
     </div>
   );
 };
