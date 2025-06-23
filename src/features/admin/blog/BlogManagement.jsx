@@ -1,41 +1,37 @@
-// import { useState, useEffect } from "react";
-// import { apiRequest } from "../../../lib/apiRequest";
-// import { toast } from "react-hot-toast";
-// import Swal from "sweetalert2";
+// import React, { useState, useEffect } from "react";
 // import {
-//   DocumentTextIcon,
-//   PencilIcon,
-//   TrashIcon,
-//   CheckIcon,
-//   PlusIcon,
-//   MagnifyingGlassIcon,
-//   ArrowLeftIcon,
-// } from "@heroicons/react/24/outline";
+//   Button,
+//   message,
+//   Form,
+//   Input,
+//   Upload,
+//   Modal,
+//   Table,
+//   Space,
+//   Card,
+//   Alert,
+//   Pagination,
+//   Select,
+// } from "antd";
+// import { apiRequest } from "../../../lib/apiRequest";
 // import ReactQuill from "react-quill";
 // import "react-quill/dist/quill.snow.css";
-
+// import { Upload as UploadIcon, Pencil, Trash, Plus } from "lucide-react";
+// import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+// const { Option } = Select;
+// const { TextArea } = Input;
 // const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 // const BlogManagement = () => {
 //   const [posts, setPosts] = useState([]);
 //   const [selectedPosts, setSelectedPosts] = useState([]);
-//   const [isDataLoading, setIsDataLoading] = useState(true);
-//   const [showModal, setShowModal] = useState(false);
-//   const [showDetailsModal, setShowDetailsModal] = useState(false);
-//   const [currentPost, setCurrentPost] = useState({
-//     id: null,
-//     title: "",
-//     slug: "",
-//     shortDescription: "",
-//     longDescription: "",
-//     image: "",
-//     category: "",
-//     location: "",
-//     isFeatured: false,
-//     authorName: "",
-//     authorImage: "",
-//   });
+//   const [isDataLoading, setIsDataLoading] = useState(false);
+//   const [error, setError] = useState(null);
+//   const [modalVisible, setModalVisible] = useState(false);
+//   const [detailsModalVisible, setDetailsModalVisible] = useState(false);
+//   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
 //   const [selectedPost, setSelectedPost] = useState(null);
+//   const [form] = Form.useForm();
 //   const [pagination, setPagination] = useState({
 //     total: 0,
 //     page: 1,
@@ -43,32 +39,38 @@
 //   });
 //   const [search, setSearch] = useState("");
 
-//   // Fetch posts
-//   useEffect(() => {
-//     const fetchData = async () => {
-//       setIsDataLoading(true);
-//       try {
-//         const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-//           search ? `&search=${encodeURIComponent(search)}` : ""
-//         }`;
-//         const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-
-//         if (blogResponse.data.success && blogResponse.data.data) {
-//           setPosts(blogResponse.data.data);
-//           setPagination(blogResponse.data.pagination);
-//         } else {
-//           setPosts([]);
-//           setPagination({ total: 0, page: 1, limit: pagination.limit });
-//         }
-//       } catch (error) {
-//         console.error("Error fetching data:", error);
-//         toast.error("Failed to load blog posts. Please try again later.");
+//   // Define fetchData function
+//   const fetchData = async () => {
+//     setIsDataLoading(true);
+//     setError(null);
+//     try {
+//       const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
+//         search ? `&search=${encodeURIComponent(search)}` : ""
+//       }`;
+//       const response = await apiRequest.get(query);
+//       if (response.data.success) {
+//         setPosts(response.data.data);
+//         setPagination((prev) => ({
+//           ...prev,
+//           total: response.data.pagination.total || 0,
+//           page: response.data.pagination.page || prev.page,
+//           limit: response.data.pagination.limit || prev.limit,
+//         }));
+//         message.success("Blog posts loaded successfully");
+//       } else {
+//         setError("Failed to load blog posts");
 //         setPosts([]);
-//       } finally {
-//         setIsDataLoading(false);
 //       }
-//     };
+//     } catch (error) {
+//       setError("Error fetching blog posts");
+//       console.error(error);
+//     } finally {
+//       setIsDataLoading(false);
+//     }
+//   };
 
+//   // Fetch posts on mount and when dependencies change
+//   useEffect(() => {
 //     fetchData();
 //   }, [pagination.page, pagination.limit, search]);
 
@@ -76,750 +78,582 @@
 //   const fetchPostDetails = async (slug) => {
 //     try {
 //       const response = await apiRequest.get(`/blog-details/${slug}`);
-//       if (response.data.success && response.data.data) {
+//       if (response.data.success) {
 //         setSelectedPost(response.data.data);
-//         setShowDetailsModal(true);
+//         setDetailsModalVisible(true);
 //       } else {
-//         toast.error("Failed to load blog post details.");
+//         message.error("Failed to load blog post details");
 //       }
 //     } catch (error) {
-//       console.error("Error fetching post details:", error);
-//       toast.error("Failed to load blog post details.");
+//       message.error("Error fetching blog post details");
+//       console.error(error);
 //     }
 //   };
 
-//   // Handle modal open/close
-//   const openModal = (
-//     post = {
-//       id: null,
-//       title: "",
-//       slug: "",
-//       shortDescription: "",
-//       longDescription: "",
-//       image: "",
-//       category: "",
-//       location: "",
-//       isFeatured: false,
-//       authorName: "",
-//       authorImage: "",
-//     }
-//   ) => {
-//     setCurrentPost(post);
-//     setShowModal(true);
+//   // Open modal for edit/create
+//   const openModal = (post = {}) => {
+//     const initialValues = {
+//       id: post.id,
+//       title: post.title || "",
+//       slug: post.slug || "",
+//       shortDescription: post.shortDescription || "",
+//       longDescription: post.longDescription || "",
+//       category: post.category || "",
+//       location: post.location || "",
+//       isFeatured: post.isFeatured || false,
+//       authorName: post.authorName || "",
+//       image: post.image
+//         ? [
+//             {
+//               uid: "-1",
+//               name: "existing-image.png",
+//               status: "done",
+//               url: post.image,
+//             },
+//           ]
+//         : [],
+//       authorImage: post.authorImage
+//         ? [
+//             {
+//               uid: "-2",
+//               name: "existing-author-image.png",
+//               status: "done",
+//               url: post.authorImage,
+//             },
+//           ]
+//         : [],
+//     };
+//     form.setFieldsValue(initialValues);
+//     setModalVisible(true);
 //   };
 
+//   // Close modal
 //   const closeModal = () => {
-//     setShowModal(false);
-//     setCurrentPost({
-//       id: null,
-//       title: "",
-//       slug: "",
-//       shortDescription: "",
-//       longDescription: "",
-//       image: "",
-//       category: "",
-//       location: "",
-//       isFeatured: false,
-//       authorName: "",
-//       authorImage: "",
-//     });
+//     setModalVisible(false);
+//     form.resetFields();
 //   };
 
-//   const closeDetailsModal = () => {
-//     setShowDetailsModal(false);
-//     setSelectedPost(null);
+//   // Handle image upload
+//   const handleImageUpload = ({ file, onSuccess }) => {
+//     const imageUrl = URL.createObjectURL(file);
+//     const currentFileList = form.getFieldValue("image") || [];
+//     form.setFieldValue("image", [
+//       ...currentFileList,
+//       { uid: file.uid, name: file.name, status: "done", url: imageUrl },
+//     ]);
+//     onSuccess("ok");
 //   };
 
-//   // Handle title change to auto-generate slug
-//   const handleTitleChange = (title) => {
-//     const slug = title
-//       .toLowerCase()
-//       .replace(/\s+/g, "-")
-//       .replace(/[^a-z0-9-]/g, "");
-//     setCurrentPost({ ...currentPost, title, slug });
+//   const handleAuthorImageUpload = ({ file, onSuccess }) => {
+//     const imageUrl = URL.createObjectURL(file);
+//     const currentFileList = form.getFieldValue("authorImage") || [];
+//     form.setFieldValue("authorImage", [
+//       ...currentFileList,
+//       { uid: file.uid, name: file.name, status: "done", url: imageUrl },
+//     ]);
+//     onSuccess("ok");
 //   };
 
-//   // Handle save
-//   const handleSave = async () => {
-//     if (
-//       !currentPost.title.trim() ||
-//       !currentPost.longDescription.trim() ||
-//       !currentPost.image.trim() ||
-//       !currentPost.authorImage.trim()
-//     ) {
-//       toast.error(
-//         "Title, long description, image, and author image are required"
-//       );
+//   // Handle form submission
+//   const handleSubmit = async (values) => {
+//     if (!values.image?.length || !values.authorImage?.length) {
+//       message.error("Image and author image are required");
 //       return;
 //     }
-//     const confirm = await Swal.fire({
-//       title: currentPost.id ? "Update blog post?" : "Create blog post?",
-//       text: "Are you sure you want to save these changes?",
-//       icon: "question",
-//       showCancelButton: true,
-//       confirmButtonText: "Yes, save",
-//     });
-//     if (confirm.isConfirmed) {
-//       try {
-//         const payload = {
-//           title: currentPost.title,
-//           slug: currentPost.slug,
-//           shortDescription: currentPost.shortDescription,
-//           longDescription: currentPost.longDescription,
-//           image: currentPost.image,
-//           category: currentPost.category,
-//           location: currentPost.location,
-//           isFeatured: currentPost.isFeatured,
-//           authorName: currentPost.authorName,
-//           authorImage: currentPost.authorImage,
-//         };
-//         if (currentPost.id) {
-//           await apiRequest.put("/blog", { id: currentPost.id, ...payload });
-//           toast.success("Blog post updated");
-//         } else {
-//           await apiRequest.post("/blog", payload);
-//           toast.success("Blog post created");
-//         }
-//         closeModal();
-//         // Refresh posts
-//         const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-//           search ? `&search=${encodeURIComponent(search)}` : ""
-//         }`;
-//         const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-//         if (blogResponse.data.success) {
-//           setPosts(blogResponse.data.data);
-//           setPagination(blogResponse.data.pagination);
-//         }
-//       } catch (error) {
-//         toast.error(
-//           `Failed to ${currentPost.id ? "update" : "create"} blog post`
-//         );
+//     setConfirmModalVisible(true);
+//   };
+
+//   const handleConfirmSave = async () => {
+//     setConfirmModalVisible(false);
+//     const values = form.getFieldsValue();
+//     try {
+//       const formData = new FormData();
+//       formData.append("title", values.title);
+//       formData.append("slug", values.slug);
+//       formData.append("shortDescription", values.shortDescription);
+//       formData.append("longDescription", values.longDescription);
+//       if (values.image[0]?.originFileObj)
+//         formData.append("image", values.image[0].originFileObj);
+//       formData.append("category", values.category);
+//       formData.append("location", values.location);
+//       formData.append("isFeatured", values.isFeatured);
+//       formData.append("authorName", values.authorName);
+//       if (values.authorImage[0]?.originFileObj)
+//         formData.append("authorImage", values.authorImage[0].originFileObj);
+
+//       if (values.id) {
+//         await apiRequest.put(`/blog/${values.id}`, formData, {
+//           headers: { "Content-Type": "multipart/form-data" },
+//         });
+//         message.success("Blog post updated successfully");
+//       } else {
+//         await apiRequest.post("/blog", formData, {
+//           headers: { "Content-Type": "multipart/form-data" },
+//         });
+//         message.success("Blog post created successfully");
 //       }
+//       closeModal();
+//       fetchData();
+//     } catch (error) {
+//       message.error(`Error ${values.id ? "updating" : "creating"} blog post`);
+//       console.error(error);
 //     }
 //   };
 
 //   // Handle delete
 //   const handleDelete = async (id) => {
-//     const confirm = await Swal.fire({
-//       title: "Delete blog post?",
-//       text: "This action cannot be undone.",
-//       icon: "warning",
-//       showCancelButton: true,
-//       confirmButtonText: "Yes, delete",
-//     });
-//     if (confirm.isConfirmed) {
-//       try {
-//         await apiRequest.delete("/blog", { data: { id } });
-//         toast.success("Blog post deleted");
-//         // Refresh posts
-//         const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-//           search ? "&" + encodeURIComponent(search) : ""
-//         }`;
-//         const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-//         if (blogResponse.data.success) {
-//           setPosts(blogResponse.data.data);
-//           setPagination(blogResponse.data.pagination);
-//         }
-//         setSelectedPosts(selectedPosts.filter((postId) => postId !== id));
-//       } catch (error) {
-//         toast.error("Failed to delete blog post");
-//       }
-//     }
+//     setConfirmModalVisible(true);
+//     setSelectedPosts(id ? [id] : selectedPosts);
 //   };
 
-//   // Handle bulk delete
-//   const handleBulkDelete = async () => {
-//     if (!selectedPosts.length) return;
-//     const confirm = await Swal.fire({
-//       title: `Delete ${selectedPosts.length} blog posts?`,
-//       text: "This action cannot be undone.",
-//       icon: "warning",
-//       showCancelButton: true,
-//       confirmButtonText: "Yes, delete",
-//     });
-//     if (confirm.isConfirmed) {
-//       try {
-//         await Promise.all(
-//           selectedPosts.map((id) =>
-//             apiRequest.delete("/blog", { data: { id } })
-//           )
-//         );
-//         toast.success("Blog posts deleted");
-//         // Refresh posts
-//         const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-//           search ? `&search=${encodeURIComponent(search)}` : ""
-//         }`;
-//         const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-//         if (blogResponse.data.success) {
-//           setPosts(blogResponse.data.data);
-//           setPagination(blogResponse.data.pagination);
-//         }
-//         setSelectedPosts([]);
-//       } catch (error) {
-//         toast.error("Failed to delete blog posts");
-//       }
+//   const handleConfirmDelete = async () => {
+//     setConfirmModalVisible(false);
+//     try {
+//       await apiRequest.delete("/blog/delete", {
+//         data: selectedPosts,
+//       });
+//       message.success("Blog post deleted successfully");
+//       fetchData();
+//       setSelectedPosts([]);
+//     } catch (error) {
+//       message.error("Error deleting blog post");
+//       console.error(error);
 //     }
 //   };
 
 //   // Row selection
-//   const handleSelectAll = (checked) => {
-//     setSelectedPosts(checked ? posts.map((post) => post.id) : []);
+//   const rowSelection = {
+//     selectedRowKeys: selectedPosts,
+//     onChange: (selectedRowKeys) => setSelectedPosts(selectedRowKeys),
+//     getCheckboxProps: (record) => ({
+//       disabled: !record.id,
+//     }),
 //   };
 
-//   const handleSelectOne = (id, checked) => {
-//     setSelectedPosts(
-//       checked
-//         ? [...selectedPosts, id]
-//         : selectedPosts.filter((postId) => postId !== id)
+//   // Table columns
+//   const columns = [
+//     {
+//       title: "SL",
+//       dataIndex: "id",
+//       key: "id",
+//       render: (text, record, index) => (
+//         <span className="text-sm text-[#416577]">
+//           {(pagination.page - 1) * pagination.limit + index + 1}
+//         </span>
+//       ),
+//     },
+//     {
+//       title: "Image",
+//       dataIndex: "image",
+//       key: "image",
+//       render: (image) => (
+//         <img
+//           src={image}
+//           alt="Blog"
+//           style={{ width: 50, height: 50, objectFit: "cover", borderRadius: 4 }}
+//           className="text-sm text-[#416577]"
+//         />
+//       ),
+//     },
+//     {
+//       title: "Title",
+//       dataIndex: "title",
+//       key: "title",
+//       render: (text) => <span className="text-sm text-[#416577]">{text}</span>,
+//     },
+//     {
+//       title: "Category",
+//       dataIndex: "category",
+//       key: "category",
+//       render: (text) => <span className="text-sm text-[#416577]">{text}</span>,
+//     },
+//     {
+//       title: "Author",
+//       dataIndex: "authorName",
+//       key: "authorName",
+//       render: (text) => <span className="text-sm text-[#416577]">{text}</span>,
+//     },
+//     {
+//       title: "Featured",
+//       dataIndex: "isFeatured",
+//       key: "isFeatured",
+//       render: (text) => (
+//         <span className="text-sm text-[#416577]">{text ? "Yes" : "No"}</span>
+//       ),
+//     },
+//     {
+//       title: "Actions",
+//       key: "actions",
+//       render: (_, record) => (
+//         <Space size="small">
+//           <Button
+//             type="text"
+//             icon={<Pencil size={16} className="text-[#E1C521]" />}
+//             onClick={() => openModal(record)}
+//             className="hover:text-[#E1C521]/80"
+//           />
+//           <Button
+//             type="text"
+//             icon={<Trash size={16} className="text-[#FF4D4F]" />}
+//             onClick={() => handleDelete(record.id)}
+//             className="hover:text-[#FF4D4F]/80"
+//           />
+//         </Space>
+//       ),
+//     },
+//   ];
+
+//   // Pagination handler
+//   const handlePageChange = (page, pageSize) => {
+//     setPagination((prev) => ({ ...prev, page, limit: pageSize }));
+//   };
+
+//   // Render content
+//   const renderContent = () => {
+//     if (isDataLoading) {
+//       return (
+//         <Card className="flex justify-center items-center h-64">
+//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+//         </Card>
+//       );
+//     }
+//     if (error) {
+//       return <Alert message={error} type="error" showIcon className="m-4" />;
+//     }
+//     return (
+//       <>
+//         <Card bordered={false} className="shadow-sm">
+//           <div className="px-3 py-3">
+//             <h3 className="text-base font-medium text-[#416577]">Blog Posts</h3>
+//           </div>
+//           <Table
+//             columns={columns}
+//             dataSource={posts}
+//             rowKey="id"
+//             rowSelection={rowSelection}
+//             pagination={false}
+//             size="small"
+//             bordered
+//             className="border-[#416577]/20"
+//           />
+//         </Card>
+//         <Card bordered={false} className="shadow-sm">
+//           <div className="flex justify-between items-center">
+//             <Space>
+//               <span className="text-sm text-[#416577]/60">Show</span>
+//               <Select
+//                 value={pagination.limit}
+//                 onChange={(value) => handlePageChange(1, value)}
+//                 size="small"
+//                 style={{ width: 80 }}
+//               >
+//                 {PAGE_SIZE_OPTIONS.map((size) => (
+//                   <Option key={size} value={size}>
+//                     {size}
+//                   </Option>
+//                 ))}
+//               </Select>
+//               <span className="text-sm text-[#416577]/60">entries</span>
+//             </Space>
+//             <Pagination
+//               current={pagination.page}
+//               pageSize={pagination.limit}
+//               total={pagination.total}
+//               onChange={handlePageChange}
+//               showSizeChanger={false}
+//               size="small"
+//               showTotal={(total, range) =>
+//                 `Page ${range[0]}-${range[1]} of ${total}`
+//               }
+//               style={{ color: "#416577" }}
+//             />
+//           </div>
+//         </Card>
+//       </>
 //     );
 //   };
 
-//   // Pagination controls
-//   const handlePageChange = (newPage) => {
-//     setPagination((prev) => ({ ...prev, page: newPage }));
-//   };
-
-//   const handlePageSizeChange = (newLimit) => {
-//     setPagination((prev) => ({ ...prev, limit: newLimit, page: 1 }));
-//   };
-
-//   const totalPages = Math.ceil(pagination.total / pagination.limit);
-//   const currentPage = pagination.page;
-
-//   // Handle search
-//   const handleSearch = (e) => {
-//     setSearch(e.target.value);
-//     setPagination((prev) => ({ ...prev, page: 1 }));
-//   };
-
-//   // Table row
-//   const renderRow = (post) => (
-//     <tr key={post.id} className="hover:bg-gray-50">
-//       <td className="px-4 py-3 text-center">
-//         <input
-//           type="checkbox"
-//           checked={selectedPosts.includes(post.id)}
-//           onChange={(e) => handleSelectOne(post.id, e.target.checked)}
-//           className="rounded border-gray-300"
-//         />
-//       </td>
-//       <td className="px-4 py-3 flex items-center gap-2">
-//         <img
-//           src={post.image || `https://ui-avatars.com/api/?name=${post.title}`}
-//           alt=""
-//           className="h-8 w-8 rounded-full border"
-//         />
-//         <button
-//           onClick={() => fetchPostDetails(post.slug)}
-//           className="font-medium text-teal-600 hover:text-teal-800"
-//         >
-//           {post.title}
-//         </button>
-//       </td>
-//       <td className="px-4 py-3">{post.category}</td>
-//       <td className="px-4 py-3">{post.authorName}</td>
-//       <td className="px-4 py-3">
-//         <span
-//           className={`px-2 py-1 rounded text-xs font-semibold ${
-//             post.isFeatured
-//               ? "bg-teal-100 text-teal-800"
-//               : "bg-gray-100 text-gray-800"
-//           }`}
-//         >
-//           {post.isFeatured ? "Featured" : "Standard"}
-//         </span>
-//       </td>
-//       <td className="px-4 py-3">{post.views}</td>
-//       <td className="px-4 py-3">
-//         {new Date(post.createdAt).toLocaleDateString()}
-//       </td>
-//       <td className="px-4 py-3 flex gap-2">
-//         <button
-//           onClick={() => openModal(post)}
-//           className="text-teal-600 hover:text-teal-800"
-//           title="Edit"
-//         >
-//           <PencilIcon className="h-5 w-5" />
-//         </button>
-//         <button
-//           onClick={() => handleDelete(post.id)}
-//           className="text-red-600 hover:text-red-800"
-//           title="Delete"
-//         >
-//           <TrashIcon className="h-5 w-5" />
-//         </button>
-//       </td>
-//     </tr>
-//   );
-
-//   // Skeleton Loader
-//   const SkeletonLoader = () => (
-//     <>
-//       {[...Array(5)].map((_, index) => (
-//         <tr key={index} className="hover:bg-gray-50">
-//           <td className="px-4 py-3 text-center">
-//             <div className="animate-pulse bg-gray-200 rounded-md h-4 w-4 mx-auto"></div>
-//           </td>
-//           <td className="px-4 py-3 flex items-center gap-2">
-//             <div className="animate-pulse bg-gray-200 rounded-full h-8 w-8"></div>
-//             <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/2"></div>
-//           </td>
-//           <td className="px-4 py-3">
-//             <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/3"></div>
-//           </td>
-//           <td className="px-4 py-3">
-//             <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/3"></div>
-//           </td>
-//           <td className="px-4 py-3">
-//             <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/4"></div>
-//           </td>
-//           <td className="px-4 py-3">
-//             <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/4"></div>
-//           </td>
-//           <td className="px-4 py-3">
-//             <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/3"></div>
-//           </td>
-//           <td className="px-4 py-3 flex gap-2">
-//             <div className="animate-pulse bg-gray-200 rounded-md h-5 w-5"></div>
-//             <div className="animate-pulse bg-gray-200 rounded-md h-5 w-5"></div>
-//           </td>
-//         </tr>
-//       ))}
-//     </>
-//   );
-
 //   return (
-//     <div className="p-4 sm:p-6 bg-gray-100 min-h-screen">
-//       <div className="max-w-7xl mx-auto">
-//         <div className="bg-white rounded-xl shadow-lg p-6 sm:p-8">
-//           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6">
-//             <div className="flex items-center gap-3">
-//               <DocumentTextIcon className="h-7 w-7 text-teal-600" />
-//               <h2 className="text-3xl font-semibold text-teal-600">
-//                 Blog Management
-//               </h2>
-//             </div>
-//             <button
-//               onClick={() => openModal()}
-//               className="mt-4 sm:mt-0 flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-500 text-white rounded-md hover:from-teal-700 hover:to-emerald-600 transition-all"
+//     <div className="p-3 space-y-3">
+//       <Card bordered={false} className="shadow-sm">
+//         <Space>
+//           <Button
+//             type="primary"
+//             onClick={fetchData}
+//             loading={isDataLoading}
+//             style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+//           >
+//             Refresh Blog Posts
+//           </Button>
+//           <Button type="default" onClick={() => openModal()}>
+//             <Plus size={16} className="mr-1" /> Add New
+//           </Button>
+//           {selectedPosts.length > 0 && (
+//             <Button type="default" danger onClick={() => handleDelete()}>
+//               <Trash size={16} className="mr-1" /> Delete Selected (
+//               {selectedPosts.length})
+//             </Button>
+//           )}
+//           <Input
+//             value={search}
+//             onChange={(e) => {
+//               setSearch(e.target.value);
+//               setPagination((prev) => ({ ...prev, page: 1 }));
+//             }}
+//             placeholder="Search posts..."
+//             className="w-2/3 border-[#41657733] rounded-md focus:ring-[#4C924D] focus:border-[#4C924D]"
+//             prefix={
+//               <MagnifyingGlassIcon size={16} className="text-[#416577]/60" />
+//             }
+//           />
+//         </Space>
+//       </Card>
+//       {renderContent()}
+//       <Modal
+//         title={form.getFieldValue("id") ? "Edit Blog Post" : "Create Blog Post"}
+//         open={modalVisible}
+//         onCancel={closeModal}
+//         footer={null}
+//         width={700}
+//       >
+//         <Form form={form} layout="vertical" onFinish={handleSubmit}>
+//           <Form.Item
+//             name="title"
+//             label="Title"
+//             rules={[{ required: true, message: "Please enter a title" }]}
+//           >
+//             <Input
+//               onChange={(e) => {
+//                 const slug = e.target.value
+//                   .toLowerCase()
+//                   .replace(/\s+/g, "-")
+//                   .replace(/[^a-z0-9-]/g, "");
+//                 form.setFieldsValue({ slug });
+//               }}
+//             />
+//           </Form.Item>
+//           <Form.Item name="slug" label="Slug">
+//             <Input disabled />
+//           </Form.Item>
+//           <Form.Item name="shortDescription" label="Short Description">
+//             <TextArea rows={2} />
+//           </Form.Item>
+//           <Form.Item
+//             name="longDescription"
+//             label="Long Description"
+//             rules={[
+//               { required: true, message: "Please enter a long description" },
+//             ]}
+//           >
+//             <ReactQuill className="min-h-[150px]" />
+//           </Form.Item>
+//           <Form.Item
+//             name="image"
+//             label="Image"
+//             valuePropName="fileList"
+//             getValueFromEvent={(e) => {
+//               if (Array.isArray(e)) {
+//                 return e;
+//               }
+//               return e && e.fileList;
+//             }}
+//             rules={[{ required: true, message: "Please upload an image" }]}
+//           >
+//             <Upload
+//               listType="picture-card"
+//               showUploadList={{ showPreviewIcon: true, showRemoveIcon: true }}
+//               customRequest={handleImageUpload}
+//               maxCount={1}
+//               beforeUpload={() => false}
+//               onChange={(info) => {
+//                 form.setFieldValue("image", info.fileList);
+//               }}
 //             >
-//               <PlusIcon className="h-5 w-5 mr-2" />
-//               New Post
-//             </button>
+//               <UploadIcon size={16} className="text-[#416577]" />
+//             </Upload>
+//           </Form.Item>
+//           <Form.Item name="category" label="Category">
+//             <Input />
+//           </Form.Item>
+//           <Form.Item name="location" label="Location">
+//             <Input />
+//           </Form.Item>
+//           <Form.Item
+//             name="isFeatured"
+//             label="Featured Post"
+//             valuePropName="checked"
+//           >
+//             <Input type="checkbox" />
+//           </Form.Item>
+//           <Form.Item name="authorName" label="Author Name">
+//             <Input />
+//           </Form.Item>
+//           <Form.Item
+//             name="authorImage"
+//             label="Author Image"
+//             valuePropName="fileList"
+//             getValueFromEvent={(e) => {
+//               if (Array.isArray(e)) {
+//                 return e;
+//               }
+//               return e && e.fileList;
+//             }}
+//             rules={[
+//               { required: true, message: "Please upload an author image" },
+//             ]}
+//           >
+//             <Upload
+//               listType="picture-card"
+//               showUploadList={{ showPreviewIcon: true, showRemoveIcon: true }}
+//               customRequest={handleAuthorImageUpload}
+//               maxCount={1}
+//               beforeUpload={() => false}
+//               onChange={(info) => {
+//                 form.setFieldValue("authorImage", info.fileList);
+//               }}
+//             >
+//               <UploadIcon size={16} className="text-[#416577]" />
+//             </Upload>
+//           </Form.Item>
+//           <Form.Item>
+//             <Space>
+//               <Button onClick={closeModal}>Cancel</Button>
+//               <Button
+//                 type="primary"
+//                 htmlType="submit"
+//                 style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+//               >
+//                 {form.getFieldValue("id") ? "Update" : "Create"}
+//               </Button>
+//             </Space>
+//           </Form.Item>
+//         </Form>
+//       </Modal>
+//       <Modal
+//         title={selectedPost?.title}
+//         open={detailsModalVisible}
+//         onCancel={() => setDetailsModalVisible(false)}
+//         footer={null}
+//         width={800}
+//       >
+//         <div className="space-y-3">
+//           <img
+//             src={selectedPost?.image}
+//             alt={selectedPost?.title}
+//             className="w-full h-56 object-cover rounded-md"
+//           />
+//           <div
+//             className="prose"
+//             dangerouslySetInnerHTML={{ __html: selectedPost?.longDescription }}
+//           />
+//           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-[#416577]/60">
+//             <p>
+//               <strong>Category:</strong> {selectedPost?.category}
+//             </p>
+//             <p>
+//               <strong>Location:</strong> {selectedPost?.location}
+//             </p>
+//             <p>
+//               <strong>Author:</strong> {selectedPost?.authorName}
+//             </p>
+//             <p>
+//               <strong>Featured:</strong>{" "}
+//               {selectedPost?.isFeatured ? "Yes" : "No"}
+//             </p>
+//             <p>
+//               <strong>Views:</strong> {selectedPost?.views}
+//             </p>
+//             <p>
+//               <strong>Created:</strong>{" "}
+//               {new Date(selectedPost?.createdAt).toLocaleString()}
+//             </p>
+//             <p>
+//               <strong>Updated:</strong>{" "}
+//               {new Date(selectedPost?.updatedAt).toLocaleString()}
+//             </p>
 //           </div>
-
-//           {/* Search and Bulk Actions */}
-//           <div className="flex flex-col sm:flex-row gap-4 mb-4">
-//             <div className="relative flex-1">
-//               <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-//               <input
-//                 type="text"
-//                 value={search}
-//                 onChange={handleSearch}
-//                 placeholder="Search posts..."
-//                 className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
-//               />
-//             </div>
-//             {selectedPosts.length > 0 && (
-//               <div className="flex-shrink-0">
-//                 <button
-//                   onClick={handleBulkDelete}
-//                   className="flex items-center px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 text-white rounded-md hover:from-red-700 hover:to-red-600 transition-all"
-//                 >
-//                   <TrashIcon className="h-5 w-5 mr-1" />
-//                   Delete Selected ({selectedPosts.length})
-//                 </button>
-//               </div>
-//             )}
-//           </div>
-
-//           {/* Table */}
-//           <div className="overflow-x-auto">
-//             <table className="min-w-full">
-//               <thead>
-//                 <tr className="bg-gray-100">
-//                   <th className="px-4 py-3 text-center">
-//                     <input
-//                       type="checkbox"
-//                       checked={
-//                         selectedPosts.length === posts.length &&
-//                         posts.length > 0
-//                       }
-//                       onChange={(e) => handleSelectAll(e.target.checked)}
-//                       className="rounded border-gray-300"
-//                     />
-//                   </th>
-//                   <th className="px-4 py-3 text-left">Title</th>
-//                   <th className="px-4 py-3 text-left">Category</th>
-//                   <th className="px-4 py-3 text-left">Author</th>
-//                   <th className="px-4 py-3 text-left">Featured</th>
-//                   <th className="px-4 py-3 text-left">Views</th>
-//                   <th className="px-4 py-3 text-left">Created</th>
-//                   <th className="px-4 py-3 text-left">Actions</th>
-//                 </tr>
-//               </thead>
-//               <tbody>
-//                 {isDataLoading ? (
-//                   <SkeletonLoader />
-//                 ) : posts.length === 0 ? (
-//                   <tr>
-//                     <td colSpan={8} className="text-center py-8 text-gray-600">
-//                       No blog posts found.
-//                     </td>
-//                   </tr>
-//                 ) : (
-//                   posts.map((post) => renderRow(post))
-//                 )}
-//               </tbody>
-//             </table>
-//           </div>
-
-//           {/* Pagination */}
-//           <div className="flex flex-col sm:flex-row items-center justify-between mt-4 border-t pt-4">
-//             <div className="text-sm text-gray-600">
-//               Showing {posts.length} of {pagination.total} posts
-//             </div>
-//             <div className="flex items-center gap-4 mt-4 sm:mt-0">
-//               <div className="flex items-center gap-2">
-//                 <span className="text-sm text-gray-600">Rows per page:</span>
-//                 <select
-//                   value={pagination.limit}
-//                   onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-//                   className="border border-gray-300 rounded px-2 py-1 text-sm"
-//                 >
-//                   {PAGE_SIZE_OPTIONS.map((size) => (
-//                     <option key={size} value={size}>
-//                       {size}
-//                     </option>
-//                   ))}
-//                 </select>
-//               </div>
-//               <div className="flex gap-1">
-//                 <button
-//                   className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-//                   disabled={currentPage === 1}
-//                   onClick={() => handlePageChange(1)}
-//                 >
-//                   First
-//                 </button>
-//                 <button
-//                   className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-//                   disabled={currentPage === 1}
-//                   onClick={() => handlePageChange(currentPage - 1)}
-//                 >
-//                   Prev
-//                 </button>
-//                 <button
-//                   className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-//                   disabled={currentPage === totalPages}
-//                   onClick={() => handlePageChange(currentPage + 1)}
-//                 >
-//                   Next
-//                 </button>
-//                 <button
-//                   className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-//                   disabled={currentPage === totalPages}
-//                   onClick={() => handlePageChange(totalPages)}
-//                 >
-//                   Last
-//                 </button>
-//               </div>
-//               <span className="text-sm text-gray-600">
-//                 Page {currentPage} of {totalPages}
-//               </span>
-//             </div>
+//           <div className="flex items-center gap-2">
+//             <img
+//               src={selectedPost?.authorImage}
+//               alt={selectedPost?.authorName}
+//               className="h-8 w-8 rounded-full border"
+//             />
+//             <p className="text-sm text-[#416577]/60">
+//               By {selectedPost?.authorName}
+//             </p>
 //           </div>
 //         </div>
-//       </div>
-
-//       {/* Create/Edit Modal */}
-//       {showModal && (
-//         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-//           <div className="bg-white rounded-xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-//             <h3 className="text-2xl font-semibold text-teal-600 mb-4">
-//               {currentPost.id ? "Edit Blog Post" : "Create Blog Post"}
-//             </h3>
-//             <div className="space-y-4">
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Title *
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={currentPost.title}
-//                   onChange={(e) => handleTitleChange(e.target.value)}
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-//                   placeholder="Blog post title"
-//                   required
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Slug
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={currentPost.slug}
-//                   disabled
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2 bg-gray-100"
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Short Description
-//                 </label>
-//                 <textarea
-//                   value={currentPost.shortDescription}
-//                   onChange={(e) =>
-//                     setCurrentPost({
-//                       ...currentPost,
-//                       shortDescription: e.target.value,
-//                     })
-//                   }
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-//                   placeholder="Brief summary"
-//                   rows={3}
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Long Description *
-//                 </label>
-//                 <ReactQuill
-//                   value={currentPost.longDescription}
-//                   onChange={(value) =>
-//                     setCurrentPost({ ...currentPost, longDescription: value })
-//                   }
-//                   className="mt-1 min-h-[200px]"
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Image URL *
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={currentPost.image}
-//                   onChange={(e) =>
-//                     setCurrentPost({ ...currentPost, image: e.target.value })
-//                   }
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-//                   placeholder="https://example.com/image.jpg"
-//                   required
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Category
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={currentPost.category}
-//                   onChange={(e) =>
-//                     setCurrentPost({ ...currentPost, category: e.target.value })
-//                   }
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-//                   placeholder="Category name"
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Location
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={currentPost.location}
-//                   onChange={(e) =>
-//                     setCurrentPost({ ...currentPost, location: e.target.value })
-//                   }
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-//                   placeholder="Location"
-//                 />
-//               </div>
-//               <div className="flex items-center gap-2">
-//                 <input
-//                   type="checkbox"
-//                   checked={currentPost.isFeatured}
-//                   onChange={(e) =>
-//                     setCurrentPost({
-//                       ...currentPost,
-//                       isFeatured: e.target.checked,
-//                     })
-//                   }
-//                   className="rounded border-gray-300"
-//                 />
-//                 <label className="text-sm font-medium text-gray-700">
-//                   Featured Post
-//                 </label>
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Author Name
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={currentPost.authorName}
-//                   onChange={(e) =>
-//                     setCurrentPost({
-//                       ...currentPost,
-//                       authorName: e.target.value,
-//                     })
-//                   }
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-//                   placeholder="Author name"
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700">
-//                   Author Image URL *
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={currentPost.authorImage}
-//                   onChange={(e) =>
-//                     setCurrentPost({
-//                       ...currentPost,
-//                       authorImage: e.target.value,
-//                     })
-//                   }
-//                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-//                   placeholder="https://example.com/author.jpg"
-//                   required
-//                 />
-//               </div>
-//             </div>
-//             <div className="mt-6 flex justify-end gap-2">
-//               <button
-//                 onClick={closeModal}
-//                 className="flex items-center px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-500 text-white rounded-md hover:from-gray-700 hover:to-gray-600 transition-all"
-//               >
-//                 Cancel
-//               </button>
-//               <button
-//                 onClick={handleSave}
-//                 className="flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-500 text-white rounded-md hover:from-teal-700 hover:to-emerald-600 transition-all"
-//               >
-//                 <CheckIcon className="h-5 w-5 mr-1" />
-//                 Save
-//               </button>
-//             </div>
-//           </div>
-//         </div>
-//       )}
-
-//       {/* Details Modal */}
-//       {showDetailsModal && selectedPost && (
-//         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-//           <div className="bg-white rounded-xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-//             <div className="flex items-center justify-between mb-4">
-//               <h3 className="text-2xl font-semibold text-teal-600">
-//                 {selectedPost.title}
-//               </h3>
-//               <button
-//                 onClick={closeDetailsModal}
-//                 className="flex items-center px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-500 text-white rounded-md hover:from-gray-700 hover:to-gray-600 transition-all"
-//               >
-//                 <ArrowLeftIcon className="h-5 w-5 mr-1" />
-//                 Back
-//               </button>
-//             </div>
-//             <div className="space-y-4">
-//               <img
-//                 src={selectedPost.image}
-//                 alt={selectedPost.title}
-//                 className="w-full h-64 object-cover rounded-md"
-//               />
-//               <div
-//                 className="prose"
-//                 dangerouslySetInnerHTML={{
-//                   __html: selectedPost.longDescription,
-//                 }}
-//               />
-//               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600">
-//                 <p>
-//                   <strong>Category:</strong> {selectedPost.category}
-//                 </p>
-//                 <p>
-//                   <strong>Location:</strong> {selectedPost.location}
-//                 </p>
-//                 <p>
-//                   <strong>Author:</strong> {selectedPost.authorName}
-//                 </p>
-//                 <p>
-//                   <strong>Featured:</strong>{" "}
-//                   {selectedPost.isFeatured ? "Yes" : "No"}
-//                 </p>
-//                 <p>
-//                   <strong>Views:</strong> {selectedPost.views}
-//                 </p>
-//                 <p>
-//                   <strong>Created:</strong>{" "}
-//                   {new Date(selectedPost.createdAt).toLocaleString()}
-//                 </p>
-//                 <p>
-//                   <strong>Updated:</strong>{" "}
-//                   {new Date(selectedPost.updatedAt).toLocaleString()}
-//                 </p>
-//               </div>
-//               <div className="flex items-center gap-2">
-//                 <img
-//                   src={selectedPost.authorImage}
-//                   alt={selectedPost.authorName}
-//                   className="h-10 w-10 rounded-full border"
-//                 />
-//                 <p className="text-sm text-gray-600">
-//                   By {selectedPost.authorName}
-//                 </p>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       )}
+//       </Modal>
+//       <Modal
+//         title="Confirmation"
+//         open={confirmModalVisible}
+//         onOk={
+//           selectedPosts.length > 0 ? handleConfirmDelete : handleConfirmSave
+//         }
+//         onCancel={() => setConfirmModalVisible(false)}
+//         okText="Yes"
+//         cancelText="No"
+//         okButtonProps={{
+//           style: { backgroundColor: "#4C924D", borderColor: "#4C924D" },
+//         }}
+//         cancelButtonProps={{
+//           style: { backgroundColor: "#fff", borderColor: "#d9d9d9" },
+//         }}
+//       >
+//         <p>
+//           {selectedPosts.length > 0
+//             ? "Are you sure you want to delete selected blog posts?"
+//             : form.getFieldValue("id")
+//             ? "Are you sure you want to update this blog post?"
+//             : "Are you sure you want to create this blog post?"}
+//         </p>
+//       </Modal>
 //     </div>
 //   );
 // };
 
 // export default BlogManagement;
-import { useState, useEffect } from "react";
-import { apiRequest } from "../../../lib/apiRequest";
-import { toast } from "react-hot-toast";
-import Swal from "sweetalert2";
+import React, { useState, useEffect } from "react";
 import {
-  DocumentTextIcon,
-  PencilIcon,
-  TrashIcon,
-  CheckIcon,
-  PlusIcon,
-  MagnifyingGlassIcon,
-  ArrowLeftIcon,
-} from "@heroicons/react/24/outline";
+  Button,
+  message,
+  Form,
+  Input,
+  Upload,
+  Modal,
+  Table,
+  Space,
+  Card,
+  Alert,
+  Pagination,
+  Select,
+  AutoComplete,
+  Checkbox,
+} from "antd";
+import { apiRequest } from "../../../lib/apiRequest";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-
+import { Upload as UploadIcon, Pencil, Trash, Plus } from "lucide-react";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import usePlacesAutocomplete, {
+  getGeocode,
+  getLatLng,
+} from "use-places-autocomplete";
+import { useLoadScript } from "@react-google-maps/api";
+const { Option } = Select;
+const { TextArea } = Input;
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 const BlogManagement = () => {
   const [posts, setPosts] = useState([]);
   const [selectedPosts, setSelectedPosts] = useState([]);
-  const [isDataLoading, setIsDataLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
-  const [currentPost, setCurrentPost] = useState({
-    id: null,
-    title: "",
-    slug: "",
-    shortDescription: "",
-    longDescription: "",
-    image: "",
-    imageFile: null,
-    category: "",
-    location: "",
-    isFeatured: false,
-    authorName: "",
-    authorImage: "",
-    authorImageFile: null,
-  });
+  const [isDataLoading, setIsDataLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [detailsModalVisible, setDetailsModalVisible] = useState(false);
+  const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
+  const [form] = Form.useForm();
   const [pagination, setPagination] = useState({
     total: 0,
     page: 1,
@@ -827,34 +661,44 @@ const BlogManagement = () => {
   });
   const [search, setSearch] = useState("");
 
-  console.log(selectedPosts);
+  // Google Maps API setup
+  const { isLoaded } = useLoadScript({
+    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
+    libraries: ["places"],
+  });
 
-  // Fetch posts
-  useEffect(() => {
-    const fetchData = async () => {
-      setIsDataLoading(true);
-      try {
-        const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-          search ? `&search=${encodeURIComponent(search)}` : ""
-        }`;
-        const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-
-        if (blogResponse.data.success && blogResponse.data.data) {
-          setPosts(blogResponse.data.data);
-          setPagination(blogResponse.data.pagination);
-        } else {
-          setPosts([]);
-          setPagination({ total: 0, page: 1, limit: pagination.limit });
-        }
-      } catch (error) {
-        console.error("Error fetching data:", error);
-        toast.error("Failed to load blog posts. Please try again later.");
+  // Define fetchData function
+  const fetchData = async () => {
+    setIsDataLoading(true);
+    setError(null);
+    try {
+      const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
+        search ? `&search=${encodeURIComponent(search)}` : ""
+      }`;
+      const response = await apiRequest.get(query);
+      if (response.data.success) {
+        setPosts(response.data.data);
+        setPagination((prev) => ({
+          ...prev,
+          total: response.data.pagination.total || 0,
+          page: response.data.pagination.page || prev.page,
+          limit: response.data.pagination.limit || prev.limit,
+        }));
+        message.success("Blog posts loaded successfully");
+      } else {
+        setError("Failed to load blog posts");
         setPosts([]);
-      } finally {
-        setIsDataLoading(false);
       }
-    };
+    } catch (error) {
+      setError("Error fetching blog posts");
+      console.error(error);
+    } finally {
+      setIsDataLoading(false);
+    }
+  };
 
+  // Fetch posts on mount and when dependencies change
+  useEffect(() => {
     fetchData();
   }, [pagination.page, pagination.limit, search]);
 
@@ -862,748 +706,599 @@ const BlogManagement = () => {
   const fetchPostDetails = async (slug) => {
     try {
       const response = await apiRequest.get(`/blog-details/${slug}`);
-      if (response.data.success && response.data.data) {
+      if (response.data.success) {
         setSelectedPost(response.data.data);
-        setShowDetailsModal(true);
+        setDetailsModalVisible(true);
       } else {
-        toast.error("Failed to load blog post details.");
+        message.error("Failed to load blog post details");
       }
     } catch (error) {
-      console.error("Error fetching post details:", error);
-      toast.error("Failed to load blog post details.");
+      message.error("Error fetching blog post details");
+      console.error(error);
     }
   };
 
-  // Handle modal open/close
-  const openModal = (
-    post = {
-      id: null,
-      title: "",
-      slug: "",
-      shortDescription: "",
-      longDescription: "",
-      image: "",
-      imageFile: null,
-      category: "",
-      location: "",
-      isFeatured: false,
-      authorName: "",
-      authorImage: "",
-      authorImageFile: null,
-    }
-  ) => {
-    setCurrentPost(post);
-    setShowModal(true);
+  // Open modal for edit/create
+  const openModal = (post = {}) => {
+    const initialValues = {
+      id: post.id,
+      title: post.title || "",
+      slug: post.slug || "",
+      shortDescription: post.shortDescription || "",
+      longDescription: post.longDescription || "",
+      category: post.category || "",
+      location: post.location || "",
+      isFeatured: post.isFeatured || false,
+      authorName: post.authorName || "",
+      image: post.image
+        ? [
+            {
+              uid: "-1",
+              name: "existing-image.png",
+              status: "done",
+              url: post.image,
+            },
+          ]
+        : [],
+      authorImage: post.authorImage
+        ? [
+            {
+              uid: "-2",
+              name: "existing-author-image.png",
+              status: "done",
+              url: post.authorImage,
+            },
+          ]
+        : [],
+    };
+    form.setFieldsValue(initialValues);
+    setModalVisible(true);
   };
 
+  // Close modal
   const closeModal = () => {
-    setShowModal(false);
-    setCurrentPost({
-      id: null,
-      title: "",
-      slug: "",
-      shortDescription: "",
-      longDescription: "",
-      image: "",
-      imageFile: null,
-      category: "",
-      location: "",
-      isFeatured: false,
-      authorName: "",
-      authorImage: "",
-      authorImageFile: null,
-    });
+    setModalVisible(false);
+    form.resetFields();
   };
 
-  const closeDetailsModal = () => {
-    setShowDetailsModal(false);
-    setSelectedPost(null);
+  // Handle image upload
+  const handleImageUpload = ({ file, onSuccess }) => {
+    const imageUrl = URL.createObjectURL(file);
+    const currentFileList = form.getFieldValue("image") || [];
+    form.setFieldValue("image", [
+      ...currentFileList,
+      { uid: file.uid, name: file.name, status: "done", url: imageUrl },
+    ]);
+    onSuccess("ok");
   };
 
-  // Handle title change to auto-generate slug
-  const handleTitleChange = (title) => {
-    const slug = title
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-    setCurrentPost({ ...currentPost, title, slug });
+  const handleAuthorImageUpload = ({ file, onSuccess }) => {
+    const imageUrl = URL.createObjectURL(file);
+    const currentFileList = form.getFieldValue("authorImage") || [];
+    form.setFieldValue("authorImage", [
+      ...currentFileList,
+      { uid: file.uid, name: file.name, status: "done", url: imageUrl },
+    ]);
+    onSuccess("ok");
   };
 
-  // Handle image file changes
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setCurrentPost({
-        ...currentPost,
-        imageFile: file,
-        image: URL.createObjectURL(file),
-      });
-    }
-  };
-
-  const handleAuthorImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setCurrentPost({
-        ...currentPost,
-        authorImageFile: file,
-        authorImage: URL.createObjectURL(file),
-      });
-    }
-  };
-
-  // Handle save
-  const handleSave = async () => {
-    if (
-      !currentPost.title.trim() ||
-      !currentPost.longDescription.trim() ||
-      (!currentPost.imageFile && !currentPost.image) ||
-      (!currentPost.authorImageFile && !currentPost.authorImage)
-    ) {
-      toast.error(
-        "Title, long description, image, and author image are required"
-      );
+  // Handle form submission
+  const handleSubmit = async (values) => {
+    if (!values.image?.length || !values.authorImage?.length) {
+      message.error("Image and author image are required");
       return;
     }
-    const confirm = await Swal.fire({
-      title: currentPost.id ? "Update blog post?" : "Create blog post?",
-      text: "Are you sure you want to save these changes?",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, save",
-    });
-    if (confirm.isConfirmed) {
-      try {
-        const formData = new FormData();
-        formData.append("title", currentPost.title);
-        formData.append("slug", currentPost.slug);
-        formData.append("shortDescription", currentPost.shortDescription);
-        formData.append("longDescription", currentPost.longDescription);
-        if (currentPost.imageFile) {
-          formData.append("image", currentPost.imageFile);
-        }
-        formData.append("category", currentPost.category);
-        formData.append("location", currentPost.location);
-        formData.append("isFeatured", currentPost.isFeatured);
-        formData.append("authorName", currentPost.authorName);
-        if (currentPost.authorImageFile) {
-          formData.append("authorImage", currentPost.authorImageFile);
-        }
+    setConfirmModalVisible(true);
+  };
 
-        if (currentPost.id) {
-          formData.append("id", currentPost.id);
-          await apiRequest.put("/blog", formData, {
-            headers: { "Content-Type": "multipart/form-data" },
-          });
-          toast.success("Blog post updated");
-        } else {
-          await apiRequest.post("/blog", formData, {
-            headers: { "Content-Type": "multipart/form-data" },
-          });
-          toast.success("Blog post created");
-        }
-        closeModal();
-        // Refresh posts
-        const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-          search ? `&search=${encodeURIComponent(search)}` : ""
-        }`;
-        const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-        if (blogResponse.data.success) {
-          setPosts(blogResponse.data.data);
-          setPagination(blogResponse.data.pagination);
-        }
-      } catch (error) {
-        toast.error(
-          `Failed to ${currentPost.id ? "update" : "create"} blog post`
-        );
+  const handleConfirmSave = async () => {
+    setConfirmModalVisible(false);
+    const values = form.getFieldsValue();
+    try {
+      const formData = new FormData();
+      formData.append("title", values.title);
+      formData.append("slug", values.slug);
+      formData.append("shortDescription", values.shortDescription);
+      formData.append("longDescription", values.longDescription);
+      if (values.image[0]?.originFileObj)
+        formData.append("image", values.image[0].originFileObj);
+      formData.append("category", values.category);
+      formData.append("location", values.location);
+      formData.append("isFeatured", values.isFeatured);
+      formData.append("authorName", values.authorName);
+      if (values.authorImage[0]?.originFileObj)
+        formData.append("authorImage", values.authorImage[0].originFileObj);
+
+      if (values.id) {
+        await apiRequest.put(`/blog/${values.id}`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        message.success("Blog post updated successfully");
+      } else {
+        await apiRequest.post("/blog", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        message.success("Blog post created successfully");
       }
+      closeModal();
+      fetchData();
+    } catch (error) {
+      message.error(`Error ${values.id ? "updating" : "creating"} blog post`);
+      console.error(error);
     }
   };
 
   // Handle delete
   const handleDelete = async (id) => {
-    let ids = id ? [...selectedPosts, id] : selectedPosts;
+    setConfirmModalVisible(true);
+    setSelectedPosts(id ? [id] : selectedPosts);
+  };
 
-    const confirm = await Swal.fire({
-      title: "Delete blog post?",
-      text: "This action cannot be undone.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Yes, delete",
-    });
-    if (confirm.isConfirmed) {
-      try {
-        await apiRequest.delete("/blog/delete", {
-          data: ids,
-        });
-        toast.success("Blog post deleted");
-        // Refresh posts
-        const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-          search ? "&" + encodeURIComponent(search) : ""
-        }`;
-        const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-        if (blogResponse.data.success) {
-          setPosts(blogResponse.data.data);
-          setPagination(blogResponse.data.pagination);
-        }
-        setSelectedPosts(selectedPosts.filter((postId) => postId !== id));
-      } catch (error) {
-        toast.error("Failed to delete blog post");
-      }
+  const handleConfirmDelete = async () => {
+    setConfirmModalVisible(false);
+    try {
+      await apiRequest.delete("/blog/delete", {
+        data: selectedPosts,
+      });
+      message.success("Blog post deleted successfully");
+      fetchData();
+      setSelectedPosts([]);
+    } catch (error) {
+      message.error("Error deleting blog post");
+      console.error(error);
     }
   };
 
-  // // Handle bulk delete
-  // const handleBulkDelete = async () => {
-  //   if (!selectedPosts.length) return;
-  //   const confirm = await Swal.fire({
-  //     title: `Delete ${selectedPosts.length} blog posts?`,
-  //     text: "This action cannot be undone.",
-  //     icon: "warning",
-  //     showCancelButton: true,
-  //     confirmButtonText: "Yes, delete",
-  //   });
-  //   if (confirm.isConfirmed) {
-  //     try {
-  //       await Promise.all(
-  //         selectedPosts.map((id) =>
-  //           apiRequest.delete("/blog", { data: { id } })
-  //         )
-  //       );
-  //       toast.success("Blog posts deleted");
-  //       // Refresh posts
-  //       const query = `/blog?page=${pagination.page}&limit=${pagination.limit}${
-  //         search ? `&search=${encodeURIComponent(search)}` : ""
-  //       }`;
-  //       const [blogResponse] = await Promise.all([apiRequest.get(query)]);
-  //       if (blogResponse.data.success) {
-  //         setPosts(blogResponse.data.data);
-  //         setPagination(blogResponse.data.pagination);
-  //       }
-  //       setSelectedPosts([]);
-  //     } catch (error) {
-  //       toast.error("Failed to delete blog posts");
-  //     }
-  //   }
-  // };
-
   // Row selection
-  const handleSelectAll = (checked) => {
-    setSelectedPosts(checked ? posts.map((post) => post.id) : []);
+  const rowSelection = {
+    selectedRowKeys: selectedPosts,
+    onChange: (selectedRowKeys) => setSelectedPosts(selectedRowKeys),
+    getCheckboxProps: (record) => ({
+      disabled: !record.id,
+    }),
   };
 
-  const handleSelectOne = (id, checked) => {
-    setSelectedPosts(
-      checked
-        ? [...selectedPosts, id]
-        : selectedPosts.filter((postId) => postId !== id)
+  // Table columns
+  const columns = [
+    {
+      title: "SL",
+      dataIndex: "id",
+      key: "id",
+      render: (text, record, index) => (
+        <span className="text-sm text-[#416577]">
+          {(pagination.page - 1) * pagination.limit + index + 1}
+        </span>
+      ),
+    },
+    {
+      title: "Image",
+      dataIndex: "image",
+      key: "image",
+      render: (image) => (
+        <img
+          src={image}
+          alt="Blog"
+          style={{ width: 50, height: 50, objectFit: "cover", borderRadius: 4 }}
+          className="text-sm text-[#416577]"
+        />
+      ),
+    },
+    {
+      title: "Title",
+      dataIndex: "title",
+      key: "title",
+      render: (text) => <span className="text-sm text-[#416577]">{text}</span>,
+    },
+    {
+      title: "Category",
+      dataIndex: "category",
+      key: "category",
+      render: (text) => <span className="text-sm text-[#416577]">{text}</span>,
+    },
+    {
+      title: "Author",
+      dataIndex: "authorName",
+      key: "authorName",
+      render: (text) => <span className="text-sm text-[#416577]">{text}</span>,
+    },
+    {
+      title: "Featured",
+      dataIndex: "isFeatured",
+      key: "isFeatured",
+      render: (text) => (
+        <span className="text-sm text-[#416577]">{text ? "Yes" : "No"}</span>
+      ),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (_, record) => (
+        <Space size="small">
+          <Button
+            type="text"
+            icon={<Pencil size={16} className="text-[#E1C521]" />}
+            onClick={() => openModal(record)}
+            className="hover:text-[#E1C521]/80"
+          />
+          <Button
+            type="text"
+            icon={<Trash size={16} className="text-[#FF4D4F]" />}
+            onClick={() => handleDelete(record.id)}
+            className="hover:text-[#FF4D4F]/80"
+          />
+        </Space>
+      ),
+    },
+  ];
+
+  // Pagination handler
+  const handlePageChange = (page, pageSize) => {
+    setPagination((prev) => ({ ...prev, page, limit: pageSize }));
+  };
+
+  // Render content
+  const renderContent = () => {
+    if (isDataLoading) {
+      return (
+        <Card className="flex justify-center items-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        </Card>
+      );
+    }
+    if (error) {
+      return <Alert message={error} type="error" showIcon className="m-4" />;
+    }
+    return (
+      <>
+        <Card bordered={false} className="shadow-sm">
+          <div className="px-3 py-3">
+            <h3 className="text-base font-medium text-[#416577]">Blog Posts</h3>
+          </div>
+          <Table
+            columns={columns}
+            dataSource={posts}
+            rowKey="id"
+            rowSelection={rowSelection}
+            pagination={false}
+            size="small"
+            bordered
+            className="border-[#416577]/20"
+          />
+        </Card>
+        <Card bordered={false} className="shadow-sm">
+          <div className="flex justify-between items-center">
+            <Space>
+              <span className="text-sm text-[#416577]/60">Show</span>
+              <Select
+                value={pagination.limit}
+                onChange={(value) => handlePageChange(1, value)}
+                size="small"
+                style={{ width: 80 }}
+              >
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <Option key={size} value={size}>
+                    {size}
+                  </Option>
+                ))}
+              </Select>
+              <span className="text-sm text-[#416577]/60">entries</span>
+            </Space>
+            <Pagination
+              current={pagination.page}
+              pageSize={pagination.limit}
+              total={pagination.total}
+              onChange={handlePageChange}
+              showSizeChanger={false}
+              size="small"
+              showTotal={(total, range) =>
+                `Page ${range[0]}-${range[1]} of ${total}`
+              }
+              style={{ color: "#416577" }}
+            />
+          </div>
+        </Card>
+      </>
     );
   };
 
-  // Pagination controls
-  const handlePageChange = (newPage) => {
-    setPagination((prev) => ({ ...prev, page: newPage }));
+  // Location Autocomplete
+  const {
+    value: locationValue,
+    setValue: setLocationValue,
+    suggestions: { data },
+    clearSuggestions,
+  } = usePlacesAutocomplete({
+    requestOptions: {
+      componentRestrictions: { country: "ch" }, // Optional: Restrict to a country
+      types: ["address"], // Optional: Restrict to address types
+    },
+    debounce: 300,
+  });
+
+  const handleLocationSelect = async (selectedValue) => {
+    setLocationValue(selectedValue, false);
+    clearSuggestions();
+    try {
+      const results = await getGeocode({ address: selectedValue });
+      const { lat, lng } = await getLatLng(results[0]);
+      form.setFieldsValue({
+        location: `${selectedValue} (Lat: ${lat}, Lng: ${lng})`,
+      });
+    } catch (error) {
+      message.error("Error fetching location details");
+      console.error(error);
+    }
   };
-
-  const handlePageSizeChange = (newLimit) => {
-    setPagination((prev) => ({ ...prev, limit: newLimit, page: 1 }));
-  };
-
-  const totalPages = Math.ceil(pagination.total / pagination.limit);
-  const currentPage = pagination.page;
-
-  // Handle search
-  const handleSearch = (e) => {
-    setSearch(e.target.value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  };
-
-  // Table row
-  const renderRow = (post) => (
-    <tr key={post.id} className="hover:bg-gray-50">
-      <td className="px-4 py-3 text-center">
-        <input
-          type="checkbox"
-          checked={selectedPosts.includes(post.id)}
-          onChange={(e) => handleSelectOne(post.id, e.target.checked)}
-          className="rounded border-gray-300"
-        />
-      </td>
-      <td className="px-4 py-3 flex items-center gap-2">
-        <img
-          src={post.image || `https://ui-avatars.com/api/?name=${post.title}`}
-          alt=""
-          className="h-8 w-8 rounded-full border"
-        />
-        <button
-          onClick={() => fetchPostDetails(post.slug)}
-          className="font-medium text-teal-600 hover:text-teal-800"
-        >
-          {post.title}
-        </button>
-      </td>
-      <td className="px-4 py-3">{post.category}</td>
-      <td className="px-4 py-3">{post.authorName}</td>
-      <td className="px-4 py-3">
-        <span
-          className={`px-2 py-1 rounded text-xs font-semibold ${
-            post.isFeatured
-              ? "bg-teal-100 text-teal-800"
-              : "bg-gray-100 text-gray-800"
-          }`}
-        >
-          {post.isFeatured ? "Featured" : "Standard"}
-        </span>
-      </td>
-      <td className="px-4 py-3">{post.views}</td>
-      <td className="px-4 py-3">
-        {new Date(post.createdAt).toLocaleDateString()}
-      </td>
-      <td className="px-4 py-3 flex gap-2">
-        <button
-          onClick={() => openModal(post)}
-          className="text-teal-600 hover:text-teal-800"
-          title="Edit"
-        >
-          <PencilIcon className="h-5 w-5" />
-        </button>
-        <button
-          onClick={() => handleDelete(post.id)}
-          className="text-red-600 hover:text-red-800"
-          title="Delete"
-        >
-          <TrashIcon className="h-5 w-5" />
-        </button>
-      </td>
-    </tr>
-  );
-
-  // Skeleton Loader
-  const SkeletonLoader = () => (
-    <>
-      {[...Array(5)].map((_, index) => (
-        <tr key={index} className="hover:bg-gray-50">
-          <td className="px-4 py-3 text-center">
-            <div className="animate-pulse bg-gray-200 rounded-md h-4 w-4 mx-auto"></div>
-          </td>
-          <td className="px-4 py-3 flex items-center gap-2">
-            <div className="animate-pulse bg-gray-200 united-full h-8 w-8"></div>
-            <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/2"></div>
-          </td>
-          <td className="px-4 py-3">
-            <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/3"></div>
-          </td>
-          <td className="px-4 py-3">
-            <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/3"></div>
-          </td>
-          <td className="px-4 py-3">
-            <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/4"></div>
-          </td>
-          <td className="px-4 py-3">
-            <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/4"></div>
-          </td>
-          <td className="px-4 py-3">
-            <div className="animate-pulse bg-gray-200 rounded-md h-4 w-1/3"></div>
-          </td>
-          <td className="px-4 py-3 flex gap-2">
-            <div className="animate-pulse bg-gray-200 rounded-md h-5 w-5"></div>
-            <div className="animate-pulse bg-gray-200 rounded-md h-5 w-5"></div>
-          </td>
-        </tr>
-      ))}
-    </>
-  );
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-100 min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-xl shadow-lg p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <DocumentTextIcon className="h-7 w-7 text-teal-600" />
-              <h2 className="text-3xl font-semibold text-teal-600">
-                Blog Management
-              </h2>
-            </div>
-            <button
-              onClick={() => openModal()}
-              className="mt-4 sm:mt-0 flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-500 text-white rounded-md hover:from-teal-700 hover:to-emerald-600 transition-all"
+    <div className="p-3 space-y-3">
+      <Card bordered={false} className="shadow-sm">
+        <Space>
+          <Button
+            type="primary"
+            onClick={fetchData}
+            loading={isDataLoading}
+            style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+          >
+            Refresh Blog Posts
+          </Button>
+          <Button type="default" onClick={() => openModal()}>
+            <Plus size={16} className="mr-1" /> Add New
+          </Button>
+          {selectedPosts.length > 0 && (
+            <Button type="default" danger onClick={() => handleDelete()}>
+              <Trash size={16} className="mr-1" /> Delete Selected (
+              {selectedPosts.length})
+            </Button>
+          )}
+          <Input
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPagination((prev) => ({ ...prev, page: 1 }));
+            }}
+            placeholder="Search posts..."
+            className="w-2/3 border-[#41657733] rounded-md focus:ring-[#4C924D] focus:border-[#4C924D]"
+            prefix={
+              <MagnifyingGlassIcon size={16} className="text-[#416577]/60" />
+            }
+          />
+        </Space>
+      </Card>
+      {renderContent()}
+      <Modal
+        title={form.getFieldValue("id") ? "Edit Blog Post" : "Create Blog Post"}
+        open={modalVisible}
+        onCancel={closeModal}
+        footer={null}
+        width={500}
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          size="small"
+          onFinish={handleSubmit}
+          className="space-y-4 p-4 "
+        >
+          <div className="grid grid-cols-2 gap-4">
+            <Form.Item
+              name="title"
+              label="Title"
+              rules={[{ required: true, message: "Please enter a title" }]}
             >
-              <PlusIcon className="h-5 w-5 mr-2" />
-              New Post
-            </button>
-          </div>
-
-          {/* Search and Bulk Actions */}
-          <div className="flex flex-col sm:flex-row gap-4 mb-4">
-            <div className="relative flex-1">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                value={search}
-                onChange={handleSearch}
-                placeholder="Search posts..."
-                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
-              />
-            </div>
-            {selectedPosts.length > 0 && (
-              <div className="flex-shrink-0">
-                <button
-                  onClick={() => handleDelete()}
-                  className="flex items-center px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 text-white rounded-md hover:from-red-700 hover:to-red-600 transition-all"
-                >
-                  <TrashIcon className="h-5 w-5 mr-1" />
-                  Delete Selected ({selectedPosts.length})
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="px-4 py-3 text-center">
-                    <input
-                      type="checkbox"
-                      checked={
-                        selectedPosts.length === posts.length &&
-                        posts.length > 0
-                      }
-                      onChange={(e) => handleSelectAll(e.target.checked)}
-                      className="rounded border-gray-300"
-                    />
-                  </th>
-                  <th className="px-4 py-3 text-left">Title</th>
-                  <th className="px-4 py-3 text-left">Category</th>
-                  <th className="px-4 py-3 text-left">Author</th>
-                  <th className="px-4 py-3 text-left">Featured</th>
-                  <th className="px-4 py-3 text-left">Views</th>
-                  <th className="px-4 py-3 text-left">Created</th>
-                  <th className="px-4 py-3 text-left">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isDataLoading ? (
-                  <SkeletonLoader />
-                ) : posts.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="text-center py-8 text-gray-600">
-                      No blog posts found.
-                    </td>
-                  </tr>
-                ) : (
-                  posts.map((post) => renderRow(post))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          <div className="flex flex-col sm:flex-row items-center justify-between mt-4 border-t pt-4">
-            <div className="text-sm text-gray-600">
-              Showing {posts.length} of {pagination.total} posts
-            </div>
-            <div className="flex items-center gap-4 mt-4 sm:mt-0">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Rows per page:</span>
-                <select
-                  value={pagination.limit}
-                  onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                  className="border border-gray-300 rounded px-2 py-1 text-sm"
-                >
-                  {PAGE_SIZE_OPTIONS.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex gap-1">
-                <button
-                  className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-                  disabled={currentPage === 1}
-                  onClick={() => handlePageChange(1)}
-                >
-                  First
-                </button>
-                <button
-                  className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-                  disabled={currentPage === 1}
-                  onClick={() => handlePageChange(currentPage - 1)}
-                >
-                  Prev
-                </button>
-                <button
-                  className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-                  disabled={currentPage === totalPages}
-                  onClick={() => handlePageChange(currentPage + 1)}
-                >
-                  Next
-                </button>
-                <button
-                  className="px-3 py-1 rounded border text-sm disabled:opacity-50"
-                  disabled={currentPage === totalPages}
-                  onClick={() => handlePageChange(totalPages)}
-                >
-                  Last
-                </button>
-              </div>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Create/Edit Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <h3 className="text-2xl font-semibold text-teal-600 mb-4">
-              {currentPost.id ? "Edit Blog Post" : "Create Blog Post"}
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Title *
-                </label>
-                <input
-                  type="text"
-                  value={currentPost.title}
-                  onChange={(e) => handleTitleChange(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  placeholder="Blog post title"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Slug
-                </label>
-                <input
-                  type="text"
-                  value={currentPost.slug}
-                  disabled
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2 bg-gray-100"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Short Description
-                </label>
-                <textarea
-                  value={currentPost.shortDescription}
-                  onChange={(e) =>
-                    setCurrentPost({
-                      ...currentPost,
-                      shortDescription: e.target.value,
-                    })
-                  }
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  placeholder="Brief summary"
-                  rows={3}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Long Description *
-                </label>
-                <ReactQuill
-                  value={currentPost.longDescription}
-                  onChange={(value) =>
-                    setCurrentPost({ ...currentPost, longDescription: value })
-                  }
-                  className="mt-1 min-h-[200px]"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Image *
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                />
-                {currentPost.image && (
-                  <img
-                    src={currentPost.image}
-                    alt="Preview"
-                    className="mt-2 w-full h-48 object-cover rounded-md"
-                  />
-                )}
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Category
-                </label>
-                <input
-                  type="text"
-                  value={currentPost.category}
-                  onChange={(e) =>
-                    setCurrentPost({ ...currentPost, category: e.target.value })
-                  }
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  placeholder="Category name"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Location
-                </label>
-                <input
-                  type="text"
-                  value={currentPost.location}
-                  onChange={(e) =>
-                    setCurrentPost({ ...currentPost, location: e.target.value })
-                  }
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  placeholder="Location"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={currentPost.isFeatured}
-                  onChange={(e) =>
-                    setCurrentPost({
-                      ...currentPost,
-                      isFeatured: e.target.checked,
-                    })
-                  }
-                  className="rounded border-gray-300"
-                />
-                <label className="text-sm font-medium text-gray-700">
-                  Featured Post
-                </label>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Author Name
-                </label>
-                <input
-                  type="text"
-                  value={currentPost.authorName}
-                  onChange={(e) =>
-                    setCurrentPost({
-                      ...currentPost,
-                      authorName: e.target.value,
-                    })
-                  }
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  placeholder="Author name"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Author Image *
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAuthorImageChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                />
-                {currentPost.authorImage && (
-                  <img
-                    src={currentPost.authorImage}
-                    alt="Author Preview"
-                    className="mt-2 w-24 h-24 object-cover rounded-full"
-                  />
-                )}
-              </div>
-            </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                onClick={closeModal}
-                className="flex items-center px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-500 text-white rounded-md hover:from-gray-700 hover:to-gray-600 transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                className="flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-500 text-white rounded-md hover:from-teal-700 hover:to-emerald-600 transition-all"
-              >
-                <CheckIcon className="h-5 w-5 mr-1" />
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Details Modal */}
-      {showDetailsModal && selectedPost && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-2xl font-semibold text-teal-600">
-                {selectedPost.title}
-              </h3>
-              <button
-                onClick={closeDetailsModal}
-                className="flex items-center px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-500 text-white rounded-md hover:from-gray-700 hover:to-gray-600 transition-all"
-              >
-                <ArrowLeftIcon className="h-5 w-5 mr-1" />
-                Back
-              </button>
-            </div>
-            <div className="space-y-4">
-              <img
-                src={selectedPost.image}
-                alt={selectedPost.title}
-                className="w-full h-64 object-cover rounded-md"
-              />
-              <div
-                className="prose"
-                dangerouslySetInnerHTML={{
-                  __html: selectedPost.longDescription,
+              <Input
+                onChange={(e) => {
+                  const slug = e.target.value
+                    .toLowerCase()
+                    .replace(/\s+/g, "-")
+                    .replace(/[^a-z0-9-]/g, "");
+                  form.setFieldsValue({ slug });
                 }}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600">
-                <p>
-                  <strong>Category:</strong> {selectedPost.category}
-                </p>
-                <p>
-                  <strong>Location:</strong> {selectedPost.location}
-                </p>
-                <p>
-                  <strong>Author:</strong> {selectedPost.authorName}
-                </p>
-                <p>
-                  <strong>Featured:</strong>{" "}
-                  {selectedPost.isFeatured ? "Yes" : "No"}
-                </p>
-                <p>
-                  <strong>Views:</strong> {selectedPost.views}
-                </p>
-                <p>
-                  <strong>Created:</strong>{" "}
-                  {new Date(selectedPost.createdAt).toLocaleString()}
-                </p>
-                <p>
-                  <strong>Updated:</strong>{" "}
-                  {new Date(selectedPost.updatedAt).toLocaleString()}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <img
-                  src={selectedPost.authorImage}
-                  alt={selectedPost.authorName}
-                  className="h-10 w-10 rounded-full border"
+            </Form.Item>
+            <Form.Item name="slug" label="Slug">
+              <Input disabled />
+            </Form.Item>
+          </div>
+          <Form.Item name="shortDescription" label="Short Description">
+            <TextArea rows={1} style={{ minHeight: 40 }} />
+          </Form.Item>
+          <Form.Item
+            name="longDescription"
+            label="Long Description"
+            rules={[
+              { required: true, message: "Please enter a long description" },
+            ]}
+          >
+            <ReactQuill className="min-h-[120px]" />
+          </Form.Item>
+          <Form.Item
+            name="image"
+            label="Image"
+            valuePropName="fileList"
+            getValueFromEvent={(e) => {
+              if (Array.isArray(e)) {
+                return e;
+              }
+              return e && e.fileList;
+            }}
+            rules={[{ required: true, message: "Please upload an image" }]}
+          >
+            <Upload
+              listType="picture-card"
+              showUploadList={{ showPreviewIcon: true, showRemoveIcon: true }}
+              customRequest={handleImageUpload}
+              maxCount={1}
+              beforeUpload={() => false}
+              onChange={(info) => {
+                form.setFieldValue("image", info.fileList);
+              }}
+            >
+              <UploadIcon size={16} className="text-[#416577]" />
+            </Upload>
+          </Form.Item>
+          <div className="grid grid-cols-2 gap-4">
+            <Form.Item name="category" label="Category">
+              <Input />
+            </Form.Item>
+            <Form.Item
+              name="location"
+              label="Location"
+              rules={[{ required: true, message: "Please select a location" }]}
+            >
+              {isLoaded ? (
+                <AutoComplete
+                  value={locationValue}
+                  options={data.map((suggestion) => ({
+                    value: suggestion.description,
+                  }))}
+                  onSelect={handleLocationSelect}
+                  onChange={(val) => setLocationValue(val)}
+                  placeholder="Search for a location"
+                  style={{ width: "100%" }}
                 />
-                <p className="text-sm text-gray-600">
-                  By {selectedPost.authorName}
-                </p>
-              </div>
-            </div>
+              ) : (
+                <Input placeholder="Loading location search..." disabled />
+              )}
+            </Form.Item>
+
+            <Form.Item name="authorName" label="Author Name">
+              <Input />
+            </Form.Item>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <Form.Item
+              name="isFeatured"
+              label="Featured Post"
+              valuePropName="checked"
+            >
+              <Checkbox />
+            </Form.Item>
+            <Form.Item
+              name="authorImage"
+              label="Author Image"
+              valuePropName="fileList"
+              getValueFromEvent={(e) => {
+                if (Array.isArray(e)) {
+                  return e;
+                }
+                return e && e.fileList;
+              }}
+              rules={[
+                { required: true, message: "Please upload an author image" },
+              ]}
+            >
+              <Upload
+                listType="picture-card"
+                showUploadList={{ showPreviewIcon: true, showRemoveIcon: true }}
+                customRequest={handleAuthorImageUpload}
+                maxCount={1}
+                beforeUpload={() => false}
+                onChange={(info) => {
+                  form.setFieldValue("authorImage", info.fileList);
+                }}
+              >
+                <UploadIcon size={16} className="text-[#416577]" />
+              </Upload>
+            </Form.Item>
+          </div>
+
+          <div className="flex justify-end ">
+            <Form.Item>
+              <Space size="small">
+                <Button onClick={closeModal}>Cancel</Button>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+                >
+                  {form.getFieldValue("id") ? "Update" : "Create"}
+                </Button>
+              </Space>
+            </Form.Item>
+          </div>
+        </Form>
+      </Modal>
+      <Modal
+        title={selectedPost?.title}
+        open={detailsModalVisible}
+        onCancel={() => setDetailsModalVisible(false)}
+        footer={null}
+        width={800}
+      >
+        <div className="space-y-3">
+          <img
+            src={selectedPost?.image}
+            alt={selectedPost?.title}
+            className="w-full h-56 object-cover rounded-md"
+          />
+          <div
+            className="prose"
+            dangerouslySetInnerHTML={{ __html: selectedPost?.longDescription }}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-[#416577]/60">
+            <p>
+              <strong>Category:</strong> {selectedPost?.category}
+            </p>
+            <p>
+              <strong>Location:</strong> {selectedPost?.location}
+            </p>
+            <p>
+              <strong>Author:</strong> {selectedPost?.authorName}
+            </p>
+            <p>
+              <strong>Featured:</strong>{" "}
+              {selectedPost?.isFeatured ? "Yes" : "No"}
+            </p>
+            <p>
+              <strong>Views:</strong> {selectedPost?.views}
+            </p>
+            <p>
+              <strong>Created:</strong>{" "}
+              {new Date(selectedPost?.createdAt).toLocaleString()}
+            </p>
+            <p>
+              <strong>Updated:</strong>{" "}
+              {new Date(selectedPost?.updatedAt).toLocaleString()}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <img
+              src={selectedPost?.authorImage}
+              alt={selectedPost?.authorName}
+              className="h-8 w-8 rounded-full border"
+            />
+            <p className="text-sm text-[#416577]/60">
+              By {selectedPost?.authorName}
+            </p>
           </div>
         </div>
-      )}
+      </Modal>
+      <Modal
+        title="Confirmation"
+        open={confirmModalVisible}
+        onOk={
+          selectedPosts.length > 0 ? handleConfirmDelete : handleConfirmSave
+        }
+        onCancel={() => setConfirmModalVisible(false)}
+        okText="Yes"
+        cancelText="No"
+        okButtonProps={{
+          style: { backgroundColor: "#4C924D", borderColor: "#4C924D" },
+        }}
+        cancelButtonProps={{
+          style: { backgroundColor: "#fff", borderColor: "#d9d9d9" },
+        }}
+      >
+        <p>
+          {selectedPosts.length > 0
+            ? "Are you sure you want to delete selected blog posts?"
+            : form.getFieldValue("id")
+            ? "Are you sure you want to update this blog post?"
+            : "Are you sure you want to create this blog post?"}
+        </p>
+      </Modal>
     </div>
   );
 };

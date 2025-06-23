@@ -745,7 +745,6 @@ import {
   HomeOutlined as BackHomeOutlined,
   BarChartOutlined,
   DollarCircleFilled,
-  FileTextOutlined,
   HomeOutlined,
   LogoutOutlined,
   MailOutlined,
@@ -783,7 +782,7 @@ const AdminLayout = () => {
   const { currentUser, logout } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
-  const [collapsed, setCollapsed] = useState(true); // Default to collapsed on mobile
+  const [collapsed, setCollapsed] = useState(false); // Default to collapsed on mobile
   const {
     token: { colorBgContainer },
   } = antdTheme.useToken();
@@ -890,11 +889,11 @@ const AdminLayout = () => {
       icon: <ShoppingOutlined />,
       label: <Link to="/admin/marketanalysis">Market Analysis</Link>,
     },
-    {
-      key: "/admin/blogmanagement",
-      icon: <FileTextOutlined />,
-      label: <Link to="/admin/blogmanagement">Blog Management</Link>,
-    },
+    // {
+    //   key: "/admin/blogmanagement",
+    //   icon: <FileTextOutlined />,
+    //   label: <Link to="/admin/blogmanagement">Blog Management</Link>,
+    // },
     {
       key: "/admin/subscription_packages",
       icon: <GoPackage />,
@@ -904,7 +903,7 @@ const AdminLayout = () => {
     },
     {
       key: "/admin/cmsmenu",
-      icon: <List />,
+      icon: <List size={15} />,
       label: <Link to="/admin/cmsmenu">CMS Menu</Link>,
     },
   ];
@@ -958,7 +957,7 @@ const AdminLayout = () => {
             </div>
           )}
         </div>
-        <div className="h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900">
+        <div className="h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900  pb-28">
           <Menu
             mode="inline"
             selectedKeys={[location.pathname]}
@@ -1072,7 +1071,7 @@ const AdminLayout = () => {
               </div>
             </div>
           </div>
-          <div className="h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900">
+          <div className="h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 pb-28">
             <Menu
               mode="inline"
               selectedKeys={[location.pathname]}
