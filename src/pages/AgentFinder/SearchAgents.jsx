@@ -421,6 +421,7 @@ import {
   Typography,
   Empty,
   message,
+  Pagination,
 } from "antd";
 import { SearchOutlined, MailOutlined } from "@ant-design/icons";
 import apiRequest from "../../lib/apiRequest";
@@ -434,10 +435,17 @@ const { Title, Text } = Typography;
 
 const SearchAgents = () => {
   const [form] = Form.useForm();
+  const [currentPage, setCurrentPage] = useState(1);
+  const limit = 6;
+  const page = currentPage;
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const { agentsByRole, isLoading } = useGetAgents({
-    role: "agent_broker",
-  });
+  const { agentsByRole, isLoading, pagination } = useGetAgents(
+    {
+      role: "agent_broker",
+    },
+    limit,
+    page
+  );
   const [agents2, setAgents2] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -689,128 +697,141 @@ const SearchAgents = () => {
           {agents.length === 0 ? (
             <Empty description="No agents found" />
           ) : (
-            <Row gutter={[12, 12]}>
-              {agents.map((agent) => (
-                <Col xs={24} md={12} lg={8} key={agent.id}>
-                  <Link to={`/find-agent/${agent.id}`}>
-                    <Card
-                      hoverable
-                      cover={
-                        <img
-                          alt={agent.name}
-                          src={agent.image}
-                          style={{ height: 120, objectFit: "cover" }}
-                        />
-                      }
-                      actions={[
-                        <Button
-                          type="primary"
-                          href={`mailto:${agent.contactInfo.email}`}
-                          target="_blank"
-                          key="contact"
-                          className="!w-[75%] !text-white"
-                        >
-                          <span className="flex items-center justify-center gap-1 pt-1">
-                            <MailOutlined />
-                            Contact
-                          </span>
-                        </Button>,
-                        <AgentReview targetUserId={agent.id} key={"review"} />,
-                      ]}
-                      bodyStyle={{ padding: 12 }}
-                    >
-                      <Card.Meta
-                        title={
-                          <Title level={5} style={{ marginBottom: 4 }}>
-                            {agent.name}
-                          </Title>
+            <>
+              <Row gutter={[12, 12]}>
+                {agents.map((agent) => (
+                  <Col xs={24} md={12} lg={8} key={agent.id}>
+                    <Link to={`/find-agent/${agent.id}`}>
+                      <Card
+                        hoverable
+                        cover={
+                          <img
+                            alt={agent.name}
+                            src={
+                              agent.image || "/User-Profile-PNG-Free-Image.png"
+                            }
+                            style={{ height: 120, objectFit: "cover" }}
+                          />
                         }
-                        description={
-                          <>
-                            <Text type="secondary">
-                              {agent.brokerage || "N/A"}
-                            </Text>
-                            <div style={{ marginTop: 4 }}>
-                              <Rate
-                                disabled
-                                defaultValue={agent.rating}
-                                allowHalf
-                                style={{ fontSize: 14 }}
-                              />
+                        actions={[
+                          <Button
+                            type="primary"
+                            onClick={(e) => e.stopPropagation()}
+                            href={`mailto:${agent.contactInfo.email}`}
+                            target="_blank"
+                            key="contact"
+                            className="!w-[35%] !text-white"
+                          >
+                            <span className="flex items-center justify-center gap-1 pt-1">
+                              <MailOutlined />
+                              Contact
+                            </span>
+                          </Button>,
+                        ]}
+                        bodyStyle={{ padding: 12 }}
+                      >
+                        <Card.Meta
+                          title={
+                            <Title level={5} style={{ marginBottom: 4 }}>
+                              {agent.name}
+                            </Title>
+                          }
+                          description={
+                            <>
                               <Text type="secondary">
-                                {" "}
-                                (
-                                {parseInt(agent.reviews) - 2
-                                  ? `${agent.reviews} review`
-                                  : `${agent.reviews} reviews`}{" "}
-                                )
+                                {agent.brokerage || "N/A"}
                               </Text>
-                            </div>
-                            <Text
-                              style={{
-                                display: "block",
-                                marginTop: 4,
-                                fontSize: 12,
-                              }}
-                            >
-                              {agent.recentActivity || "No recent activity"}
-                            </Text>
-                            <div style={{ marginTop: 4 }}>
-                              <Text strong style={{ fontSize: 12 }}>
-                                Specialties:
-                              </Text>
-                              <div
+                              <div style={{ marginTop: 4 }}>
+                                <Rate
+                                  disabled
+                                  defaultValue={agent.rating}
+                                  allowHalf
+                                  style={{ fontSize: 14 }}
+                                />
+                                <Text type="secondary">
+                                  {" "}
+                                  (
+                                  {parseInt(agent.reviews) - 2
+                                    ? `${agent.reviews} review`
+                                    : `${agent.reviews} reviews`}{" "}
+                                  )
+                                </Text>
+                              </div>
+                              <Text
                                 style={{
-                                  display: "flex",
-                                  flexWrap: "wrap",
-                                  gap: 4,
-                                  marginTop: 2,
+                                  display: "block",
+                                  marginTop: 4,
+                                  fontSize: 12,
                                 }}
                               >
-                                {agent.specialties.length ? (
-                                  agent.specialties.map((specialty) => (
-                                    <Tag
-                                      color="blue"
-                                      key={specialty}
-                                      style={{ fontSize: 10 }}
-                                    >
-                                      {specialty}
-                                    </Tag>
-                                  ))
-                                ) : (
-                                  <Text style={{ fontSize: 10 }}>None</Text>
-                                )}
+                                {agent.recentActivity || "No recent activity"}
+                              </Text>
+                              <div style={{ marginTop: 4 }}>
+                                <Text strong style={{ fontSize: 12 }}>
+                                  Specialties:
+                                </Text>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    gap: 4,
+                                    marginTop: 2,
+                                  }}
+                                >
+                                  {agent.specialties.length ? (
+                                    agent.specialties.map((specialty) => (
+                                      <Tag
+                                        color="blue"
+                                        key={specialty}
+                                        style={{ fontSize: 10 }}
+                                      >
+                                        {specialty}
+                                      </Tag>
+                                    ))
+                                  ) : (
+                                    <Text style={{ fontSize: 10 }}>None</Text>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                            <Text
-                              style={{
-                                display: "block",
-                                marginTop: 4,
-                                fontSize: 12,
-                              }}
-                            >
-                              <strong>Languages:</strong>{" "}
-                              {agent.languages.length
-                                ? agent.languages.join(", ")
-                                : "None"}
-                            </Text>
-                            <Text
-                              style={{
-                                display: "block",
-                                marginTop: 2,
-                                fontSize: 12,
-                              }}
-                            >
-                              <strong>City:</strong> {agent.city}
-                            </Text>
-                          </>
-                        }
-                      />
-                    </Card>
-                  </Link>
-                </Col>
-              ))}
-            </Row>
+                              <Text
+                                style={{
+                                  display: "block",
+                                  marginTop: 4,
+                                  fontSize: 12,
+                                }}
+                              >
+                                <strong>Languages:</strong>{" "}
+                                {agent.languages.length
+                                  ? agent.languages.join(", ")
+                                  : "None"}
+                              </Text>
+                              <Text
+                                style={{
+                                  display: "block",
+                                  marginTop: 2,
+                                  fontSize: 12,
+                                }}
+                              >
+                                <strong>City:</strong> {agent.city}
+                              </Text>
+                            </>
+                          }
+                        />
+                      </Card>
+                    </Link>
+                  </Col>
+                ))}
+              </Row>
+              <div className="mt-6 flex justify-center">
+                <Pagination
+                  current={currentPage}
+                  pageSize={limit}
+                  total={pagination?.total || 0}
+                  onChange={(page) => setCurrentPage(page)}
+                  showSizeChanger={false}
+                />
+              </div>
+            </>
           )}
         </div>
       )}

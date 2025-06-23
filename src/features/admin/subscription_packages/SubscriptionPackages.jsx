@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
 import {
-  Badge,
   Button,
   Card,
   Col,
@@ -17,6 +16,7 @@ import {
 import { CheckCircle } from "lucide-react";
 import apiRequest from "../../../lib/apiRequest";
 import { AuthContext } from "../../../context/AuthContext";
+import CreatePackageModal from "./CreatePackageModal";
 
 const { Title, Text } = Typography;
 
@@ -88,11 +88,57 @@ const SubscriptionPackages = () => {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="max-w-[1400px] mx-auto sm:p-4">
+        <div className="flex justify-between items-center flex-wrap">
+          <Title
+            level={3}
+            className="!text-xl sm:!text-2xl md:!text-3xl font-semibold mb-6"
+          >
+            Admin Subscription Packages
+          </Title>
+          <Button disabled>Loading...</Button>
+        </div>
+        <Row gutter={[24, 24]}>
+          {[1, 2, 3].map((n) => (
+            <Col xs={24} sm={12} lg={8} key={n}>
+              <Card className="h-full animate-pulse">
+                <div className="h-6 bg-gray-200 rounded w-3/4 mb-3"></div>
+                <div className="h-4 bg-gray-200 rounded w-1/2 mb-5"></div>
+                <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
+                <Divider />
+                <div className="space-y-2">
+                  {[...Array(3)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-4 bg-gray-200 rounded w-full"
+                    ></div>
+                  ))}
+                </div>
+                <div className="mt-4 h-6 bg-gray-200 rounded w-24"></div>
+                {isAdmin && (
+                  <div className="mt-4 h-8 bg-gray-300 rounded"></div>
+                )}
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-[1400px] mx-auto p-4">
-      <Title level={3} style={{ marginBottom: 24 }}>
-        Admin Subscription Packages
-      </Title>
+    <div className="max-w-[1400px] mx-auto sm:p-4">
+      <div className="flex justify-between items-center flex-wrap mb-3">
+        <Title
+          level={3}
+          className="!text-xl sm:!text-2xl md:!text-3xl  font-semibold mb-6"
+        >
+          Admin Subscription Packages
+        </Title>
+        <CreatePackageModal fetchPackages={fetchPackages} />
+      </div>
       <Row gutter={[24, 24]}>
         {apiPackages.map((pkg) => (
           <Col xs={24} sm={12} lg={8} key={pkg.id}>

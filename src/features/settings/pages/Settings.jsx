@@ -2891,6 +2891,7 @@ import {
   Input,
   List,
   message,
+  Pagination,
   Row,
   Skeleton,
   Space,
@@ -3083,7 +3084,11 @@ const Settings = () => {
   );
 
   const renderDevicesTab = () => {
-    const { sessions, isLoading } = useGetUserSessions();
+    const [currentPage, setCurrentPage] = useState(1);
+    const limit = 5;
+    const page = currentPage;
+
+    const { sessions, isLoading, pagination } = useGetUserSessions(limit, page);
 
     if (isLoading) {
       return (
@@ -3132,6 +3137,15 @@ const Settings = () => {
             </List.Item>
           )}
         />
+        <div className="flex justify-end mt-4">
+          <Pagination
+            current={currentPage}
+            pageSize={limit}
+            total={pagination?.total || 0}
+            onChange={(page) => setCurrentPage(page)}
+            showSizeChanger={false}
+          />
+        </div>
       </Card>
     );
   };
