@@ -76,7 +76,7 @@ const UserSessions = () => {
     if (result.isConfirmed) {
       try {
         setLoading(true);
-        await apiRequest.delete(`/sessions/${sessionId}`);
+        await apiRequest.delete(`/admin/session/${sessionId}`);
         setSessions(
           sessions.map((session) =>
             session.id === sessionId ? { ...session, isActive: false } : session

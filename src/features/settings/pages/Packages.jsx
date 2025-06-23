@@ -451,17 +451,17 @@ const Packages = () => {
                       type="secondary"
                       style={{ fontSize: 12, display: "block", marginTop: 4 }}
                     >
-                      Amount: {activeSubscription.currency.toUpperCase()}{" "}
-                      {activeSubscription.amount} • Method:{" "}
-                      {activeSubscription.paymentMethod
-                        .charAt(0)
-                        .toUpperCase() +
+                      Amount: {activeSubscription?.currency?.toUpperCase()}{" "}
+                      {activeSubscription?.amount} • Method:{" "}
+                      {activeSubscription?.paymentMethod
+                        ?.charAt(0)
+                        ?.toUpperCase() +
                         activeSubscription.paymentMethod.slice(1)}{" "}
                       • Status:{" "}
-                      {activeSubscription.transactionStatus
-                        .charAt(0)
-                        .toUpperCase() +
-                        activeSubscription.transactionStatus.slice(1)}
+                      {activeSubscription?.transactionStatus
+                        ?.charAt(0)
+                        ?.toUpperCase() +
+                        activeSubscription?.transactionStatus?.slice(1)}
                     </Text>
                     {activeSubscription.invoiceUrl && (
                       <Text

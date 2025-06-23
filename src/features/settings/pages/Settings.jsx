@@ -3186,7 +3186,7 @@ const Settings = () => {
         key: "status",
         render: (status) => (
           <Tag color={status === "approved" ? "green" : "red"}>
-            {status.toUpperCase()}
+            {status?.toUpperCase()}
           </Tag>
         ),
       },
