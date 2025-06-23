@@ -21,15 +21,16 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  console.log(currentUser);
-
   const handleLogout = async () => {
     try {
-      await apiRequest.post("/auth/logout");
-      logout();
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      navigate("/");
+      const email = currentUser.email;
+      const res = await apiRequest.post("authentication/logout", { email });
+      if (res.data.success) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+        window.location.reload();
+      }
     } catch (error) {
       console.error("Logout error:", error);
       logout();
@@ -355,12 +356,14 @@ const Navbar = () => {
                   </div>
                 </Dropdown>
               ) : (
-                <Button
-                  type="primary"
-                  className="px-3 sm:px-4 lg:px-6 py-1.5 text-sm font-semibold text-white bg-[#1e498c] hover:bg-[#1e498c]/90 rounded-md transition duration-150 ease-in-out h-auto"
-                >
-                  <Link to="/login">Sign in</Link>
-                </Button>
+                <Link to="/login">
+                  <Button
+                    type="primary"
+                    className="px-3 sm:px-4 lg:px-6 py-1.5 text-sm font-semibold text-white bg-[#1e498c] hover:bg-[#1e498c]/90 rounded-md transition duration-150 ease-in-out h-auto"
+                  >
+                    Sign in
+                  </Button>
+                </Link>
               )}
 
               {/* Mobile menu button */}

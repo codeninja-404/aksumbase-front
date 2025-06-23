@@ -7,23 +7,19 @@ import PropertyCard from "../../components/PropertyCard";
 const { Title, Text } = Typography;
 
 const AgentDetails = () => {
-  const { id: agentId } = useParams(); // ✅ GET ID FROM URL
+  const { id: agentId } = useParams();
   const [agent, setAgent] = useState(null);
-  const [properties, setProperties] = useState([]);
+  const [properties, setProperties] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAgentDetails = async () => {
       try {
         setLoading(true);
-        const [agentRes, propertyRes] = await Promise.all([
-          apiRequest.get(`/user/${agentId}`),
-          apiRequest.get(`/property/by-agent/${agentId}`),
-        ]);
+        const agentRes = await apiRequest.get(`user/user-profile/${agentId}`);
 
         if (agentRes.data.success) setAgent(agentRes.data.data);
-        if (propertyRes.data.success)
-          setProperties(propertyRes.data.data || []);
+        setProperties(agentRes.data.data.listingProperties);
       } catch (err) {
         console.error("Error fetching agent details:", err);
       } finally {
@@ -41,6 +37,8 @@ const AgentDetails = () => {
       </div>
     );
   }
+
+  console.log(properties);
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-4">
@@ -82,7 +80,7 @@ const AgentDetails = () => {
         <Col xs={24} md={16}>
           <Title level={4}>Agent's Properties</Title>
           <Row gutter={[16, 16]}>
-            {properties.length > 0 ? (
+            {properties?.length > 0 ? (
               properties.map((property) => (
                 <Col xs={24} sm={12} key={property.id}>
                   <PropertyCard property={property} />

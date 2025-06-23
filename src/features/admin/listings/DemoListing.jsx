@@ -79,7 +79,7 @@ const DemoListing = () => {
                 htmlFor={key}
                 className="block text-sm font-medium text-gray-700"
               >
-                {key.charAt(0).toUpperCase() + key.slice(1)}
+                {key.charAt(0)?.toUpperCase() + key.slice(1)}
               </label>
               <select
                 id={key}
