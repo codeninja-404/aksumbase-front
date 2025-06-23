@@ -37,6 +37,8 @@ import ProtectedRoute from "./ProtectedRoute";
 import UserSessions from "../features/admin/usersSessions/UsersSessions";
 import AgentDetails from "../pages/AgentFinder/AgentDetails";
 import SubscriptionPackages from "../features/admin/subscription_packages/SubscriptionPackages";
+import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
+import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -361,10 +363,26 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/renew-role-payment-success",
+    element: (
+      <SuspenseWrapper>
+        <RoleRenewPaymentSucces />
+      </SuspenseWrapper>
+    ),
+  },
+  {
     path: "/payment-cancelled",
     element: (
       <SuspenseWrapper>
         <RolePaymentCancelled />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/renew-role-payment-cancelled",
+    element: (
+      <SuspenseWrapper>
+        <RoleRenewPaymentCancelled />
       </SuspenseWrapper>
     ),
   },
