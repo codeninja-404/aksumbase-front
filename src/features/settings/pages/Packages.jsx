@@ -19,6 +19,7 @@ import { CheckCircle, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import apiRequest from "../../../lib/apiRequest";
 import { AuthContext } from "../../../context/AuthContext";
+import { use } from "react";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -58,6 +59,7 @@ const Packages = () => {
   const [isPlansLoading, setIsPlansLoading] = useState(false);
   const [error, setError] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [modalRenewVisible, setModalRenewVisible] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [form] = Form.useForm();
@@ -105,13 +107,12 @@ const Packages = () => {
 
   // Map active subscription
   const activeSubscription =
-    apiPackages?.userPurchase?.isActive &&
-    apiPackages?.userPurchase?.rolePackageId
+    apiPackages?.userPurchase && apiPackages?.userPurchase?.rolePackageId
       ? {
           id: apiPackages.userPurchase.id,
           packageId: apiPackages.userPurchase.rolePackageId,
           type: "subscription",
-          status: "active",
+
           startDate: apiPackages.userPurchase.startDate,
           endDate: apiPackages.userPurchase.endDate,
           amount: apiPackages.userPurchase.transaction?.amount,
@@ -178,6 +179,48 @@ const Packages = () => {
       type: "advertisement",
     },
   ];
+
+  const openRenewPurchaseModal = (pkg) => {
+    if (!currentUser || !currentUser.id) {
+      antdMessage.error("Please log in to make a purchase.");
+      navigate("/login");
+      return;
+    }
+    setSelectedPackage(pkg);
+    setModalRenewVisible(true);
+  };
+
+  const handleRenewModalOk = async () => {
+    setIsPurchasing(true);
+    try {
+      const formData = new FormData();
+      formData.append("rolePackageId", selectedPackage.id);
+
+      const res = await apiRequest.post(
+        "/user/role-renew-purchase-intent",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (res.data.success) {
+        window.location.href = res.data.url;
+        antdMessage.success("Redirecting to payment...");
+        setModalVisible(false);
+        setSelectedPackage(null);
+        form.resetFields();
+      }
+    } catch (error) {
+      console.error("Purchase error:", error);
+      antdMessage.error(
+        error?.response?.data?.error?.toString() ||
+          "Failed to complete the purchase. Please try again."
+      );
+    } finally {
+      setIsPurchasing(false);
+    }
+  };
 
   const openPurchaseModal = (pkg) => {
     if (!currentUser || !currentUser.id) {
@@ -447,7 +490,7 @@ const Packages = () => {
                       Expires:{" "}
                       {activeSubscription.endDate?.split("T")[0] || "N/A"}
                     </Text>
-                    <Text
+                    {/* <Text
                       type="secondary"
                       style={{ fontSize: 12, display: "block", marginTop: 4 }}
                     >
@@ -456,13 +499,8 @@ const Packages = () => {
                       {activeSubscription?.paymentMethod
                         ?.charAt(0)
                         ?.toUpperCase() +
-                        activeSubscription.paymentMethod.slice(1)}{" "}
-                      • Status:{" "}
-                      {activeSubscription?.transactionStatus
-                        ?.charAt(0)
-                        ?.toUpperCase() +
-                        activeSubscription?.transactionStatus?.slice(1)}
-                    </Text>
+                        activeSubscription.paymentMethod?.slice(1)}{" "}
+                    </Text> */}
                     {activeSubscription.invoiceUrl && (
                       <Text
                         type="secondary"
@@ -481,7 +519,7 @@ const Packages = () => {
                       <Button
                         type="primary"
                         size="small"
-                        onClick={() => openPurchaseModal(activePackage)}
+                        onClick={() => openRenewPurchaseModal(activePackage)}
                         style={{ marginTop: 8 }}
                       >
                         Renew Subscription
@@ -578,6 +616,36 @@ const Packages = () => {
             Confirm your purchase of <strong>{selectedPackage?.name}</strong>{" "}
             for <strong>${selectedPackage?.price?.toFixed(2)}</strong>
             {selectedPackage?.type === "advertisement" ? " / 7 days" : " / mo"}.
+          </Paragraph>
+          <Paragraph style={{ fontSize: 14, color: "#595959" }}>
+            You'll be redirected to our secure payment processor to complete the
+            transaction.
+          </Paragraph>
+        </div>
+      </Modal>
+      {/* Renew Purchase modal */}
+      <Modal
+        title={`Renew ${selectedPackage?.name || ""}`}
+        open={modalRenewVisible}
+        onOk={handleRenewModalOk}
+        onCancel={() => {
+          setModalRenewVisible(false);
+          form.resetFields();
+          setSelectedPackage(null);
+        }}
+        okText="Proceed to Payment"
+        cancelText="Cancel"
+        confirmLoading={isPurchasing}
+        okButtonProps={{
+          style: { borderRadius: 6, padding: "6px 12px", fontWeight: 500 },
+        }}
+        cancelButtonProps={{ style: { borderRadius: 6, padding: "6px 12px" } }}
+      >
+        <div style={{ marginBottom: 20 }}>
+          <Paragraph style={{ fontSize: 16, color: "#262626" }}>
+            Confirm your renew purchase of{" "}
+            <strong>{selectedPackage?.name}</strong> for{" "}
+            <strong>${selectedPackage?.price?.toFixed(2)}</strong>
           </Paragraph>
           <Paragraph style={{ fontSize: 14, color: "#595959" }}>
             You'll be redirected to our secure payment processor to complete the
