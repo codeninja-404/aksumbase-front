@@ -750,10 +750,8 @@ import {
   MailOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  PaperClipOutlined,
   SafetyOutlined,
   SettingOutlined,
-  ShoppingOutlined,
   SoundOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
@@ -879,16 +877,16 @@ const AdminLayout = () => {
     //   icon: <UserOutlined />,
     //   label: <Link to="/admin/users">User Management</Link>,
     // },
-    {
-      key: "/admin/press",
-      icon: <PaperClipOutlined />,
-      label: <Link to="/admin/press">Press Management</Link>,
-    },
-    {
-      key: "/admin/marketanalysis",
-      icon: <ShoppingOutlined />,
-      label: <Link to="/admin/marketanalysis">Market Analysis</Link>,
-    },
+    // {
+    //   key: "/admin/press",
+    //   icon: <PaperClipOutlined />,
+    //   label: <Link to="/admin/press">Press Management</Link>,
+    // },
+    // {
+    //   key: "/admin/marketanalysis",
+    //   icon: <ShoppingOutlined />,
+    //   label: <Link to="/admin/marketanalysis">Market Analysis</Link>,
+    // },
     // {
     //   key: "/admin/blogmanagement",
     //   icon: <FileTextOutlined />,
@@ -987,7 +985,7 @@ const AdminLayout = () => {
               className="flex hover:bg-gray-100"
             />
             <div className="flex items-center gap-2">
-              <Title level={4} className="m-0 text-gray-800">
+              <Title level={4} className="m-0 mt-2 text-gray-800">
                 {getCurrentPageTitle()}
               </Title>
               <Text type="secondary" className="text-sm hidden sm:block">

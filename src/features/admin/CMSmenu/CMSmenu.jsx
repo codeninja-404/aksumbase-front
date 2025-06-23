@@ -930,8 +930,11 @@ import {
   Upload as UploadIcon,
   Pencil,
   Trash,
+  Newspaper,
 } from "lucide-react";
 import BlogManagement from "../blog/BlogManagement";
+import PressManagement from "../press/PressManagement";
+import MarketAnalysisManage from "../market-analysis/MarketAnalysisManage";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -1955,6 +1958,32 @@ const CMSmenu = () => {
               color: activeTab === "5" ? "#4C924D" : "#41657799",
             }}
           />
+          <TabPane
+            tab={
+              <span className="flex items-center text-sm">
+                <Newspaper size={16} className="mr-1" />
+                Press Management
+              </span>
+            }
+            key="6"
+            style={{
+              borderBottom: activeTab === "6" ? "2px solid #4C924D" : "none",
+              color: activeTab === "6" ? "#4C924D" : "#41657799",
+            }}
+          />
+          <TabPane
+            tab={
+              <span className="flex items-center text-sm">
+                <Newspaper size={16} className="mr-1" />
+                Market Analysis
+              </span>
+            }
+            key="7"
+            style={{
+              borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
+              color: activeTab === "7" ? "#4C924D" : "#41657799",
+            }}
+          />
         </Tabs>
       </Card>
       {activeTab === "1" && (
@@ -2088,6 +2117,8 @@ const CMSmenu = () => {
         </>
       )}
       {activeTab === "5" && <BlogManagement />}
+      {activeTab === "6" && <PressManagement />}
+      {activeTab === "7" && <MarketAnalysisManage />}
     </div>
   );
 };
