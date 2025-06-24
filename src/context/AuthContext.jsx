@@ -45,7 +45,7 @@ export const AuthContextProvider = ({ children }) => {
       }
     };
     fetchUser();
-  }, [token, user]);
+  }, []);
 
   const isAdmin = currentUser?.role === "admin";
 
