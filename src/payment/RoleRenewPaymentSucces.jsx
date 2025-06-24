@@ -21,7 +21,7 @@ export default function RoleRenewPaymentSucces() {
     const fetchSession = async () => {
       try {
         const { data } = await apiRequest.get(
-          `/stripe/session?sessionId=${sessionId}`
+          `/role-renew/stripe/session?sessionId=${sessionId}`
         );
         if (!data) throw new Error("Failed to fetch session");
         setPaymentInfo(data);

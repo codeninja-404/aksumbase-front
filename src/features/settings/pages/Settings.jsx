@@ -2922,6 +2922,7 @@ import Packages from "./Packages";
 import useGetUserSessions from "../../../shared/hooks/useGetUserSessions";
 import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
 import apiRequest from "../../../lib/apiRequest";
+import PropertiesTab from "./PropertiesTab";
 
 const { Title, Text } = Typography;
 
@@ -3488,7 +3489,7 @@ const Settings = () => {
           My Properties
         </span>
       ),
-      children: renderPropertiesTab(),
+      children: <PropertiesTab />,
     },
     {
       key: "statistics",
