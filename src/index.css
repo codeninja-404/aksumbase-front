@@ -57,3 +57,7 @@
 .ant-table-wrapper {
   @apply overflow-x-scroll;
 }
+
+.ant-card-body {
+  @apply p-2 !important;
+}
