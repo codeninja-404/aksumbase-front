@@ -9,12 +9,14 @@ import {
 } from "@ant-design/icons";
 import { apiRequest } from "../../lib/apiRequest";
 import Paragraph from "antd/es/typography/Paragraph";
+import useGetSellBanner from "../../shared/hooks/useGetSellBanner";
 
 const { Title, Text } = Typography;
 
 const Sell = () => {
   const [resources, setResources] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { sellBanner, sellTypes, loading, error } = useGetSellBanner();
 
   useEffect(() => {
     const fetchResources = async () => {
@@ -129,156 +131,186 @@ const Sell = () => {
   return (
     <div className="min-h-screen  mx-auto  bg-white">
       {/* Hero Banner */}
-      <div
-        className="bg-cover bg-center py-12 text-gray-800"
+      {loading ? (
+        <div className="bg-gray-300 animate-pulse py-12">
+          <div className="mx-auto text-center">
+            <div className="h-8 w-3/4 mx-auto bg-gray-400 rounded mb-4"></div>
+            <div className="h-4 w-2/3 mx-auto bg-gray-400 rounded mb-4"></div>
+            <div className="h-10 w-40 mx-auto bg-gray-500 rounded"></div>
+          </div>
+        </div>
+      ) : (
+        <div
+          className="bg-cover bg-center py-12 text-gray-800"
+          style={{
+            backgroundImage: `url(${sellBanner?.image})`,
+            backgroundBlendMode: "overlay",
+            backgroundColor: "rgba(0, 0, 0, 0.3)",
+          }}
+        >
+          <div className="mx-auto text-center">
+            <Title
+              level={1}
+              style={{
+                fontSize: "2rem",
+                fontWeight: "600",
+                marginBottom: 12,
+                color: "#FFFFFF",
+              }}
+            >
+              {sellBanner?.title}
+            </Title>
+            <Paragraph
+              style={{ fontSize: "1rem", marginBottom: 20, color: "#F5F5F5" }}
+            >
+              {sellBanner?.description}
+            </Paragraph>
+            {/* <Button
+        type="primary"
+        size="large"
         style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80')",
-          backgroundBlendMode: "overlay",
-          backgroundColor: "rgba(0, 0, 0, 0.3)",
+          backgroundColor: "#2C3E50",
+          borderColor: "#2C3E50",
+          padding: "8px 20px",
+          fontSize: "1rem",
         }}
       >
-        <div className=" mx-auto text-center ">
-          <Title
-            level={1}
-            style={{
-              fontSize: "2rem",
-              fontWeight: "600",
-              marginBottom: 12,
-              color: "#FFFFFF",
-            }}
-          >
-            Sell Your Home
-          </Title>
-          <Paragraph
-            style={{ fontSize: "1rem", marginBottom: 20, color: "#F5F5F5" }}
-          >
-            Maximize your sale with expert tools and support.
-          </Paragraph>
-          {/* <Button
-            type="primary"
-            size="large"
-            style={{
-              backgroundColor: "#2C3E50",
-              borderColor: "#2C3E50",
-              padding: "8px 20px",
-              fontSize: "1rem",
-            }}
-          >
-            <Link to="/explore-options" style={{ color: "#FFFFFF" }}>
-              Get Started
-            </Link>
-          </Button> */}
+        <Link to="/explore-options" style={{ color: "#FFFFFF" }}>
+          Get Started
+        </Link>
+      </Button> */}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* List Your Home Section */}
       <div className="py-12">
-        <Row gutter={[24, 24]} justify="center" className="max-w-6xl !mx-auto">
-          <Col xs={24} md={12}>
-            <Card
-              style={{
-                padding: 16,
-                borderRadius: "6px",
-                border: "1px solid #E0E0E0",
-              }}
-              cover={
-                <img
-                  alt="Sell Yourself"
-                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+        {loading ? (
+          <Row
+            gutter={[24, 24]}
+            justify="center"
+            className="max-w-6xl !mx-auto animate-pulse"
+          >
+            {[1, 2].map((_, index) => (
+              <Col xs={24} md={12} key={index}>
+                <Card
                   style={{
-                    height: "160px",
-                    objectFit: "cover",
-                    borderRadius: "6px 6px 0 0",
+                    padding: 16,
+                    borderRadius: "6px",
+                    border: "1px solid #E0E0E0",
                   }}
-                />
-              }
-            >
-              <Title level={4} style={{ color: "#2C3E50", marginBottom: 10 }}>
-                Sell Yourself
-              </Title>
-              <Text
-                type="secondary"
-                style={{ fontSize: 13, color: "#7F8C8D", marginBottom: 12 }}
-              >
-                List independently on AksumBase to reach a wide audience.
-              </Text>
-              <List
-                style={{ marginBottom: 12 }}
-                dataSource={[
-                  "Free listing on AksumBase",
-                  "Control listing details",
-                  "Set your schedule",
-                ]}
-                renderItem={(item) => (
-                  <List.Item style={{ padding: "4px 0" }}>
-                    <CheckCircleOutlined
-                      style={{ color: "#2C3E50", marginRight: 8, fontSize: 14 }}
+                  cover={
+                    <div
+                      style={{
+                        height: "160px",
+                        backgroundColor: "#d1d5db",
+                        borderRadius: "6px 6px 0 0",
+                      }}
                     />
-                    <Text style={{ fontSize: 13 }}>{item}</Text>
-                  </List.Item>
-                )}
-              />
-              <Link to="/list-property">
-                <Button type="primary" size="middle" block>
-                  List Your Property
-                </Button>
-              </Link>
-            </Card>
-          </Col>
-          <Col xs={24} md={12}>
-            <Card
-              style={{
-                padding: 16,
-                borderRadius: "6px",
-                border: "1px solid #E0E0E0",
-              }}
-              cover={
-                <img
-                  alt="Sell with Agent"
-                  src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                  }
+                >
+                  <div className="h-6 bg-gray-300 rounded mb-3 w-3/4"></div>
+                  <div className="h-4 bg-gray-200 rounded mb-4 w-full"></div>
+                  <div className="space-y-2 mb-4">
+                    <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                    <div className="h-4 bg-gray-200 rounded w-4/6"></div>
+                  </div>
+                  <div className="h-10 bg-gray-300 rounded"></div>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        ) : (
+          <Row
+            gutter={[24, 24]}
+            justify="center"
+            className="max-w-6xl !mx-auto"
+          >
+            {sellTypes?.map((type, index) => (
+              <Col xs={24} md={12} key={type.id || index}>
+                <Card
                   style={{
-                    height: "160px",
-                    objectFit: "cover",
-                    borderRadius: "6px 6px 0 0",
+                    padding: 16,
+                    borderRadius: "6px",
+                    border: "1px solid #E0E0E0",
                   }}
-                />
-              }
-            >
-              <Title level={4} style={{ color: "#2C3E50", marginBottom: 10 }}>
-                Sell with Agent
-              </Title>
-              <Text
-                type="secondary"
-                style={{ fontSize: 13, color: "#7F8C8D", marginBottom: 12 }}
-              >
-                Partner with a local expert for optimal results.
-              </Text>
-              <List
-                style={{ marginBottom: 12 }}
-                dataSource={[
-                  "Professional guidance",
-                  "Market analysis & pricing",
-                  "Marketing & negotiations",
-                ]}
-                renderItem={(item) => (
-                  <List.Item style={{ padding: "4px 0" }}>
-                    <CheckCircleOutlined
-                      style={{ color: "#2C3E50", marginRight: 8, fontSize: 14 }}
+                  cover={
+                    <img
+                      alt={type.title}
+                      src={
+                        type.image ||
+                        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                      }
+                      style={{
+                        height: "160px",
+                        objectFit: "cover",
+                        borderRadius: "6px 6px 0 0",
+                      }}
                     />
-                    <Text style={{ fontSize: 13 }}>{item}</Text>
-                  </List.Item>
-                )}
-              />
-              <Link to="/find-agent">
-                {" "}
-                <Button size="middle" color="primary" variant="outlined" block>
-                  Find Agent
-                </Button>
-              </Link>
-            </Card>
-          </Col>
-        </Row>
+                  }
+                >
+                  <Title
+                    level={4}
+                    style={{ color: "#2C3E50", marginBottom: 10 }}
+                  >
+                    {type.title}
+                  </Title>
+                  <Text
+                    type="secondary"
+                    style={{
+                      fontSize: 13,
+                      color: "#7F8C8D",
+                      marginBottom: 12,
+                      display: "block",
+                    }}
+                  >
+                    {type.description}
+                  </Text>
+                  <List
+                    style={{ marginBottom: 12 }}
+                    dataSource={
+                      Array.isArray(type.items) && type.items.length > 0
+                        ? type.items
+                        : ["Item 1", "Item 2"]
+                    }
+                    renderItem={(item, idx) => (
+                      <List.Item style={{ padding: "4px 0" }} key={idx}>
+                        <CheckCircleOutlined
+                          style={{
+                            color: "#2C3E50",
+                            marginRight: 8,
+                            fontSize: 14,
+                          }}
+                        />
+                        <Text style={{ fontSize: 13 }}>{item}</Text>
+                      </List.Item>
+                    )}
+                  />
+                  <Link to={index === 1 ? "/find-agent" : "/list-property"}>
+                    <Button
+                      type="primary"
+                      size="middle"
+                      block
+                      className="border-blue-500"
+                      style={
+                        index === 1
+                          ? {
+                              backgroundColor: "transparent",
+                              border: "1px solid #2C3E50",
+                              color: "#2C3E50",
+                            }
+                          : undefined
+                      }
+                    >
+                      {index === 1 ? "Find Agent" : "List Your Property"}
+                    </Button>
+                  </Link>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        )}
       </div>
 
       {/* Seller Resources Section */}
