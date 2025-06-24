@@ -250,7 +250,9 @@ const Listings = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const query = `/admin/all-users?page=${pagination.page}&limit=${pagination.limit}`;
+        const query = `/admin/all-users?page=${pagination.page}&limit=${
+          pagination.limit
+        }&role=${"agent_broker"}`;
         const response = await apiRequest.get(query);
         if (response.data.success) {
           setUsers(response.data.data);
