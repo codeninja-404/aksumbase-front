@@ -441,6 +441,7 @@ const Login = () => {
 
       message.success("Login Successful!", 1.5);
       navigate("/");
+      window.location.reload();
     }
   }, [location, navigate]);
 
