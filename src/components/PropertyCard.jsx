@@ -258,36 +258,35 @@ const PropertyCard = ({ property }) => {
     <Card
       hoverable
       className="rounded-lg overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl"
-      bodyStyle={{ padding: "16px" }}
       style={{ width: "100%", maxWidth: "350px", margin: "auto" }}
       cover={
-        <div className="relative">
+        <div className="relative !w-full">
           <Carousel
             arrows
             prevArrow={<PrevArrow />}
             nextArrow={<NextArrow />}
             dots={{ className: "custom-dots" }}
             className="rounded-t-lg"
-            style={{ height: "200px" }}
+            style={{ height: "200px", width: "100%" }}
           >
             {property?.images?.length > 0 ? (
               property.images.map((image, index) => (
                 <div key={index}>
-                  <Image
-                    src={image?.url}
-                    alt={`${property?.title || "Property"} - Image ${
-                      index + 1
-                    }`}
-                    height={200}
-                    style={{
-                      width: "100%",
-                      objectFit: "cover",
-                      borderTopLeftRadius: "8px",
-                      borderTopRightRadius: "8px",
-                    }}
-                    fallback="https://via.placeholder.com/300x200?text=Fallback+Image"
-                    preview={false}
-                  />
+                  <div style={{ width: "100%", height: "200px" }}>
+                    <Image
+                      src={image?.url}
+                      alt={`Property Image ${index + 1}`}
+                      preview={false}
+                      fallback="https://via.placeholder.com/300x200?text=Fallback+Image"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                      }}
+                    />
+                  </div>
                 </div>
               ))
             ) : (
