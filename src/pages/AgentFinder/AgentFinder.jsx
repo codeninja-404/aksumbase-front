@@ -47,9 +47,9 @@ const FindAgent = () => {
             <TabPane tab="Search Agents" key="search">
               <SearchAgents />
             </TabPane>
-            <TabPane tab="Find My Match" key="matching">
+            {/* <TabPane tab="Find My Match" key="matching">
               <FindMyMatch />
-            </TabPane>
+            </TabPane> */}
             <TabPane tab="Other Professionals" key="professionals">
               <OtherProfessionals />
             </TabPane>
