@@ -1,3 +1,5 @@
+import { Button } from "antd";
+
 function GoogleLoginCompo() {
   const handleGoogleLogin = () => {
     window.location.href = `https://aksumbase-server.vercel.app/api/auth/google`;
@@ -5,7 +7,7 @@ function GoogleLoginCompo() {
 
   return (
     <div className="mt-3 flex justify-center items-center">
-      <button
+      <Button
         onClick={handleGoogleLogin}
         className="flex items-center gap-2 bg-white border border-gray-300 px-4 py-2 rounded-md shadow hover:shadow-md transition duration-300"
       >
@@ -17,7 +19,7 @@ function GoogleLoginCompo() {
         <span className="text-sm font-medium text-gray-700">
           Sign in with Google
         </span>
-      </button>
+      </Button>
     </div>
   );
 }
