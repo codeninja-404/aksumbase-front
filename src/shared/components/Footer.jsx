@@ -43,6 +43,8 @@ const Footer = () => {
   const legalLinks = [
     { name: "Privacy Policy", href: "/privacy" },
     { name: "Terms of Use", href: "/terms" },
+    { name: "FAQ", href: "/faq" },
+    { name: "Contact Us", href: "/contact-us" },
   ];
 
   const companyInfo = {
