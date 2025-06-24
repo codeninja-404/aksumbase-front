@@ -61,3 +61,9 @@
 .ant-card-body {
   @apply p-2 !important;
 }
+
+.pac-container::after,
+.gmnoprint,
+.gm-style-cc {
+  display: none !important;
+}
