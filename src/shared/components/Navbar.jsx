@@ -82,23 +82,25 @@ const Navbar = () => {
           </Link>
         </Menu.Item>
       )}
-      <Menu.Item
-        key="settings"
-        className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
-      >
-        <Link
-          to="/settings"
-          className={`flex items-center w-full ${
-            location.pathname === "/settings"
-              ? "!text-blue-600 font-semibold  !bg-[#8cb4d4]/10"
-              : ""
-          }`}
-          onClick={() => setIsProfileOpen(false)}
+      {!isAdmin && (
+        <Menu.Item
+          key="settings"
+          className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
         >
-          <Cog6ToothIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
-          Settings
-        </Link>
-      </Menu.Item>
+          <Link
+            to="/settings"
+            className={`flex items-center w-full ${
+              location.pathname === "/settings"
+                ? "!text-blue-600 font-semibold  !bg-[#8cb4d4]/10"
+                : ""
+            }`}
+            onClick={() => setIsProfileOpen(false)}
+          >
+            <Cog6ToothIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
+            Settings
+          </Link>
+        </Menu.Item>
+      )}
       <Menu.Item
         key="logout"
         className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
