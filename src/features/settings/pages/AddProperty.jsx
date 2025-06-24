@@ -34,12 +34,13 @@ const { TextArea } = Input;
 const GOOGLE_MAPS_LIBRARIES = ["places"];
 
 // InputLocation Component
-const InputLocation = ({
+export const InputLocation = ({
   locationName = "",
   setLocation,
   setCoordinates,
   setAddressDetails,
   className,
+  inputSize = "middle",
 }) => {
   const [name, setName] = useState(locationName || "");
   const autocompleteRef = useRef(null);
@@ -118,6 +119,7 @@ const InputLocation = ({
         <Input
           type="text"
           id="address"
+          size={inputSize}
           className={cn("pl-10", className)}
           placeholder="Search location..."
           value={name}
