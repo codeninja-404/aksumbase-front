@@ -39,6 +39,8 @@ import AgentDetails from "../pages/AgentFinder/AgentDetails";
 import SubscriptionPackages from "../features/admin/subscription_packages/SubscriptionPackages";
 import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
 import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
+import Contact from "../pages/Contact/Contact";
+import FAQpage from "../pages/FaqPage/FAQpage";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -303,6 +305,22 @@ export const router = createBrowserRouter([
           </SuspenseWrapper>
         ),
       },
+      {
+        path: "/contact-us",
+        element: (
+          <SuspenseWrapper>
+            <Contact />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "/faq",
+        element: (
+          <SuspenseWrapper>
+            <FAQpage />
+          </SuspenseWrapper>
+        ),
+      },
     ],
   },
 
@@ -314,6 +332,7 @@ export const router = createBrowserRouter([
       </SuspenseWrapper>
     ),
   },
+
   {
     path: "/auth/google/callback",
     element: (

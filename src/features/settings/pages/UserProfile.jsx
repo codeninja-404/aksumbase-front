@@ -728,7 +728,7 @@ const UserProfile = () => {
   );
 
   return (
-    <div style={{ padding: "24px", minHeight: "100vh", background: "#f0f2f5" }}>
+    <div>
       <Row gutter={[16, 16]}>
         <Col xs={24}>
           <Card>

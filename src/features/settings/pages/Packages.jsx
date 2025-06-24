@@ -411,7 +411,7 @@ const Packages = () => {
   }
 
   return (
-    <div className="sm:p-8 p-4 max-w-[1400px] mx-auto bg-gray-50">
+    <div>
       {/* Hero Section */}
       <div
         style={{
