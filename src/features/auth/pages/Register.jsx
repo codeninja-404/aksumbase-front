@@ -516,6 +516,7 @@ const Register = () => {
           2
         );
         navigate("/");
+        window.location.reload();
       }
     } catch (error) {
       const errorMessage = error?.response?.data?.message || error.message;
