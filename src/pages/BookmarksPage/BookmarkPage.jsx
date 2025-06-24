@@ -705,7 +705,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import apiRequest from "../../lib/apiRequest";
 import { Tabs, Card, Button, Row, Col, Typography } from "antd";
-import { BookOutlined, HeartOutlined } from "@ant-design/icons";
+import { BookOutlined, HeartFilled, HeartOutlined } from "@ant-design/icons";
 import Paragraph from "antd/es/typography/Paragraph";
 
 const { Title, Text } = Typography;
@@ -859,7 +859,7 @@ const BookmarkPage = () => {
     display: "flex",
     flexDirection: "column",
     justifyContent: "space-between",
-    padding: "8px",
+
     overflow: "hidden",
   };
 
@@ -900,7 +900,7 @@ const BookmarkPage = () => {
             {activeTab === "properties" && (
               <Row justify="center">
                 <Col xs={24} md={16}>
-                  <Card style={{ padding: 8 }}>
+                  <Card style={{ padding: 2 }}>
                     {error && (
                       <div className="text-center p-4">
                         <Text style={{ fontSize: "14px", color: "#595959" }}>
@@ -950,7 +950,7 @@ const BookmarkPage = () => {
                                 ? `$${property.price?.toLocaleString()}/mo`
                                 : `$${property.price?.toLocaleString()}`;
                             return (
-                              <div key={property.id} className="h-[220px]">
+                              <div key={property.id} className="h-[220px] ">
                                 <Card
                                   style={cardStyle}
                                   cover={
@@ -970,7 +970,17 @@ const BookmarkPage = () => {
                                       </Link>
                                       <Button
                                         shape="circle"
-                                        icon={<HeartOutlined />}
+                                        icon={
+                                          <div className="flex items-center justify-center">
+                                            {" "}
+                                            <HeartFilled
+                                              style={{
+                                                color: "#ff4d4f",
+                                                fontSize: "14px",
+                                              }}
+                                            />
+                                          </div>
+                                        }
                                         onClick={() =>
                                           handleRemovePropertyBookmark(
                                             property.id
@@ -978,15 +988,19 @@ const BookmarkPage = () => {
                                         }
                                         style={{
                                           position: "absolute",
-                                          top: 4,
-                                          right: 4,
-                                          background: "#fff",
+                                          top: "12px",
+                                          right: "12px",
+                                          background:
+                                            "rgba(255, 255, 255, 0.9)",
                                           border: "none",
-                                          color: "#ff4d4f",
+                                          boxShadow:
+                                            "0 1px 3px rgba(0, 0, 0, 0.1)",
+                                          zIndex: 10,
                                         }}
                                         title="Remove Bookmark"
                                       />
-                                      <div className="absolute bottom-1 left-1 bg-[#1890FF] text-white px-1 text-[10px] rounded">
+
+                                      <div className="absolute bottom-1 left-1 bg-[#1890FF] text-white px-1 text-[10px] rounded ">
                                         {propertyType}
                                       </div>
                                     </div>
@@ -1009,7 +1023,7 @@ const BookmarkPage = () => {
                                         {property.address}
                                       </Text>
                                     </div>
-                                    <Text className="text-[10px] text-[#595959] truncate">
+                                    <Text className="text-[10px] text-[#595959] truncate ">
                                       {property.bedrooms} bd |{" "}
                                       {property.bathrooms} ba |{" "}
                                       {property.size || 0} sqft
@@ -1029,7 +1043,7 @@ const BookmarkPage = () => {
             {activeTab === "blogs" && (
               <Row justify="center">
                 <Col xs={24} md={16}>
-                  <Card style={{ padding: 8 }}>
+                  <Card style={{ padding: 2 }}>
                     {loading.blogs && (
                       <div className="text-center p-4 flex flex-col items-center">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
@@ -1052,7 +1066,7 @@ const BookmarkPage = () => {
                             <Card
                               style={cardStyle}
                               cover={
-                                <div className="relative h-[100px]">
+                                <div className="relative h-[100px] ">
                                   <Link to={`/blog/${blog.slug}`}>
                                     <img
                                       alt={blog.title}

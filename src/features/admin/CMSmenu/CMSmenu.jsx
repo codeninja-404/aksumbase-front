@@ -935,6 +935,8 @@ import {
 import BlogManagement from "../blog/BlogManagement";
 import PressManagement from "../press/PressManagement";
 import MarketAnalysisManage from "../market-analysis/MarketAnalysisManage";
+import { LiaSellsy } from "react-icons/lia";
+import SellsPage from "./sells_page/SellsPage";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -1984,6 +1986,19 @@ const CMSmenu = () => {
               color: activeTab === "7" ? "#4C924D" : "#41657799",
             }}
           />
+          <TabPane
+            tab={
+              <span className="flex items-center text-sm">
+                <LiaSellsy size={16} className="mr-1" />
+                Sells Page
+              </span>
+            }
+            key="8"
+            style={{
+              borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
+              color: activeTab === "7" ? "#4C924D" : "#41657799",
+            }}
+          />
         </Tabs>
       </Card>
       {activeTab === "1" && (
@@ -2119,6 +2134,7 @@ const CMSmenu = () => {
       {activeTab === "5" && <BlogManagement />}
       {activeTab === "6" && <PressManagement />}
       {activeTab === "7" && <MarketAnalysisManage />}
+      {activeTab === "8" && <SellsPage />}
     </div>
   );
 };

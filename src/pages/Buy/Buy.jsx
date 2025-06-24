@@ -1593,7 +1593,7 @@ const Buy = () => {
     const endItem = Math.min(currentPage * limit, total);
 
     return (
-      <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6 mt-8">
+      <div className=" px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6 mt-8">
         <div className="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center space-x-4 mb-4 sm:mb-0">
             <div className="flex items-center space-x-2">
