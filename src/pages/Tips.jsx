@@ -181,7 +181,7 @@ const Tips = () => {
       </div>
 
       {/* Tips Content Section */}
-      <div className="py-12">
+      <div className="py-12 container mx-auto px-2">
         <Row justify="center" className="max-w-6xl !mx-auto">
           <Col xs={24}>
             <Card
