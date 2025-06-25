@@ -71,3 +71,7 @@
 .ant-collapse-header {
   @apply !py-1;
 }
+
+.ant-table-cell {
+  @apply !min-w-20;
+}
