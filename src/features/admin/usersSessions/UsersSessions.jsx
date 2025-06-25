@@ -1,9 +1,18 @@
+import {
+  Button,
+  Card,
+  Input,
+  Pagination,
+  Select,
+  Space,
+  Table,
+  Tooltip,
+} from "antd";
+import { LogOut, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
-import { Card, Table, Pagination, Select, Space, Button, Input } from "antd";
 import { apiRequest } from "../../../lib/apiRequest";
-import { LogOut, User } from "lucide-react";
 
 const { Option } = Select;
 
@@ -118,6 +127,8 @@ const UserSessions = () => {
           {(pagination.page - 1) * pagination.limit + index + 1}
         </span>
       ),
+      width: 120,
+      ellipsis: true,
     },
     {
       title: "User",
@@ -128,6 +139,8 @@ const UserSessions = () => {
           {user?.username || user?.email || "Unknown"}
         </span>
       ),
+      width: 180,
+      ellipsis: true,
     },
     {
       title: "Email",
@@ -138,6 +151,8 @@ const UserSessions = () => {
           {user?.email || "N/A"}
         </span>
       ),
+      width: 180,
+      ellipsis: true,
     },
     {
       title: "Role",
@@ -153,6 +168,41 @@ const UserSessions = () => {
             : "N/A"}
         </span>
       ),
+      width: 160,
+      ellipsis: true,
+    },
+
+    {
+      title: "Device Info",
+      dataIndex: "deviceInfo",
+      key: "deviceInfo",
+      render: (deviceInfo) => {
+        const maxLength = 50;
+        const shortText =
+          deviceInfo && deviceInfo.length > maxLength
+            ? `${deviceInfo.slice(0, maxLength)}...`
+            : deviceInfo || "N/A";
+
+        return (
+          <Tooltip title={deviceInfo || "N/A"}>
+            <span className="text-sm text-[#416577]/60">{shortText}</span>
+          </Tooltip>
+        );
+      },
+      width: 200,
+      ellipsis: true,
+    },
+
+    {
+      title: "IP Address",
+      dataIndex: "deviceInfo",
+      key: "ipAddress",
+      render: (deviceInfo) => {
+        const ip = deviceInfo?.split("IP: ")[1] || "N/A";
+        return <span className="text-sm text-[#416577]/60">{ip}</span>;
+      },
+      width: 120,
+      ellipsis: true,
     },
     {
       title: "Status",
@@ -169,30 +219,21 @@ const UserSessions = () => {
           {isActive ? "Active" : "Inactive"}
         </span>
       ),
-    },
-    {
-      title: "Device Info",
-      dataIndex: "deviceInfo",
-      key: "deviceInfo",
-      render: (deviceInfo) => (
-        <span className="text-sm text-[#416577]/60">{deviceInfo || "N/A"}</span>
-      ),
-    },
-    {
-      title: "IP Address",
-      dataIndex: "deviceInfo",
-      key: "ipAddress",
-      render: (deviceInfo) => {
-        const ip = deviceInfo?.split("IP: ")[1] || "N/A";
-        return <span className="text-sm text-[#416577]/60">{ip}</span>;
-      },
+      width: 120,
+      ellipsis: true,
     },
     {
       title: "Actions",
       key: "actions",
       render: (_, record) => (
         <Space size="small">
-          {record.isActive && (
+          {record.isCurrentUserSession ? (
+            <Tooltip title="You cannot logout the current session">
+              <Button ghost type="link" disabled className="-ml-2">
+                Your Session
+              </Button>
+            </Tooltip>
+          ) : (
             <Button
               type="text"
               icon={<LogOut size={16} className="text-[#E91D24]" />}
@@ -204,6 +245,8 @@ const UserSessions = () => {
           )}
         </Space>
       ),
+      width: 140,
+      fixed: "right",
     },
   ];
 
@@ -283,8 +326,9 @@ const UserSessions = () => {
           pagination={false}
           size="small"
           bordered
-          className="border-[#416577]/20"
           loading={loading}
+          className="border-[#416577]/20"
+          scroll={{ x: "max-content" }} // Enables horizontal scroll
         />
       </Card>
 

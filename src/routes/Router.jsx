@@ -1,4 +1,3 @@
-import React from "react";
 import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import BlogManagement from "../features/admin/blog/BlogManagement";
@@ -11,15 +10,20 @@ import PressManagement from "../features/admin/press/PressManagement";
 import PrivacyPolicyPage from "../features/admin/privacy-policy/PrivacyPolicyPage";
 import RolePackageTransaction from "../features/admin/role-package-transaction/RolePackageTransaction";
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
+import SubscriptionPackages from "../features/admin/subscription_packages/SubscriptionPackages";
 import TermsOfUse from "../features/admin/terms-of-use/TermsOfUse";
+import UserSessions from "../features/admin/usersSessions/UsersSessions";
 import ForgetPassword from "../features/auth/ForgetPassword";
 import TwoFactorForm from "../features/auth/pages/TwoFactorModal";
 import ResetPassword from "../features/auth/ResetPassword";
 import Advertise from "../pages/advertise/Advertise";
+import AgentDetails from "../pages/AgentFinder/AgentDetails";
 import Blog from "../pages/Blogpage/Blog";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
 import BookmarkPage from "../pages/BookmarksPage/BookmarkPage";
+import Contact from "../pages/Contact/Contact";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
+import FAQpage from "../pages/FaqPage/FAQpage";
 import Guides from "../pages/Guides";
 import Insights from "../pages/Insights";
 import MarketAnalysis from "../pages/MarketAnalysis";
@@ -32,15 +36,10 @@ import TermsOfUsePage from "../pages/TermsOfUsePage";
 import Tips from "../pages/Tips";
 import RolePaymentCancelled from "../payment/RolePaymentCancelled";
 import RolePaymentSuccess from "../payment/RolePaymentSuccess";
+import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
+import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
-import UserSessions from "../features/admin/usersSessions/UsersSessions";
-import AgentDetails from "../pages/AgentFinder/AgentDetails";
-import SubscriptionPackages from "../features/admin/subscription_packages/SubscriptionPackages";
-import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
-import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
-import Contact from "../pages/Contact/Contact";
-import FAQpage from "../pages/FaqPage/FAQpage";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -342,7 +341,7 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/2f-verify",
+    path: "/2fa-verify",
     element: (
       <SuspenseWrapper>
         <TwoFactorForm />
