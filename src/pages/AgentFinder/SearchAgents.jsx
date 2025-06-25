@@ -543,7 +543,7 @@ const SearchAgents = () => {
                 />
               </Form.Item>
             </Col>
-            <Col xs={24}>
+            {/* <Col xs={24}>
               <Button
                 type="link"
                 onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
@@ -553,67 +553,67 @@ const SearchAgents = () => {
                   ? "Hide Advanced Filters"
                   : "Show Advanced Filters"}
               </Button>
-            </Col>
-            {showAdvancedFilters && (
-              <Col xs={24} className="pb-5">
-                <Collapse>
-                  <Panel header="Advanced Filters" key="1">
-                    <Row gutter={12}>
-                      <Col xs={24} sm={12}>
-                        <Form.Item
-                          name="address"
-                          label="Address"
-                          style={{ marginBottom: 12 }}
-                        >
-                          <Input placeholder="Street address" size="middle" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} sm={12}>
-                        <Form.Item
-                          name="city"
-                          label="City"
-                          style={{ marginBottom: 12 }}
-                        >
-                          <Input placeholder="City" size="middle" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} sm={12}>
-                        <Form.Item
-                          name="state"
-                          label="State"
-                          style={{ marginBottom: 12 }}
-                        >
-                          <Input placeholder="State (e.g., NY)" size="middle" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} sm={12}>
-                        <Form.Item
-                          name="zipCode"
-                          label="ZIP Code"
-                          style={{ marginBottom: 12 }}
-                        >
-                          <Input placeholder="ZIP code" size="middle" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} sm={12}>
-                        <Form.Item
-                          name="phone"
-                          label="Phone"
-                          style={{ marginBottom: 12 }}
-                        >
-                          <Input placeholder="Phone number" size="middle" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} sm={12}>
-                        <Form.Item
-                          name="email"
-                          label="Email"
-                          style={{ marginBottom: 12 }}
-                        >
-                          <Input placeholder="Email address" size="middle" />
-                        </Form.Item>
-                      </Col>
-                      {/* <Col xs={24} sm={12}>
+            </Col> */}
+
+            <Col xs={24} className="pb-5">
+              <Collapse size="small">
+                <Panel header="Advanced Filters" key="1">
+                  <Row gutter={12}>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="address"
+                        label="Address"
+                        style={{ marginBottom: 12 }}
+                      >
+                        <Input placeholder="Street address" size="middle" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="city"
+                        label="City"
+                        style={{ marginBottom: 12 }}
+                      >
+                        <Input placeholder="City" size="middle" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="state"
+                        label="State"
+                        style={{ marginBottom: 12 }}
+                      >
+                        <Input placeholder="State (e.g., NY)" size="middle" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="zipCode"
+                        label="ZIP Code"
+                        style={{ marginBottom: 12 }}
+                      >
+                        <Input placeholder="ZIP code" size="middle" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="phone"
+                        label="Phone"
+                        style={{ marginBottom: 12 }}
+                      >
+                        <Input placeholder="Phone number" size="middle" />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item
+                        name="email"
+                        label="Email"
+                        style={{ marginBottom: 12 }}
+                      >
+                        <Input placeholder="Email address" size="middle" />
+                      </Form.Item>
+                    </Col>
+                    {/* <Col xs={24} sm={12}>
                         <Form.Item
                           name="propertyType"
                           label="Property Type"
@@ -641,11 +641,11 @@ const SearchAgents = () => {
                           </Select>
                         </Form.Item>
                       </Col> */}
-                    </Row>
-                  </Panel>
-                </Collapse>
-              </Col>
-            )}
+                  </Row>
+                </Panel>
+              </Collapse>
+            </Col>
+
             <Col xs={24} sm={12}>
               <Form.Item style={{ marginBottom: 0 }}>
                 <Button
