@@ -1,32 +1,32 @@
-import { useState, useContext, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { CheckCircleOutlined, PlusOutlined } from "@ant-design/icons";
+import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import {
+  Button,
+  Card,
+  Col,
+  Divider,
   Form,
   Input,
   InputNumber,
-  Select,
-  Button,
-  Upload,
-  Card,
-  Row,
-  Col,
-  Typography,
-  Progress,
-  Space,
   message,
   Modal,
-  Divider,
   notification,
+  Progress,
+  Row,
+  Select,
+  Space,
+  Typography,
+  Upload,
 } from "antd";
-import { PlusOutlined, CheckCircleOutlined } from "@ant-design/icons";
+import cn from "classnames";
+import { MapPin } from "lucide-react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { toast } from "react-hot-toast";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { toast } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
 import { apiRequest } from "../../../lib/apiRequest";
-import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
-import cn from "classnames";
-import { LocateIcon, MapPin } from "lucide-react";
 const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
 const { TextArea } = Input;
@@ -211,6 +211,7 @@ const AddProperty = ({ onCloseDrawer }) => {
       city: values.city,
       state: values.state,
       zip: values.zip,
+      neighborhood: values.neighborhood,
     };
 
     const missingFields = [];
@@ -321,22 +322,36 @@ const AddProperty = ({ onCloseDrawer }) => {
         }
       });
 
-      await apiRequest.post("/property", formData, {
+      const res = await apiRequest.post("/property", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       });
+      if (res?.data?.success) {
+        notification.success({
+          message: "Success",
+          description: "Property listing created successfully!",
+        });
 
-      notification.success({
-        message: "Success",
-        description: "Property listing created successfully!",
-      });
-      onCloseDrawer();
+        onCloseDrawer();
+      } else {
+        console.log("Error creating post:", res);
+        notification.error({
+          message: "Error",
+          description:
+            res?.data?.message ||
+            res?.data?.data?.message ||
+            "Failed to create property listing",
+        });
+      }
     } catch (error) {
-      console.error("Error creating post:", error);
+      console.log("Error creating post:", error);
       notification.error({
         message: "Error",
-        description: "Failed to create property listing",
+        description:
+          error?.data?.message ||
+          error?.data?.data?.message ||
+          "Failed to create property listing",
       });
     } finally {
       setLoading(false);
@@ -675,6 +690,25 @@ const AddProperty = ({ onCloseDrawer }) => {
                           <Form.Item
                             label={
                               <span>
+                                Neighborhood{" "}
+                                <span style={{ color: "red" }}>*</span>
+                              </span>
+                            }
+                            name="neighborhood"
+                            rules={[
+                              {
+                                required: true,
+                                message: "Please enter neighborhood",
+                              },
+                            ]}
+                          >
+                            <Input placeholder="Enter neighborhood" />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={8}>
+                          <Form.Item
+                            label={
+                              <span>
                                 Listing Type{" "}
                                 <span style={{ color: "red" }}>*</span>
                               </span>
@@ -789,6 +823,128 @@ const AddProperty = ({ onCloseDrawer }) => {
                             />
                           </Form.Item>
                         </Col>
+
+                        <Col xs={24} md={8}>
+                          <Form.Item
+                            label={
+                              <span>
+                                Lot Size <span style={{ color: "red" }}>*</span>
+                              </span>
+                            }
+                            name="lotSize"
+                            rules={[
+                              {
+                                required: true,
+                                message: "Please enter lot Size",
+                              },
+                            ]}
+                          >
+                            <InputNumber
+                              placeholder="1"
+                              style={{ width: "100%" }}
+                              size="large"
+                              min={1}
+                            />
+                          </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={8}>
+                          <Form.Item
+                            label={
+                              <span>
+                                Year Built{" "}
+                                <span style={{ color: "red" }}>*</span>
+                              </span>
+                            }
+                            name="yearBuilt"
+                            rules={[
+                              {
+                                required: true,
+                                message: "Please enter yearBuilt",
+                              },
+                            ]}
+                          >
+                            <InputNumber
+                              placeholder="1"
+                              style={{ width: "100%" }}
+                              size="large"
+                              min={1}
+                            />
+                          </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={8}>
+                          <Form.Item
+                            label={
+                              <span>
+                                Hoa Fees <span style={{ color: "red" }}>*</span>
+                              </span>
+                            }
+                            name="hoaFees"
+                            rules={[
+                              {
+                                required: true,
+                                message: "Please enter hoa fees",
+                              },
+                            ]}
+                          >
+                            <InputNumber
+                              placeholder="1"
+                              style={{ width: "100%" }}
+                              size="large"
+                              min={1}
+                            />
+                          </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={8}>
+                          <Form.Item
+                            label={
+                              <span>
+                                Lease Length{" "}
+                                <span style={{ color: "red" }}>*</span>
+                              </span>
+                            }
+                            name="leaseLength"
+                            rules={[
+                              {
+                                required: true,
+                                message: "Please enter lease length",
+                              },
+                            ]}
+                          >
+                            <InputNumber
+                              placeholder="1"
+                              style={{ width: "100%" }}
+                              size="large"
+                              min={1}
+                            />
+                          </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={8}>
+                          <Form.Item
+                            label={
+                              <span>
+                                Deposit <span style={{ color: "red" }}>*</span>
+                              </span>
+                            }
+                            name="deposit"
+                            rules={[
+                              {
+                                required: true,
+                                message: "Please enter deposit",
+                              },
+                            ]}
+                          >
+                            <InputNumber
+                              placeholder="1"
+                              style={{ width: "100%" }}
+                              size="large"
+                              min={1}
+                            />
+                          </Form.Item>
+                        </Col>
                       </Row>
                     </div>
                   </div>
@@ -857,6 +1013,40 @@ const AddProperty = ({ onCloseDrawer }) => {
                             </Select>
                           </Form.Item>
                         </Col>
+                        <Col xs={24} md={12}>
+                          <Form.Item label="furnished" name="pet">
+                            <Select size="large">
+                              <Option value={true}>Yes</Option>
+                              <Option value={false}>No</Option>
+                            </Select>
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={12}>
+                          <Form.Item label="utilities" name="pet">
+                            <Select size="large">
+                              <Option value={true}>Yes</Option>
+                              <Option value={false}>No</Option>
+                            </Select>
+                          </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={12}>
+                          <Form.Item label="income" name="pet">
+                            <Select size="large">
+                              <Option value={true}>Yes</Option>
+                              <Option value={false}>No</Option>
+                            </Select>
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={12}>
+                          <Form.Item label="restaurant" name="pet">
+                            <Select size="large">
+                              <Option value={true}>Yes</Option>
+                              <Option value={false}>No</Option>
+                            </Select>
+                          </Form.Item>
+                        </Col>
+
                         <Col xs={24} md={12}>
                           <Form.Item label="Income Policy" name="income">
                             <Input
