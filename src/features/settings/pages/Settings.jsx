@@ -2923,12 +2923,15 @@ import useGetUserSessions from "../../../shared/hooks/useGetUserSessions";
 import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
 import apiRequest from "../../../lib/apiRequest";
 import PropertiesTab from "./PropertiesTab";
+import { useSearchParams } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
 const Settings = () => {
   const { currentUser, updateUser } = useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState("profile");
+  const [searchParams] = useSearchParams();
+  const activeTabParam = searchParams.get("active_tab");
+  const [activeTab, setActiveTab] = useState(activeTabParam || "profile");
   const [showActionModal, setShowActionModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(
     currentUser?.isTwoFactorEnabled || false
