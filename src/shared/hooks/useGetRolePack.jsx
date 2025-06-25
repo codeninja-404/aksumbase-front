@@ -5,14 +5,15 @@ import apiRequest from "../../lib/apiRequest";
 function useGetRolePack() {
   const [packages, setPackages] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null); // added error state
 
   useEffect(() => {
     const fetchPackages = async () => {
       try {
         const response = await apiRequest.get("/user/role-package-purchase");
-        console.log(response, "response ");
+        console.log(response.data, "response");
 
-        const transformed = response?.data?.data?.map((pkg) => ({
+        const transformed = response?.data?.allPackages?.map((pkg) => ({
           id: pkg.id,
           name: pkg.name,
           price: pkg.price,
@@ -23,8 +24,10 @@ function useGetRolePack() {
         }));
 
         setPackages(transformed);
-      } catch (error) {
-        console.error(error);
+        setError(null); // clear any previous error
+      } catch (err) {
+        console.error(err);
+        setError(err); // store the error
         message.error("Failed to load role packages");
       } finally {
         setIsLoading(false);
@@ -34,7 +37,7 @@ function useGetRolePack() {
     fetchPackages();
   }, []);
 
-  return { packages, isLoading };
+  return { packages, isLoading, error }; // return error
 }
 
 export default useGetRolePack;

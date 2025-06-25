@@ -193,21 +193,21 @@ const Navbar = () => {
         </Link>
       ),
     },
-    // {
-    //   key: "advertise",
-    //   label: (
-    //     <Link
-    //       to="/advertise"
-    //       className={`block w-full ${
-    //         location.pathname === "/advertise"
-    //           ? "text-blue-600 font-semibold border-b-2 border-blue-600"
-    //           : ""
-    //       }`}
-    //     >
-    //       Advertise
-    //     </Link>
-    //   ),
-    // },
+    {
+      key: "advertise",
+      label: (
+        <Link
+          to="/advertise"
+          className={`block w-full ${
+            location.pathname === "/advertise"
+              ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+              : ""
+          }`}
+        >
+          Advertise
+        </Link>
+      ),
+    },
     {
       key: "bookmarks",
       label: (
@@ -294,7 +294,7 @@ const Navbar = () => {
                 >
                   Find an Agent
                 </Link>
-                {/* <Link
+                <Link
                   to="/advertise"
                   className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
                     location.pathname === "/advertise"
@@ -303,7 +303,7 @@ const Navbar = () => {
                   }`}
                 >
                   Advertise
-                </Link> */}
+                </Link>
                 <Link
                   to="/bookmarks"
                   className={`text-[#2e261d] hover:text-[#1e498c] transition-colors duration-150 ${
