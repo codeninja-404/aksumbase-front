@@ -10,13 +10,13 @@ import {
 import { apiRequest } from "../../lib/apiRequest";
 import Paragraph from "antd/es/typography/Paragraph";
 import useGetSellBanner from "../../shared/hooks/useGetSellBanner";
+import useGetSellerResources from "../../shared/hooks/useGetSellerResources";
 
 const { Title, Text } = Typography;
 
 const Sell = () => {
-  const [resources, setResources] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const { sellBanner, sellTypes, loading, error } = useGetSellBanner();
+  const { resources, isLoading } = useGetSellerResources();
+  const { sellBanner, sellTypes, loading } = useGetSellBanner();
 
   useEffect(() => {
     const fetchResources = async () => {
@@ -105,6 +105,8 @@ const Sell = () => {
     };
     fetchResources();
   }, []);
+
+  console.log(resources);
 
   const getResourceLink = (index) => {
     const links = ["/tips", "/insights", "/market-analysis"];
@@ -368,12 +370,20 @@ const Sell = () => {
                       padding: 16,
                       borderRadius: "6px",
                       border: "1px solid #E0E0E0",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      height: "100%", // make all cards same height
+                      width: "100%", // ensures full width of col
                     }}
                     cover={
                       index === 0 ? (
                         <img
                           alt={resource.title}
-                          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                          src={
+                            resource.image ||
+                            "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                          }
                           style={{
                             height: "160px",
                             objectFit: "cover",
@@ -383,7 +393,10 @@ const Sell = () => {
                       ) : index === 1 ? (
                         <img
                           alt={resource.title}
-                          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                          src={
+                            resource.image ||
+                            "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                          }
                           style={{
                             height: "160px",
                             objectFit: "cover",
@@ -393,7 +406,10 @@ const Sell = () => {
                       ) : (
                         <img
                           alt={resource.title}
-                          src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                          src={
+                            resource.image ||
+                            "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                          }
                           style={{
                             height: "160px",
                             objectFit: "cover",
