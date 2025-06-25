@@ -1999,6 +1999,19 @@ const CMSmenu = () => {
               color: activeTab === "7" ? "#4C924D" : "#41657799",
             }}
           />
+          <TabPane
+            tab={
+              <span className="flex items-center text-sm">
+                <LiaSellsy size={16} className="mr-1" />
+                Seller Resources
+              </span>
+            }
+            key="8"
+            style={{
+              borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
+              color: activeTab === "7" ? "#4C924D" : "#41657799",
+            }}
+          />
         </Tabs>
       </Card>
       {activeTab === "1" && (
@@ -2135,6 +2148,7 @@ const CMSmenu = () => {
       {activeTab === "6" && <PressManagement />}
       {activeTab === "7" && <MarketAnalysisManage />}
       {activeTab === "8" && <SellsPage />}
+      {activeTab === "9" && <SellsPage />}
     </div>
   );
 };
