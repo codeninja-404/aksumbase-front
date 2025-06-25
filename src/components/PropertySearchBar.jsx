@@ -1,271 +1,19 @@
-// import { useState, useRef } from "react";
-// import { ChevronDownIcon } from "@heroicons/react/24/outline";
-// import { apiRequest } from "../lib/apiRequest";
-
-// const priceOptions = [
-//   0, 50000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 600000,
-//   800000, 1000000, 1500000, 2000000,
-// ];
-
-// const bedOptions = [1, 2, 3, 4, 5];
-// const bathOptions = [1, 2, 3, 4];
-
-// const BuySearchBar = ({
-//   onSearch,
-//   filters,
-//   setFilters,
-//   onSaveSearch,
-//   onOpenFilters,
-// }) => {
-//   const [suggestions, setSuggestions] = useState([]);
-//   const [showPrice, setShowPrice] = useState(false);
-//   const [showBeds, setShowBeds] = useState(false);
-
-//   // For popover click outside
-//   const priceRef = useRef();
-//   const bedsRef = useRef();
-
-//   // Auto-suggest
-//   const handleInputChange = async (e) => {
-//     setFilters((f) => ({ ...f, query: e.target.value }));
-//     if (e.target.value.length > 2) {
-//       const res = await apiRequest.get(
-//         `/posts/suggestions?query=${e.target.value}`
-//       );
-//       setSuggestions(res.data.data);
-//     } else {
-//       setSuggestions([]);
-//     }
-//   };
-
-//   // Price popover state
-//   const [tempMinPrice, setTempMinPrice] = useState(filters.minPrice || "");
-//   const [tempMaxPrice, setTempMaxPrice] = useState(filters.maxPrice || "");
-
-//   // Beds popover state
-//   const [tempBeds, setTempBeds] = useState(filters.bedrooms || "");
-//   const [tempBaths, setTempBaths] = useState(filters.bathrooms || "");
-
-//   // Apply handlers
-//   const applyPrice = () => {
-//     setFilters((f) => ({
-//       ...f,
-//       minPrice: tempMinPrice,
-//       maxPrice: tempMaxPrice,
-//     }));
-//     setShowPrice(false);
-//   };
-
-//   const applyBeds = () => {
-//     setFilters((f) => ({
-//       ...f,
-//       bedrooms: tempBeds,
-//       bathrooms: tempBaths,
-//     }));
-//     setShowBeds(false);
-//   };
-
-//   return (
-//     <div className="flex flex-wrap items-center gap-2 bg-white p-4 border-b border-gray-200 sticky top-0 z-10">
-//       {/* Address input with suggestions */}
-//       <div className="relative flex-1 min-w-[220px]">
-//         <input
-//           type="text"
-//           placeholder="Address, neighborhood, city, ZIP"
-//           className="w-full px-4 py-2 border border-gray-300 rounded-md"
-//           value={filters.query || ""}
-//           onChange={handleInputChange}
-//         />
-//         {suggestions.length > 0 && (
-//           <ul className="absolute left-0 right-0 bg-white border rounded shadow z-20 mt-1">
-//             {suggestions.map((s, i) => (
-//               <li
-//                 key={i}
-//                 className="px-4 py-2 hover:bg-[#8cb4d4]/20 cursor-pointer"
-//                 onClick={() => {
-//                   setFilters((f) => ({ ...f, query: s }));
-//                   setSuggestions([]);
-//                 }}
-//               >
-//                 {s}
-//               </li>
-//             ))}
-//           </ul>
-//         )}
-//       </div>
-
-//       {/* Price Dropdown */}
-//       <div className="relative" ref={priceRef}>
-//         <button
-//           className={`px-3 py-2 border rounded-md flex items-center gap-1 ${
-//             showPrice ? "bg-gray-100" : ""
-//           }`}
-//           type="button"
-//           onClick={() => setShowPrice((v) => !v)}
-//         >
-//           Price <ChevronDownIcon className="w-4 h-4" />
-//         </button>
-//         {showPrice && (
-//           <div className="absolute left-0 mt-2 bg-white border rounded shadow-lg z-30 p-4 w-80">
-//             <div className="font-semibold mb-2">Price Range</div>
-//             <div className="flex gap-4">
-//               <div className="flex-1">
-//                 <label className="block text-sm font-medium mb-1">
-//                   Minimum
-//                 </label>
-//                 <select
-//                   className="w-full border rounded px-2 py-1"
-//                   value={tempMinPrice}
-//                   onChange={(e) => setTempMinPrice(e.target.value)}
-//                 >
-//                   <option value="">No Min</option>
-//                   {priceOptions.map((p) => (
-//                     <option key={p} value={p}>
-//                       ${p.toLocaleString()}
-//                     </option>
-//                   ))}
-//                 </select>
-//               </div>
-//               <div className="flex-1">
-//                 <label className="block text-sm font-medium mb-1">
-//                   Maximum
-//                 </label>
-//                 <select
-//                   className="w-full border rounded px-2 py-1"
-//                   value={tempMaxPrice}
-//                   onChange={(e) => setTempMaxPrice(e.target.value)}
-//                 >
-//                   <option value="">No Max</option>
-//                   {priceOptions.map((p) => (
-//                     <option key={p} value={p}>
-//                       ${p.toLocaleString()}
-//                     </option>
-//                   ))}
-//                 </select>
-//               </div>
-//             </div>
-//             <button
-//               className="mt-4 w-full bg-[#1e498c] text-white py-2 rounded font-semibold"
-//               onClick={applyPrice}
-//               type="button"
-//             >
-//               Apply
-//             </button>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* Beds & Baths Dropdown */}
-//       <div className="relative" ref={bedsRef}>
-//         <button
-//           className={`px-3 py-2 border rounded-md flex items-center gap-1 ${
-//             showBeds ? "bg-gray-100" : ""
-//           }`}
-//           type="button"
-//           onClick={() => setShowBeds((v) => !v)}
-//         >
-//           Beds & Baths <ChevronDownIcon className="w-4 h-4" />
-//         </button>
-//         {showBeds && (
-//           <div className="absolute left-0 mt-2 bg-white border rounded shadow-lg z-30 p-4 w-72">
-//             <div className="mb-2">
-//               <div className="font-semibold mb-1">Bedrooms</div>
-//               <div className="flex gap-2">
-//                 {bedOptions.map((b) => (
-//                   <button
-//                     key={b}
-//                     className={`px-3 py-1 rounded border ${
-//                       tempBeds == b ? "bg-[#1e498c] text-white" : "bg-white"
-//                     }`}
-//                     onClick={() => setTempBeds(b)}
-//                     type="button"
-//                   >
-//                     {b}+
-//                   </button>
-//                 ))}
-//               </div>
-//             </div>
-//             <div>
-//               <div className="font-semibold mb-1">Bathrooms</div>
-//               <div className="flex gap-2">
-//                 {bathOptions.map((b) => (
-//                   <button
-//                     key={b}
-//                     className={`px-3 py-1 rounded border ${
-//                       tempBaths == b ? "bg-[#1e498c] text-white" : "bg-white"
-//                     }`}
-//                     onClick={() => setTempBaths(b)}
-//                     type="button"
-//                   >
-//                     {b}+
-//                   </button>
-//                 ))}
-//               </div>
-//             </div>
-//             <button
-//               className="mt-4 w-full bg-[#1e498c] text-white py-2 rounded font-semibold"
-//               onClick={applyBeds}
-//               type="button"
-//             >
-//               Apply
-//             </button>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* Home Type */}
-//       <select
-//         className="px-3 py-2 border rounded-md"
-//         value={filters.homeType || ""}
-//         onChange={(e) =>
-//           setFilters((f) => ({ ...f, homeType: e.target.value }))
-//         }
-//       >
-//         <option value="">Home Type</option>
-//         <option value="house">House</option>
-//         <option value="condo">Condo</option>
-//         <option value="townhome">Townhome</option>
-//         <option value="multi-family">Multi-family</option>
-//         <option value="land">Land</option>
-//       </select>
-
-//       {/* More (opens modal) */}
-//       <button
-//         className="px-3 py-2 border rounded-md flex items-center gap-1"
-//         type="button"
-//         onClick={onOpenFilters}
-//       >
-//         More <ChevronDownIcon className="w-4 h-4" />
-//       </button>
-
-//       {/* Search & Save */}
-//       <button
-//         className="bg-[#1e498c] text-white px-4 py-2 rounded-md font-semibold"
-//         onClick={onSearch}
-//         type="button"
-//       >
-//         Search
-//       </button>
-//       <button
-//         className="bg-[#1e498c] text-white px-4 py-2 rounded-md font-semibold"
-//         onClick={onSaveSearch}
-//         type="button"
-//       >
-//         Save search
-//       </button>
-//     </div>
-//   );
-// };
-
-// export default BuySearchBar;
-import { useState, useRef } from "react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { useState } from "react";
 import { apiRequest } from "../lib/apiRequest";
+import {
+  Input,
+  Dropdown,
+  Button,
+  Select,
+  Checkbox,
+  Space,
+  AutoComplete,
+  Slider,
+} from "antd";
+import { DownOutlined, FilterOutlined } from "@ant-design/icons";
+import PropertyFiltersPanel from "./PropertyFiltersPanel";
 
-const priceOptions = [
-  0, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1500, 2000, 5000,
-  10000, 50000, 100000, 500000, 1000000, 5000000, 10000000, 12000000,
-];
+const { Option } = Select;
 
 const bedOptions = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -274,26 +22,49 @@ const PropertySearchBar = ({
   filters,
   setFilters,
   onSaveSearch,
-  onOpenFilters,
   onResetFilters,
 }) => {
   const [suggestions, setSuggestions] = useState([]);
-  const [showPrice, setShowPrice] = useState(false);
-  const [showBeds, setShowBeds] = useState(false);
+  const [priceOpen, setPriceOpen] = useState(false);
+  const [bedsOpen, setBedsOpen] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
-  const priceRef = useRef();
-  const bedsRef = useRef();
+  // Temporary states for dropdowns, with fallback to valid defaults
+  const [tempMinPrice, setTempMinPrice] = useState(filters.minPrice || 0);
+  const [tempMaxPrice, setTempMaxPrice] = useState(
+    filters.maxPrice || 100000000
+  );
+  const [tempBeds, setTempBeds] = useState(filters.bedrooms || "");
+  const [tempFurnished, setTempFurnished] = useState(
+    filters.furnished || false
+  );
+
+  // Format price display for button
+  const formatPriceDisplay = () => {
+    const min = filters.minPrice || 0;
+    const max = filters.maxPrice || 100000000;
+    if (min === 0 && max === 100000000) {
+      return "Price";
+    }
+    return `${min === 0 ? "Any" : `$${min.toLocaleString()}`} - ${
+      max === 100000000 ? "Any" : `$${max.toLocaleString()}`
+    }`;
+  };
+
+  // Format bedrooms display for button
+  const formatBedsDisplay = () => {
+    return filters.bedrooms ? `${filters.bedrooms}+ Beds` : "Bedrooms";
+  };
 
   // Handle search query input with suggestions
-  const handleInputChange = async (e) => {
-    const query = e.target.value;
-    setFilters((f) => ({ ...f, search: query }));
-    if (query.length > 2) {
+  const handleInputChange = async (value) => {
+    setFilters((f) => ({ ...f, search: value }));
+    if (value.length > 2) {
       try {
         const res = await apiRequest.get(
-          `/posts/suggestions?query=${encodeURIComponent(query)}`
+          `/posts/suggestions?query=${encodeURIComponent(value)}`
         );
-        setSuggestions(res.data.data || []);
+        setSuggestions((res.data.data || []).map((s) => ({ value: s })));
       } catch (err) {
         console.error("Error fetching suggestions:", err);
         setSuggestions([]);
@@ -303,17 +74,21 @@ const PropertySearchBar = ({
     }
   };
 
-  // Price state
-  const [tempMinPrice, setTempMinPrice] = useState(filters.minPrice || "");
-  const [tempMaxPrice, setTempMaxPrice] = useState(filters.maxPrice || "");
+  // Handle min price change
+  const handleMinPriceChange = (value) => {
+    setTempMinPrice(value);
+    if (value > tempMaxPrice) {
+      setTempMaxPrice(value);
+    }
+  };
 
-  // Bedrooms state
-  const [tempBeds, setTempBeds] = useState(filters.bedrooms || "");
-
-  // Furnished state
-  const [tempFurnished, setTempFurnished] = useState(
-    filters.furnished || false
-  );
+  // Handle max price change
+  const handleMaxPriceChange = (value) => {
+    setTempMaxPrice(value);
+    if (value < tempMinPrice) {
+      setTempMinPrice(value);
+    }
+  };
 
   // Apply price filter
   const applyPrice = () => {
@@ -322,7 +97,7 @@ const PropertySearchBar = ({
       minPrice: tempMinPrice,
       maxPrice: tempMaxPrice,
     }));
-    setShowPrice(false);
+    setPriceOpen(false);
   };
 
   // Apply bedrooms filter
@@ -331,207 +106,175 @@ const PropertySearchBar = ({
       ...f,
       bedrooms: tempBeds,
     }));
-    setShowBeds(false);
+    setBedsOpen(false);
   };
 
   // Handle property type change
-  const handlePropertyTypeChange = (e) => {
-    setFilters((f) => ({ ...f, property: e.target.value }));
+  const handlePropertyTypeChange = (value) => {
+    setFilters((f) => ({ ...f, property: value }));
   };
 
   // Handle furnished toggle
-  const handleFurnishedChange = () => {
-    setTempFurnished(!tempFurnished);
-    setFilters((f) => ({ ...f, furnished: !tempFurnished }));
+  const handleFurnishedChange = (e) => {
+    const checked = e.target.checked;
+    setTempFurnished(checked);
+    setFilters((f) => ({ ...f, furnished: checked }));
   };
+
+  // Price Dropdown Content
+  const priceDropdownContent = (
+    <div className="bg-white rounded-lg p-4 w-80 shadow-lg">
+      <div className="font-semibold mb-2">Monthly Rent Range</div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium mb-1">Minimum Price</label>
+        <Slider
+          min={0}
+          max={100000000}
+          step={1000}
+          value={tempMinPrice}
+          onChange={handleMinPriceChange}
+          tipFormatter={(value) => `$${value.toLocaleString()}`}
+          style={{ marginBottom: 8 }}
+        />
+        <div className="text-sm">Min: ${tempMinPrice.toLocaleString()}</div>
+      </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium mb-1">Maximum Price</label>
+        <Slider
+          min={0}
+          max={100000000}
+          step={1000}
+          value={tempMaxPrice}
+          onChange={handleMaxPriceChange}
+          tipFormatter={(value) => `$${value.toLocaleString()}`}
+          style={{ marginBottom: 8 }}
+        />
+        <div className="text-sm">Max: ${tempMaxPrice.toLocaleString()}</div>
+      </div>
+      <Button
+        type="primary"
+        block
+        onClick={applyPrice}
+        style={{ marginTop: 8 }}
+      >
+        Apply
+      </Button>
+    </div>
+  );
+
+  // Bedrooms Dropdown Content
+  const bedsDropdownContent = (
+    <div className="bg-white rounded-lg p-4 w-72 shadow-lg">
+      <div className="font-semibold mb-2">Bedrooms</div>
+      <Space wrap>
+        {bedOptions.map((b) => (
+          <Button
+            key={b}
+            type={tempBeds == b ? "primary" : "default"}
+            onClick={() => setTempBeds(b)}
+          >
+            {b}+
+          </Button>
+        ))}
+      </Space>
+      <Button
+        type="primary"
+        block
+        onClick={applyBeds}
+        style={{ marginTop: 16 }}
+      >
+        Apply
+      </Button>
+    </div>
+  );
+
+  // Filters Dropdown Content
+  const filtersDropdownContent = (
+    <PropertyFiltersPanel
+      filters={filters}
+      setFilters={setFilters}
+      onClose={() => setShowFilters(false)}
+    />
+  );
 
   return (
     <div className="flex flex-wrap items-center gap-2 bg-white p-4 border-b border-gray-200 sticky top-0 z-10">
       {/* Search Input */}
-      <div className="relative flex-1 min-w-[220px]">
-        <input
-          type="text"
-          placeholder="Address, neighborhood, city, ZIP"
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
-          value={filters.search || ""}
-          onChange={handleInputChange}
-        />
-        {suggestions.length > 0 && (
-          <ul className="absolute left-0 right-0 bg-white border rounded shadow z-20 mt-1">
-            {suggestions.map((s, i) => (
-              <li
-                key={i}
-                className="px-4 py-2 hover:bg-[#8cb4d4]/20 cursor-pointer"
-                onClick={() => {
-                  setFilters((f) => ({ ...f, search: s }));
-                  setSuggestions([]);
-                }}
-              >
-                {s}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <AutoComplete
+        options={suggestions}
+        onChange={handleInputChange}
+        value={filters.search || ""}
+        placeholder="Address, neighborhood, city, ZIP"
+        style={{ flex: 1, minWidth: 220 }}
+      >
+        <Input />
+      </AutoComplete>
 
       {/* Price Dropdown */}
-      <div className="relative" ref={priceRef}>
-        <button
-          className={`px-3 py-2 border rounded-md flex items-center gap-1 ${
-            showPrice ? "bg-gray-100" : ""
-          }`}
-          type="button"
-          onClick={() => setShowPrice((v) => !v)}
-        >
-          Price <ChevronDownIcon className="w-4 h-4" />
-        </button>
-        {showPrice && (
-          <div className="absolute left-0 mt-2 bg-white border rounded shadow-lg z-30 p-4 w-80">
-            <div className="font-semibold mb-2">Monthly Rent Range</div>
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <label className="block text-sm font-medium mb-1">
-                  Minimum
-                </label>
-                <select
-                  className="w-full border rounded px-2 py-1"
-                  value={tempMinPrice}
-                  onChange={(e) => setTempMinPrice(e.target.value)}
-                >
-                  <option value="">No Min</option>
-                  {priceOptions.map((p) => (
-                    <option key={p} value={p}>
-                      ${p.toLocaleString()}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium mb-1">
-                  Maximum
-                </label>
-                <select
-                  className="w-full border rounded px-2 py-1"
-                  value={tempMaxPrice}
-                  onChange={(e) => setTempMaxPrice(e.target.value)}
-                >
-                  <option value="">No Max</option>
-                  {priceOptions.map((p) => (
-                    <option key={p} value={p}>
-                      ${p.toLocaleString()}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <button
-              className="mt-4
-
- w-full bg-[#1e498c] text-white py-2 rounded font-semibold"
-              onClick={applyPrice}
-              type="button"
-            >
-              Apply
-            </button>
-          </div>
-        )}
-      </div>
+      <Dropdown
+        open={priceOpen}
+        onOpenChange={setPriceOpen}
+        dropdownRender={() => priceDropdownContent}
+        trigger={["click"]}
+      >
+        <Button>
+          {formatPriceDisplay()} <DownOutlined />
+        </Button>
+      </Dropdown>
 
       {/* Bedrooms Dropdown */}
-      <div className="relative" ref={bedsRef}>
-        <button
-          className={`px-3 py-2 border rounded-md flex items-center gap-1 ${
-            showBeds ? "bg-gray-100" : ""
-          }`}
-          type="button"
-          onClick={() => setShowBeds((v) => !v)}
-        >
-          Bedrooms <ChevronDownIcon className="w-4 h-4" />
-        </button>
-        {showBeds && (
-          <div className="absolute left-0 mt-2 bg-white border rounded shadow-lg z-30 p-3 w-72">
-            <div className="font-semibold mb-1">Bedrooms</div>
-            <div className="flex flex-wrap gap-2">
-              {bedOptions.map((b) => (
-                <button
-                  key={b}
-                  className={`px-3 py-1 rounded border ${
-                    tempBeds == b ? "bg-[#1e498c] text-white" : "bg-white"
-                  }`}
-                  onClick={() => setTempBeds(b)}
-                  type="button"
-                >
-                  {b}+
-                </button>
-              ))}
-            </div>
-            <button
-              className="mt-4 w-full bg-[#1e498c] text-white py-2 rounded font-semibold"
-              onClick={applyBeds}
-              type="button"
-            >
-              Apply
-            </button>
-          </div>
-        )}
-      </div>
+      <Dropdown
+        open={bedsOpen}
+        onOpenChange={setBedsOpen}
+        dropdownRender={() => bedsDropdownContent}
+        trigger={["click"]}
+      >
+        <Button>
+          {formatBedsDisplay()} <DownOutlined />
+        </Button>
+      </Dropdown>
 
       {/* Property Type */}
-      <select
-        className="px-3 py-2 border rounded-md"
+      <Select
         value={filters.property || ""}
         onChange={handlePropertyTypeChange}
+        placeholder="Property Type"
+        style={{ width: 150 }}
       >
-        <option value="">Property Type</option>
-        <option value="house">House</option>
-        <option value="apartment">Apartment</option>
-        <option value="condo">Condo</option>
-        <option value="townhome">Townhome</option>
-        <option value="multi-family">Multi-family</option>
-      </select>
+        <Option value="">Property Type</Option>
+        <Option value="house">House</Option>
+        <Option value="apartment">Apartment</Option>
+        <Option value="condo">Condo</Option>
+        <Option value="townhome">Townhome</Option>
+        <Option value="multi-family">Multi-family</Option>
+      </Select>
 
       {/* Furnished Toggle */}
-      <label className="flex items-center gap-1 px-3 py-2 border rounded-md">
-        <input
-          type="checkbox"
-          checked={tempFurnished}
-          onChange={handleFurnishedChange}
-        />
+      <Checkbox checked={tempFurnished} onChange={handleFurnishedChange}>
         Furnished
-      </label>
+      </Checkbox>
 
-      {/* More Filters */}
-      <button
-        className="px-3 py-2 border rounded-md flex items-center gap-1"
-        type="button"
-        onClick={onOpenFilters}
+      {/* More Filters Dropdown */}
+      <Dropdown
+        open={showFilters}
+        onOpenChange={setShowFilters} // Removed restrictive condition
+        dropdownRender={() => filtersDropdownContent}
+        trigger={["click"]}
+        getPopupContainer={(trigger) => trigger}
       >
-        More <ChevronDownIcon className="w-4 h-4" />
-      </button>
+        <Button icon={<FilterOutlined />} onClick={() => setShowFilters(true)}>
+          More
+        </Button>
+      </Dropdown>
 
       {/* Search & Save Buttons */}
-      <button
-        className="bg-[#1e498c] text-white px-4 py-2 rounded-md font-semibold"
-        onClick={onSearch}
-        type="button"
-      >
+      <Button type="primary" onClick={onSearch}>
         Search
-      </button>
-      <button
-        className="bg-[#1e498c] text-white px-4 py-2 rounded-md font-semibold"
-        onClick={onSaveSearch}
-        type="button"
-      >
+      </Button>
+      <Button type="primary" onClick={onSaveSearch}>
         Save Search
-      </button>
-      {/* Reset Filters Button */}
-      <button
-        className="bg-gray-200 text-gray-800 px-4 py-2 rounded-md font-semibold"
-        onClick={onResetFilters}
-        type="button"
-      >
-        Reset Filters
-      </button>
+      </Button>
+      <Button onClick={onResetFilters}>Reset</Button>
     </div>
   );
 };
