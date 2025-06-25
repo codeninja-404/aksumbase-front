@@ -1288,7 +1288,6 @@ export const InputLocation = ({
         <Input
           type="text"
           id="address"
-          size={inputSize}
           className={cn("pl-10", className)}
           placeholder="Search location..."
           value={name}

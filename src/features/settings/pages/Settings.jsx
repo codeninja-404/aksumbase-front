@@ -43,13 +43,17 @@ import ChangePassword from "../ChangePassword";
 import GoogleTranslate2 from "./GoogleTranslate2";
 import Packages from "./Packages";
 import PropertiesTab from "./PropertiesTab";
+import { useSearchParams } from "react-router-dom";
 import UserProfile from "./UserProfile";
 
 const { Title, Text } = Typography;
 
 const Settings = () => {
+  const [searchParams] = useSearchParams();
+  const activeTabParam = searchParams.get("active_tab");
+  const [activeTab, setActiveTab] = useState(activeTabParam || "profile");
   const { currentUser, updateUser } = React.useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState("profile");
+
   const [showActionModal, setShowActionModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(
     currentUser?.isTwoFactorEnabled || false
