@@ -937,6 +937,7 @@ import PressManagement from "../press/PressManagement";
 import MarketAnalysisManage from "../market-analysis/MarketAnalysisManage";
 import { LiaSellsy } from "react-icons/lia";
 import SellsPage from "./sells_page/SellsPage";
+import SellerResources from "./sells_page/SellerResources";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -2006,7 +2007,7 @@ const CMSmenu = () => {
                 Seller Resources
               </span>
             }
-            key="8"
+            key="9"
             style={{
               borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
               color: activeTab === "7" ? "#4C924D" : "#41657799",
@@ -2148,7 +2149,7 @@ const CMSmenu = () => {
       {activeTab === "6" && <PressManagement />}
       {activeTab === "7" && <MarketAnalysisManage />}
       {activeTab === "8" && <SellsPage />}
-      {activeTab === "9" && <SellsPage />}
+      {activeTab === "9" && <SellerResources />}
     </div>
   );
 };
