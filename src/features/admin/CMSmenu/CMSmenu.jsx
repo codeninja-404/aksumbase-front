@@ -904,38 +904,39 @@
 
 // export default CMSmenu;
 
-import React, { useState, useEffect } from "react";
 import {
-  Tabs,
+  Alert,
   Button,
-  message,
+  Card,
   Form,
   Input,
   InputNumber,
-  Select,
-  Upload,
+  message,
   Modal,
-  Table,
-  Space,
-  Card,
-  Alert,
   Pagination,
+  Select,
+  Space,
+  Table,
+  Tabs,
+  Upload,
 } from "antd";
-import { apiRequest } from "../../../lib/apiRequest";
 import {
-  Home,
-  Code,
-  TrendingUp,
   Calculator,
-  Upload as UploadIcon,
+  Code,
+  Home,
+  Newspaper,
   Pencil,
   Trash,
-  Newspaper,
+  TrendingUp,
+  Upload as UploadIcon,
 } from "lucide-react";
-import BlogManagement from "../blog/BlogManagement";
-import PressManagement from "../press/PressManagement";
-import MarketAnalysisManage from "../market-analysis/MarketAnalysisManage";
+import { useEffect, useState } from "react";
 import { LiaSellsy } from "react-icons/lia";
+import { apiRequest } from "../../../lib/apiRequest";
+import BlogManagement from "../blog/BlogManagement";
+import FaqsManagement from "../faqs/FaqsManagement";
+import MarketAnalysisManage from "../market-analysis/MarketAnalysisManage";
+import PressManagement from "../press/PressManagement";
 import SellsPage from "./sells_page/SellsPage";
 
 const { TabPane } = Tabs;
@@ -1960,6 +1961,7 @@ const CMSmenu = () => {
               color: activeTab === "5" ? "#4C924D" : "#41657799",
             }}
           />
+
           <TabPane
             tab={
               <span className="flex items-center text-sm">
@@ -1997,6 +1999,19 @@ const CMSmenu = () => {
             style={{
               borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
               color: activeTab === "7" ? "#4C924D" : "#41657799",
+            }}
+          />
+          <TabPane
+            tab={
+              <span className="flex items-center text-sm">
+                <Pencil size={16} className="mr-1" />
+                Faqs Management
+              </span>
+            }
+            key="9"
+            style={{
+              borderBottom: activeTab === "9" ? "2px solid #4C924D" : "none",
+              color: activeTab === "9" ? "#4C924D" : "#41657799",
             }}
           />
         </Tabs>
@@ -2135,6 +2150,7 @@ const CMSmenu = () => {
       {activeTab === "6" && <PressManagement />}
       {activeTab === "7" && <MarketAnalysisManage />}
       {activeTab === "8" && <SellsPage />}
+      {activeTab === "9" && <FaqsManagement />}
     </div>
   );
 };
