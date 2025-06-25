@@ -250,9 +250,11 @@ const PropertySearchBar = ({
       </Select>
 
       {/* Furnished Toggle */}
-      <Checkbox checked={tempFurnished} onChange={handleFurnishedChange}>
-        Furnished
-      </Checkbox>
+      <div className="border p-1 rounded-md border-gray-300">
+        <Checkbox checked={tempFurnished} onChange={handleFurnishedChange}>
+          Furnished
+        </Checkbox>
+      </div>
 
       {/* More Filters Dropdown */}
       <Dropdown
