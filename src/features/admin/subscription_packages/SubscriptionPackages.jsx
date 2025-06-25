@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from "react";
 import {
+  message as antdMessage,
   Button,
   Card,
   Col,
@@ -9,13 +9,14 @@ import {
   List,
   Modal,
   Row,
+  Skeleton,
   Tag,
   Typography,
-  message as antdMessage,
 } from "antd";
 import { CheckCircle } from "lucide-react";
-import apiRequest from "../../../lib/apiRequest";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
+import apiRequest from "../../../lib/apiRequest";
 import CreatePackageModal from "./CreatePackageModal";
 
 const { Title, Text } = Typography;
@@ -24,7 +25,7 @@ const SubscriptionPackages = () => {
   const { currentUser } = useContext(AuthContext);
   const [apiPackages, setApiPackages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isLoading2, setIsLoading2] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [form] = Form.useForm();
@@ -61,8 +62,10 @@ const SubscriptionPackages = () => {
   };
 
   const handleModalOk = async (id) => {
-    setIsLoading2(true);
     try {
+      await form.validateFields();
+      setIsUpdating(true);
+
       const values = form.getFieldsValue();
       const payload = {
         name: values.name,
@@ -80,46 +83,33 @@ const SubscriptionPackages = () => {
         setSelectedPackage(null);
         form.resetFields();
         fetchPackages();
-        setIsLoading2(false);
       }
     } catch (err) {
       antdMessage.error("Update failed");
-      setIsLoading2(false);
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   if (isLoading) {
     return (
-      <div className="max-w-[1400px] mx-auto sm:p-4">
-        <div className="flex justify-between items-center flex-wrap">
-          <Title
-            level={3}
-            className="!text-xl sm:!text-2xl md:!text-3xl font-semibold mb-6"
-          >
-            Admin Subscription Packages
+      <div className="max-w-[1400px] mx-auto p-6">
+        <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
+          <Title level={3} className="text-gray-800">
+            Admin Role Packages
           </Title>
-          <Button disabled>Loading...</Button>
+          <Button type="primary" loading disabled>
+            Loading Packages...
+          </Button>
         </div>
         <Row gutter={[24, 24]}>
           {[1, 2, 3].map((n) => (
             <Col xs={24} sm={12} lg={8} key={n}>
-              <Card className="h-full animate-pulse">
-                <div className="h-6 bg-gray-200 rounded w-3/4 mb-3"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2 mb-5"></div>
-                <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-                <Divider />
-                <div className="space-y-2">
-                  {[...Array(3)].map((_, i) => (
-                    <div
-                      key={i}
-                      className="h-4 bg-gray-200 rounded w-full"
-                    ></div>
-                  ))}
-                </div>
-                <div className="mt-4 h-6 bg-gray-200 rounded w-24"></div>
-                {isAdmin && (
-                  <div className="mt-4 h-8 bg-gray-300 rounded"></div>
-                )}
+              <Card
+                className="rounded-lg shadow-md"
+                bodyStyle={{ padding: 24 }}
+              >
+                <Skeleton active paragraph={{ rows: 6 }} />
               </Card>
             </Col>
           ))}
@@ -129,65 +119,79 @@ const SubscriptionPackages = () => {
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto sm:p-4">
-      <div className="flex justify-between items-center flex-wrap mb-3">
-        <Title
-          level={3}
-          className="!text-xl sm:!text-2xl md:!text-3xl  font-semibold mb-6"
-        >
-          Admin Subscription Packages
+    <div className="max-w-[1400px] mx-auto p-6">
+      <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
+        <Title level={3} className="text-gray-900 font-semibold">
+          Admin Role Packages
         </Title>
         <CreatePackageModal fetchPackages={fetchPackages} />
       </div>
-      <Row gutter={[24, 24]}>
-        {apiPackages.map((pkg) => (
-          <Col xs={24} sm={12} lg={8} key={pkg.id}>
-            <Card bordered className="h-full">
-              <Title level={4}>{pkg.name}</Title>
-              <Text type="secondary">{pkg.durationDays} days</Text>
-              <Title level={2} style={{ marginTop: 12 }}>
-                ${pkg.price.toFixed(2)}
-              </Title>
-              <Divider />
-              <List
-                size="small"
-                dataSource={pkg.features}
-                renderItem={(item) => (
-                  <List.Item>
-                    <CheckCircle size={14} style={{ color: "#52c41a" }} />{" "}
-                    {item}
-                  </List.Item>
-                )}
-              />
-              {pkg?.roleName && (
-                <div style={{ marginTop: 12 }}>
+
+      {apiPackages.length === 0 ? (
+        <Text type="secondary" className="text-center block mt-12">
+          No role packages available.
+        </Text>
+      ) : (
+        <Row gutter={[24, 24]}>
+          {apiPackages.map((pkg) => (
+            <Col xs={24} sm={12} lg={8} key={pkg.id}>
+              <Card
+                bordered={false}
+                className="h-full rounded-lg shadow hover:shadow-lg transition-shadow duration-300 flex flex-col p-5 h-fit"
+                bodyStyle={{ flexGrow: 1 }}
+              >
+                <Title level={4} className="mb-1 text-indigo-700 capitalize">
+                  {pkg.name}
+                </Title>
+                <Text type="secondary" className="mb-3 font-medium">
+                  {pkg.durationDays} days access
+                </Text>
+                <Title level={2} className="mb-4 text-indigo-600">
+                  ${pkg.price.toFixed(2)}
+                </Title>
+                <Divider className="my-2" />
+                <List
+                  size="small"
+                  dataSource={pkg.features}
+                  renderItem={(item) => (
+                    <List.Item className="pl-1 border-0">
+                      <CheckCircle
+                        size={16}
+                        className="text-green-500 mr-2 flex-shrink-0"
+                      />
+                      <span>{item}</span>
+                    </List.Item>
+                  )}
+                  className="mb-4"
+                />
+                {pkg?.roleName && (
                   <Tag
-                    color="blue"
+                    color="purple"
+                    className="uppercase tracking-wider font-semibold mb-4"
                     style={{
-                      borderRadius: 4,
-                      padding: "3px 6px",
-                      fontWeight: 500,
+                      borderRadius: 6,
+                      padding: "4px 10px",
                       fontSize: 12,
                     }}
                   >
                     {pkg.roleName.replace(/_/g, " ")}
                   </Tag>
-                </div>
-              )}
-              {isAdmin && (
-                <Button
-                  block
-                  className="mt-4"
-                  onClick={() => openEditModal(pkg)}
-                  type="primary"
-                >
-                  Update
-                </Button>
-              )}
-            </Card>
-          </Col>
-        ))}
-      </Row>
+                )}
+                {isAdmin && (
+                  <Button
+                    type="primary"
+                    block
+                    onClick={() => openEditModal(pkg)}
+                    className="mt-auto"
+                  >
+                    Update Package
+                  </Button>
+                )}
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      )}
 
       <Modal
         title={`Update Package: ${selectedPackage?.name || ""}`}
@@ -200,31 +204,52 @@ const SubscriptionPackages = () => {
         }}
         okText="Update"
         cancelText="Cancel"
-        confirmLoading={isLoading2}
+        confirmLoading={isUpdating}
+        centered
+        destroyOnClose
+        width={480}
       >
         <Form form={form} layout="vertical">
           <Form.Item
             name="name"
             label="Package Name"
-            rules={[{ required: true }]}
+            rules={[{ required: true, message: "Please enter package name" }]}
           >
-            <Input />
+            <Input placeholder="Enter package name" />
           </Form.Item>
-          <Form.Item name="price" label="Price" rules={[{ required: true }]}>
-            <Input type="number" />
+          <Form.Item
+            name="price"
+            label="Price ($)"
+            rules={[{ required: true, message: "Please enter price" }]}
+          >
+            <Input
+              type="number"
+              min={0}
+              step={0.01}
+              placeholder="Enter price in USD"
+            />
           </Form.Item>
           <Form.Item
             name="durationDays"
-            label="Duration Days"
-            rules={[{ required: true }]}
+            label="Duration (days)"
+            rules={[{ required: true, message: "Please enter duration" }]}
           >
-            <Input type="number" />
+            <Input type="number" min={1} placeholder="Number of days" />
           </Form.Item>
-          <Form.Item name="features" label="Features (comma separated)">
-            <Input />
+          <Form.Item
+            name="features"
+            label="Features (comma separated)"
+            rules={[
+              {
+                required: true,
+                message: "Please enter at least one feature",
+              },
+            ]}
+          >
+            <Input placeholder="Feature1, Feature2, Feature3" />
           </Form.Item>
           <Form.Item name="roleName" label="Role Name">
-            <Input readOnly />
+            <Input readOnly disabled />
           </Form.Item>
         </Form>
       </Modal>

@@ -1,2429 +1,1578 @@
-// import { useState, useContext, useRef, useEffect } from "react";
-// import { useNavigate } from "react-router-dom";
-// import {
-//   Form,
-//   Input,
-//   InputNumber,
-//   Select,
-//   Button,
-//   Upload,
-//   Card,
-//   Row,
-//   Col,
-//   Typography,
-//   Progress,
-//   Space,
-//   message,
-//   Modal,
-//   Divider,
-//   notification,
-// } from "antd";
-// import { PlusOutlined, CheckCircleOutlined } from "@ant-design/icons";
-// import ReactQuill from "react-quill";
-// import "react-quill/dist/quill.snow.css";
-// import { toast } from "react-hot-toast";
-// import { AuthContext } from "../../../context/AuthContext";
-// import { apiRequest } from "../../../lib/apiRequest";
-// import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
-// import cn from "classnames";
-// import { LocateIcon, MapPin } from "lucide-react";
-// const { Title, Text, Paragraph } = Typography;
-// const { Option } = Select;
-// const { TextArea } = Input;
-
-// const GOOGLE_MAPS_LIBRARIES = ["places"];
-
-// // InputLocation Component
-// export const InputLocation = ({
-//   locationName = "",
-//   setLocation,
-//   setCoordinates,
-//   setAddressDetails,
-//   className,
-//   inputSize = "middle",
-// }) => {
-//   const [name, setName] = useState(locationName || "");
-//   const autocompleteRef = useRef(null);
-//   const [isLoading, setIsLoading] = useState(true);
-//   const { isLoaded, loadError } = useJsApiLoader({
-//     id: "google-map-script",
-//     googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
-//     libraries: GOOGLE_MAPS_LIBRARIES,
-//     preventGoogleFontsLoading: true,
-//   });
-
-//   useEffect(() => {
-//     if (loadError) {
-//       setIsLoading(false);
-//       console.error("Google Maps API load error:", loadError);
-//       message.error("Failed to load Google Maps API");
-//     } else {
-//       setIsLoading(!isLoaded);
-//     }
-//   }, [isLoaded, loadError]);
-
-//   const handlePlaceChanged = () => {
-//     if (autocompleteRef.current) {
-//       const place = autocompleteRef.current.getPlace();
-
-//       if (!place.geometry || !place.geometry.location) {
-//         message.error("Please select a valid address from the suggestions");
-//         return;
-//       }
-
-//       const location = {
-//         lat: place.geometry.location.lat(),
-//         lng: place.geometry.location.lng(),
-//       };
-
-//       const addressComponents = place.address_components || [];
-//       let streetAddress = "";
-//       let city = "";
-//       let state = "";
-//       let zip = "";
-
-//       addressComponents.forEach((component) => {
-//         const types = component.types;
-//         if (types.includes("street_number")) {
-//           streetAddress = `${component.long_name} `;
-//         }
-//         if (types.includes("route")) {
-//           streetAddress += component.long_name;
-//         }
-//         if (types.includes("locality")) {
-//           city = component.long_name;
-//         }
-//         if (types.includes("administrative_area_level_1")) {
-//           state = component.short_name;
-//         }
-//         if (types.includes("postal_code")) {
-//           zip = component.long_name;
-//         }
-//       });
-
-//       setLocation(streetAddress || place.formatted_address);
-//       setName(streetAddress || place.formatted_address);
-//       setCoordinates(location);
-//       setAddressDetails({ city, state, zip });
-//     }
-//   };
-
-//   if (isLoading) return <Text>Loading...</Text>;
-
-//   return (
-//     <Autocomplete
-//       onLoad={(ref) => (autocompleteRef.current = ref)}
-//       onPlaceChanged={handlePlaceChanged}
-//     >
-//       <div className="relative">
-//         <Input
-//           type="text"
-//           id="address"
-//           size={inputSize}
-//           className={cn("pl-10", className)}
-//           placeholder="Search location..."
-//           value={name}
-//           onChange={(e) => setName(e.target.value)}
-//         />
-//         <MapPin
-//           className="absolute top-1/2 -translate-y-1/2 left-2 text-gray-500"
-//           size={16}
-//         />
-//       </div>
-//     </Autocomplete>
-//   );
-// };
-
-// const AddProperty = ({ onCloseDrawer }) => {
-//   const [form] = Form.useForm();
-//   const [description, setDescription] = useState("");
-//   const [fileList, setFileList] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [previewOpen, setPreviewOpen] = useState(false);
-//   const [previewImage, setPreviewImage] = useState("");
-//   const { currentUser } = useContext(AuthContext);
-//   const navigate = useNavigate();
-
-//   // Get user ID from localStorage
-//   const getUserId = () => {
-//     try {
-//       const userStr = localStorage.getItem("user");
-//       if (userStr) {
-//         const user = JSON.parse(userStr);
-//         return user.id;
-//       }
-//       return null;
-//     } catch (error) {
-//       console.error("Error parsing user from localStorage:", error);
-//       return null;
-//     }
-//   };
-
-//   // Convert file to base64
-//   const getBase64 = (file) =>
-//     new Promise((resolve, reject) => {
-//       const reader = new FileReader();
-//       reader.readAsDataURL(file);
-//       reader.onload = () => resolve(reader.result);
-//       reader.onerror = (error) => reject(error);
-//     });
-
-//   const handlePreview = async (file) => {
-//     if (!file.url && !file.preview) {
-//       file.preview = await getBase64(file.originFileObj);
-//     }
-//     setPreviewImage(file.url || file.preview);
-//     setPreviewOpen(true);
-//   };
-
-//   const handleUploadChange = ({ fileList: newFileList }) => {
-//     setFileList(newFileList);
-//   };
-
-//   const beforeUpload = (file) => {
-//     const isImage = file.type.startsWith("image/");
-//     if (!isImage) {
-//       message.error("You can only upload image files!");
-//       return false;
-//     }
-//     const isLt10M = file.size / 1024 / 1024 < 10;
-//     if (!isLt10M) {
-//       message.error("Image must be smaller than 10MB!");
-//       return false;
-//     }
-//     return false; // Prevent automatic upload
-//   };
-
-//   const validateRequiredFields = (values) => {
-//     const userId = getUserId();
-
-//     const requiredFields = {
-//       title: values.title,
-//       type: values.type,
-//       property: values.property,
-//       price: values.price,
-//       bedrooms: values.bedrooms,
-//       bathrooms: values.bathrooms,
-//       size: values.size,
-//       description: description,
-//       userId: userId,
-//       address: values.address,
-//       city: values.city,
-//       state: values.state,
-//       zip: values.zip,
-//     };
-
-//     const missingFields = [];
-
-//     Object.keys(requiredFields).forEach((field) => {
-//       const value = requiredFields[field];
-//       if (!value || value === "" || value === null || value === undefined) {
-//         missingFields.push(field);
-//       }
-//     });
-
-//     return { isValid: missingFields.length === 0, missingFields, userId };
-//   };
-
-//   const handleSubmit = async (values) => {
-//     if (!currentUser) {
-//       toast.error("Please login to create a property");
-//       return;
-//     }
-
-//     // Validate required fields
-//     const validation = validateRequiredFields(values);
-
-//     if (!validation.isValid) {
-//       const fieldNames = validation.missingFields
-//         .map((field) => {
-//           switch (field) {
-//             case "userId":
-//               return "User authentication";
-//             case "bedrooms":
-//               return "Bedrooms";
-//             case "bathrooms":
-//               return "Bathrooms";
-//             default:
-//               return field.charAt(0).toUpperCase() + field.slice(1);
-//           }
-//         })
-//         .join(", ");
-
-//       message.error(`Please fill in all required fields: ${fieldNames}`);
-//       return;
-//     }
-
-//     if (fileList.length === 0) {
-//       message.error("Please upload at least one image");
-//       return;
-//     }
-
-//     try {
-//       setLoading(true);
-
-//       notification.open({
-//         message: "Confirm Listing Creation",
-//         description: "Are you sure you want to create this property listing?",
-//         btn: (
-//           <Space>
-//             <Button
-//               onClick={() => {
-//                 notification.destroy();
-//                 setLoading(false);
-//               }}
-//             >
-//               Cancel
-//             </Button>
-//             <Button
-//               type="primary"
-//               onClick={async () => {
-//                 notification.destroy();
-//                 await submitProperty(values, validation.userId);
-//               }}
-//             >
-//               Confirm
-//             </Button>
-//           </Space>
-//         ),
-//         duration: 0,
-//       });
-//     } catch (error) {
-//       console.error("Error initiating submission:", error);
-//       notification.error({
-//         message: "Error",
-//         description: "Failed to initiate property listing creation",
-//       });
-//       setLoading(false);
-//     }
-//   };
-
-//   const submitProperty = async (values, userId) => {
-//     try {
-//       // Create FormData
-//       const formData = new FormData();
-
-//       // Add form fields
-//       Object.keys(values).forEach((key) => {
-//         if (values[key] !== undefined && values[key] !== null) {
-//           formData.append(key, values[key]);
-//         }
-//       });
-
-//       // Add required fields
-//       formData.append("description", description);
-//       formData.append("userId", userId);
-
-//       // Add images as binary data
-//       fileList.forEach((file, index) => {
-//         if (file.originFileObj) {
-//           formData.append("images", file.originFileObj);
-//         }
-//       });
-
-//       await apiRequest.post("/property", formData, {
-//         headers: {
-//           "Content-Type": "multipart/form-data",
-//         },
-//       });
-
-//       notification.success({
-//         message: "Success",
-//         description: "Property listing created successfully!",
-//       });
-//       onCloseDrawer();
-//     } catch (error) {
-//       console.error("Error creating post:", error);
-//       notification.error({
-//         message: "Error",
-//         description: "Failed to create property listing",
-//       });
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const setLocation = (address) => {
-//     form.setFieldsValue({ address });
-//   };
-
-//   const setCoordinates = ({ lat, lng }) => {
-//     form.setFieldsValue({
-//       latitude: lat.toString(),
-//       longitude: lng.toString(),
-//     });
-//   };
-
-//   const setAddressDetails = ({ city, state, zip }) => {
-//     form.setFieldsValue({ city, state, zip });
-//   };
-
-//   const uploadButton = (
-//     <div>
-//       <PlusOutlined />
-//       <div style={{ marginTop: 8 }}>Upload</div>
-//     </div>
-//   );
-
-//   // Quill modules configuration
-//   const modules = {
-//     toolbar: [
-//       [{ header: [1, 2, 3, 4, 5, 6, false] }],
-//       ["bold", "italic", "underline", "strike"],
-//       [{ list: "ordered" }, { list: "bullet" }],
-//       [{ color: [] }, { background: [] }],
-//     ],
-//   };
-
-//   const formats = [
-//     "header",
-//     "bold",
-//     "italic",
-//     "underline",
-//     "strike",
-//     "color",
-//     "background",
-//     "list",
-//     "bullet",
-//     "link",
-//     "image",
-//   ];
-
-//   return (
-//     <div
-//       style={{
-//         backgroundColor: "#f5f5f5",
-//         minHeight: "100vh",
-//         padding: "24px 0",
-//       }}
-//     >
-//       <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 24px" }}>
-//         <Card style={{ borderRadius: "12px", overflow: "hidden" }}>
-//           <div
-//             style={{
-//               background:
-//                 "linear-gradient(90deg, rgba(30, 73, 140, 0.1) 0%, rgba(140, 180, 212, 0.1) 100%)",
-//               padding: "24px",
-//               borderBottom: "1px solid #f0f0f0",
-//             }}
-//           >
-//             <Title level={2} style={{ color: "#1e498c", margin: 0 }}>
-//               Create New Property Listing
-//             </Title>
-//             <Text style={{ color: "#2e261d" }}>
-//               Fill in the details below to list your property
-//             </Text>
-//           </div>
-
-//           <Row gutter={0}>
-//             {/* Form Section */}
-//             <Col xs={24} lg={16}>
-//               <div style={{ padding: "24px" }}>
-//                 {/* Progress indicator */}
-//                 <div style={{ marginBottom: "32px" }}>
-//                   <Row justify="space-between" style={{ marginBottom: "8px" }}>
-//                     <Text strong style={{ color: "#1e498c", fontSize: "12px" }}>
-//                       Basic Info
-//                     </Text>
-//                     <Text style={{ color: "#2e261d", fontSize: "12px" }}>
-//                       Details
-//                     </Text>
-//                     <Text style={{ color: "#2e261d", fontSize: "12px" }}>
-//                       Images
-//                     </Text>
-//                     <Text style={{ color: "#2e261d", fontSize: "12px" }}>
-//                       Review
-//                     </Text>
-//                   </Row>
-//                   <Progress
-//                     percent={25}
-//                     showInfo={false}
-//                     strokeColor="#1e498c"
-//                     trailColor="rgba(140, 180, 212, 0.2)"
-//                   />
-//                 </div>
-
-//                 <Form
-//                   form={form}
-//                   layout="vertical"
-//                   onFinish={handleSubmit}
-//                   initialValues={{
-//                     type: "buy",
-//                     property: "house",
-//                     bedrooms: 1,
-//                     bathrooms: 1,
-//                     size: 0,
-//                     latitude: "0",
-//                     longitude: "0",
-//                     utilities: "owner",
-//                     pet: "allowed",
-//                   }}
-//                 >
-//                   {/* Basic Information */}
-//                   <div style={{ marginBottom: "32px" }}>
-//                     <Space align="center" style={{ marginBottom: "24px" }}>
-//                       <div
-//                         style={{
-//                           width: "32px",
-//                           height: "32px",
-//                           borderRadius: "50%",
-//                           backgroundColor: "#1e498c",
-//                           color: "white",
-//                           display: "flex",
-//                           alignItems: "center",
-//                           justifyContent: "center",
-//                           fontWeight: "bold",
-//                         }}
-//                       >
-//                         1
-//                       </div>
-//                       <Title level={4} style={{ color: "#1e498c", margin: 0 }}>
-//                         Basic Information
-//                       </Title>
-//                     </Space>
-
-//                     <div style={{ marginLeft: "44px" }}>
-//                       <Row gutter={16}>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Property Title{" "}
-//                                 <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="title"
-//                             rules={[
-//                               {
-//                                 required: true,
-//                                 message: "Please enter property title",
-//                               },
-//                             ]}
-//                           >
-//                             <Input
-//                               placeholder="Enter property title"
-//                               size="large"
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Price <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="price"
-//                             rules={[
-//                               { required: true, message: "Please enter price" },
-//                             ]}
-//                           >
-//                             <InputNumber
-//                               placeholder="0"
-//                               prefix="$"
-//                               style={{ width: "100%" }}
-//                               size="large"
-//                               min={0}
-//                               formatter={(value) =>
-//                                 `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-//                               }
-//                               parser={(value) =>
-//                                 value.replace(/\$\s?|(,*)/g, "")
-//                               }
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                       </Row>
-//                     </div>
-//                   </div>
-
-//                   {/* Location */}
-//                   <div style={{ marginBottom: "32px" }}>
-//                     <Space align="center" style={{ marginBottom: "24px" }}>
-//                       <div
-//                         style={{
-//                           width: "32px",
-//                           height: "32px",
-//                           borderRadius: "50%",
-//                           backgroundColor: "#1e498c",
-//                           color: "white",
-//                           display: "flex",
-//                           alignItems: "center",
-//                           justifyContent: "center",
-//                           fontWeight: "bold",
-//                         }}
-//                       >
-//                         2
-//                       </div>
-//                       <Title level={4} style={{ color: "#1e498c", margin: 0 }}>
-//                         Location
-//                       </Title>
-//                     </Space>
-
-//                     <div style={{ marginLeft: "44px" }}>
-//                       <Row gutter={16}>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Address <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="address"
-//                             rules={[
-//                               {
-//                                 required: true,
-//                                 message: "Please select a valid address",
-//                               },
-//                             ]}
-//                           >
-//                             <InputLocation
-//                               setLocation={setLocation}
-//                               setCoordinates={setCoordinates}
-//                               setAddressDetails={setAddressDetails}
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 City <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="city"
-//                             rules={[
-//                               { required: true, message: "Please enter city" },
-//                             ]}
-//                           >
-//                             <Input placeholder="City name" size="large" />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 State <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="state"
-//                             rules={[
-//                               { required: true, message: "Please enter state" },
-//                             ]}
-//                           >
-//                             <Input placeholder="State name" size="large" />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Zip Code <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="zip"
-//                             rules={[
-//                               {
-//                                 required: true,
-//                                 message: "Please enter zip code",
-//                               },
-//                             ]}
-//                           >
-//                             <Input placeholder="Zip Code" size="large" />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item label="Latitude" name="latitude">
-//                             <Input placeholder="0" size="large" readOnly />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item label="Longitude" name="longitude">
-//                             <Input placeholder="0" size="large" readOnly />
-//                           </Form.Item>
-//                         </Col>
-//                       </Row>
-//                     </div>
-//                   </div>
-
-//                   {/* Property Details */}
-//                   <div style={{ marginBottom: "32px" }}>
-//                     <Space align="center" style={{ marginBottom: "24px" }}>
-//                       <div
-//                         style={{
-//                           width: "32px",
-//                           height: "32px",
-//                           borderRadius: "50%",
-//                           backgroundColor: "#1e498c",
-//                           color: "white",
-//                           display: "flex",
-//                           alignItems: "center",
-//                           justifyContent: "center",
-//                           fontWeight: "bold",
-//                         }}
-//                       >
-//                         3
-//                       </div>
-//                       <Title level={4} style={{ color: "#1e498c", margin: 0 }}>
-//                         Property Details
-//                       </Title>
-//                     </Space>
-
-//                     <div style={{ marginLeft: "44px" }}>
-//                       <Row gutter={16}>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Listing Type{" "}
-//                                 <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="type"
-//                             rules={[
-//                               {
-//                                 required: true,
-//                                 message: "Please select listing type",
-//                               },
-//                             ]}
-//                           >
-//                             <Select size="large">
-//                               <Option value="rent">For Rent</Option>
-//                               <Option value="buy">For Sale</Option>
-//                             </Select>
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Property Type{" "}
-//                                 <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="property"
-//                             rules={[
-//                               {
-//                                 required: true,
-//                                 message: "Please select property type",
-//                               },
-//                             ]}
-//                           >
-//                             <Select size="large">
-//                               <Option value="apartment">Apartment</Option>
-//                               <Option value="house">House</Option>
-//                               <Option value="condo">Condo</Option>
-//                               <Option value="land">Land</Option>
-//                               <Option value="townhome">Townhome</Option>
-//                               <Option value="multiFamily">Multi-Family</Option>
-//                               <Option value="duplex">Duplex</Option>
-//                               <Option value="room">Room</Option>
-//                             </Select>
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Size (sqft){" "}
-//                                 <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="size"
-//                             rules={[
-//                               { required: true, message: "Please enter size" },
-//                             ]}
-//                           >
-//                             <InputNumber
-//                               placeholder="0"
-//                               style={{ width: "100%" }}
-//                               size="large"
-//                               min={0}
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Bedrooms <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="bedrooms"
-//                             rules={[
-//                               {
-//                                 required: true,
-//                                 message: "Please enter bedrooms",
-//                               },
-//                             ]}
-//                           >
-//                             <InputNumber
-//                               placeholder="1"
-//                               style={{ width: "100%" }}
-//                               size="large"
-//                               min={1}
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={8}>
-//                           <Form.Item
-//                             label={
-//                               <span>
-//                                 Bathrooms{" "}
-//                                 <span style={{ color: "red" }}>*</span>
-//                               </span>
-//                             }
-//                             name="bathrooms"
-//                             rules={[
-//                               {
-//                                 required: true,
-//                                 message: "Please enter bathrooms",
-//                               },
-//                             ]}
-//                           >
-//                             <InputNumber
-//                               placeholder="1"
-//                               style={{ width: "100%" }}
-//                               size="large"
-//                               min={1}
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                       </Row>
-//                     </div>
-//                   </div>
-
-//                   {/* Additional Details */}
-//                   <div style={{ marginBottom: "32px" }}>
-//                     <Space align="center" style={{ marginBottom: "24px" }}>
-//                       <div
-//                         style={{
-//                           width: "32px",
-//                           height: "32px",
-//                           borderRadius: "50%",
-//                           backgroundColor: "#1e498c",
-//                           color: "white",
-//                           display: "flex",
-//                           alignItems: "center",
-//                           justifyContent: "center",
-//                           fontWeight: "bold",
-//                         }}
-//                       >
-//                         4
-//                       </div>
-//                       <Title level={4} style={{ color: "#1e498c", margin: 0 }}>
-//                         Additional Details
-//                       </Title>
-//                     </Space>
-
-//                     <div style={{ marginLeft: "44px" }}>
-//                       <Form.Item
-//                         label={
-//                           <span>
-//                             Description <span style={{ color: "red" }}>*</span>
-//                           </span>
-//                         }
-//                       >
-//                         <ReactQuill
-//                           value={description}
-//                           onChange={setDescription}
-//                           theme="snow"
-//                           modules={modules}
-//                           formats={formats}
-//                           placeholder="Write your description here..."
-//                           style={{ height: "200px", marginBottom: "50px" }}
-//                         />
-//                       </Form.Item>
-
-//                       <Row gutter={16} style={{ marginTop: "50px" }}>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item label="Utilities Policy" name="utilities">
-//                             <Select size="large">
-//                               <Option value="owner">
-//                                 Owner is responsible
-//                               </Option>
-//                               <Option value="tenant">
-//                                 Tenant is responsible
-//                               </Option>
-//                               <Option value="shared">Shared</Option>
-//                             </Select>
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item label="Pet Policy" name="pet">
-//                             <Select size="large">
-//                               <Option value="allowed">Allowed</Option>
-//                               <Option value="not-allowed">Not Allowed</Option>
-//                             </Select>
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item label="Income Policy" name="income">
-//                             <Input
-//                               placeholder="e.g. 3x monthly rent required"
-//                               size="large"
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item
-//                             label="Distance to School (miles)"
-//                             name="school"
-//                           >
-//                             <InputNumber
-//                               placeholder="0.0"
-//                               style={{ width: "100%" }}
-//                               size="large"
-//                               min={0}
-//                               step={0.1}
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item
-//                             label="Distance to Bus Stop (miles)"
-//                             name="bus"
-//                           >
-//                             <InputNumber
-//                               placeholder="0.0"
-//                               style={{ width: "100%" }}
-//                               size="large"
-//                               min={0}
-//                               step={0.1}
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                         <Col xs={24} md={12}>
-//                           <Form.Item
-//                             label="Distance to Restaurant (miles)"
-//                             name="restaurant"
-//                           >
-//                             <InputNumber
-//                               placeholder="0.0"
-//                               style={{ width: "100%" }}
-//                               size="large"
-//                               min={0}
-//                               step={0.1}
-//                             />
-//                           </Form.Item>
-//                         </Col>
-//                       </Row>
-//                     </div>
-//                   </div>
-
-//                   {/* Tips Section */}
-//                   <Card
-//                     style={{
-//                       backgroundColor: "rgba(201, 145, 51, 0.1)",
-//                       border: "1px solid rgba(201, 145, 51, 0.3)",
-//                       marginBottom: "32px",
-//                     }}
-//                   >
-//                     <Title
-//                       level={5}
-//                       style={{ color: "#1e498c", marginBottom: "12px" }}
-//                     >
-//                       Tips for a great listing
-//                     </Title>
-//                     <Space direction="vertical" size="small">
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#c99133", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-//                           Include high-quality photos from multiple angles
-//                         </Text>
-//                       </Space>
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#c99133", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-//                           Be detailed and honest in your description
-//                         </Text>
-//                       </Space>
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#c99133", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-//                           Highlight unique features and nearby amenities
-//                         </Text>
-//                       </Space>
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#c99133", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-//                           Provide accurate measurements and distances
-//                         </Text>
-//                       </Space>
-//                     </Space>
-//                   </Card>
-
-//                   {/* Form Actions */}
-//                   <Divider />
-//                   <Row justify="end" gutter={16}>
-//                     <Col>
-//                       <Button size="large" onClick={() => onCloseDrawer()}>
-//                         Cancel
-//                       </Button>
-//                     </Col>
-//                     <Col>
-//                       <Button
-//                         type="primary"
-//                         size="large"
-//                         htmlType="submit"
-//                         loading={loading}
-//                         style={{
-//                           backgroundColor: "#1e498c",
-//                           borderColor: "#1e498c",
-//                         }}
-//                       >
-//                         {loading ? "Creating..." : "Create Listing"}
-//                       </Button>
-//                     </Col>
-//                   </Row>
-//                 </Form>
-//               </div>
-//             </Col>
-
-//             {/* Image Upload Section */}
-//             <Col xs={24} lg={8}>
-//               <div
-//                 style={{
-//                   backgroundColor: "#fafafa",
-//                   padding: "24px",
-//                   borderLeft: "1px solid #f0f0f0",
-//                   minHeight: "100%",
-//                 }}
-//               >
-//                 <div style={{ position: "sticky", top: "24px" }}>
-//                   <Space align="center" style={{ marginBottom: "24px" }}>
-//                     <div
-//                       style={{
-//                         width: "32px",
-//                         height: "32px",
-//                         borderRadius: "50%",
-//                         backgroundColor: "#1e498c",
-//                         color: "white",
-//                         display: "flex",
-//                         alignItems: "center",
-//                         justifyContent: "center",
-//                         fontWeight: "bold",
-//                       }}
-//                     >
-//                       5
-//                     </div>
-//                     <Title level={4} style={{ color: "#1e498c", margin: 0 }}>
-//                       Property Images
-//                     </Title>
-//                   </Space>
-
-//                   <Card style={{ marginBottom: "24px" }}>
-//                     <Row
-//                       justify="space-between"
-//                       align="middle"
-//                       style={{ marginBottom: "16px" }}
-//                     >
-//                       <Text strong>
-//                         Images ({fileList.length}/10){" "}
-//                         <span style={{ color: "red" }}>*</span>
-//                       </Text>
-//                       {fileList.length > 0 && (
-//                         <Button
-//                           type="link"
-//                           size="small"
-//                           danger
-//                           onClick={() => setFileList([])}
-//                         >
-//                           Clear all
-//                         </Button>
-//                       )}
-//                     </Row>
-
-//                     <Upload
-//                       listType="picture-card"
-//                       fileList={fileList}
-//                       onPreview={handlePreview}
-//                       onChange={handleUploadChange}
-//                       beforeUpload={beforeUpload}
-//                       multiple
-//                       accept="image/*"
-//                     >
-//                       {fileList.length >= 10 ? null : uploadButton}
-//                     </Upload>
-
-//                     <Text
-//                       style={{
-//                         fontSize: "12px",
-//                         color: "#666",
-//                         marginTop: "8px",
-//                         display: "block",
-//                       }}
-//                     >
-//                       Upload high-quality images of your property. You can
-//                       upload multiple images (max 10).
-//                     </Text>
-//                   </Card>
-
-//                   <Card
-//                     style={{
-//                       backgroundColor: "rgba(225, 197, 33, 0.1)",
-//                       border: "1px solid rgba(225, 197, 33, 0.3)",
-//                     }}
-//                   >
-//                     <Title
-//                       level={5}
-//                       style={{ color: "#416577", marginBottom: "12px" }}
-//                     >
-//                       Image Upload Tips
-//                     </Title>
-//                     <Space direction="vertical" size="small">
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#4C924D", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#666" }}>
-//                           Include high-quality photos from multiple angles
-//                         </Text>
-//                       </Space>
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#4C924D", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#666" }}>
-//                           Show both interior and exterior views
-//                         </Text>
-//                       </Space>
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#4C924D", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#666" }}>
-//                           Highlight unique features and amenities
-//                         </Text>
-//                       </Space>
-//                       <Space align="start">
-//                         <CheckCircleOutlined
-//                           style={{ color: "#4C924D", marginTop: "2px" }}
-//                         />
-//                         <Text style={{ fontSize: "12px", color: "#666" }}>
-//                           Ensure good lighting and clear images
-//                         </Text>
-//                       </Space>
-//                     </Space>
-//                   </Card>
-//                 </div>
-//               </div>
-//             </Col>
-//           </Row>
-//         </Card>
-//       </div>
-
-//       {/* Image Preview Modal */}
-//       <Modal
-//         open={previewOpen}
-//         title="Image Preview"
-//         footer={null}
-//         onCancel={() => setPreviewOpen(false)}
-//       >
-//         <img
-//           alt="preview"
-//           style={{ width: "100%" }}
-//           src={previewImage || "/placeholder.svg"}
-//         />
-//       </Modal>
-//     </div>
-//   );
-// };
-
-// export default AddProperty;
-"use client";
-
-import { useState, useContext, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useContext, useEffect } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import { toast } from "react-hot-toast";
+import GoogleTranslate2 from "./GoogleTranslate2";
+import UploadWidget from "../../../components/uploadWidget/UploadWidget";
+import { apiRequest } from "../../../lib/apiRequest";
 import {
+  Tabs,
+  Card,
   Form,
   Input,
-  InputNumber,
-  Select,
   Button,
-  Upload,
-  Card,
+  Table,
+  Modal,
+  Switch,
+  Avatar,
   Row,
   Col,
-  Typography,
-  Steps,
+  Statistic,
+  Tag,
   Space,
-  message,
-  Modal,
-  Divider,
-  notification,
+  Typography,
+  Badge,
+  Skeleton,
   Alert,
+  List,
+  Timeline,
   Descriptions,
+  message,
 } from "antd";
 import {
-  PlusOutlined,
-  CheckCircleOutlined,
-  HomeOutlined,
-  EnvironmentOutlined,
-  AppstoreOutlined,
-  FileTextOutlined,
-  CameraOutlined,
-  EyeOutlined,
-  LeftOutlined,
-  RightOutlined,
-} from "@ant-design/icons";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
-import { toast } from "react-hot-toast";
-import { AuthContext } from "../../../context/AuthContext";
-import { apiRequest } from "../../../lib/apiRequest";
-import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
-import cn from "classnames";
-import { MapPin } from "lucide-react";
+  BarChart,
+  Bell,
+  CheckCircle,
+  CreditCard,
+  Trash2,
+  DollarSign,
+  Edit,
+  Home,
+  PauseCircle,
+  PlayCircle,
+  Shield,
+  User,
+  Rocket,
+} from "lucide-react";
+import {
+  GlobeAltIcon,
+  DevicePhoneMobileIcon,
+} from "@heroicons/react/24/outline";
+import ChangePassword from "../ChangePassword";
+import handlePurchasePackage from "../../../shared/hooks/handlePurchasePackage";
+import useGetRolePack from "../../../shared/hooks/useGetRolePack";
 
-const { Title, Text, Paragraph } = Typography;
-const { Option } = Select;
-const { TextArea } = Input;
-const { Step } = Steps;
+const { Title, Text } = Typography;
 
-const GOOGLE_MAPS_LIBRARIES = ["places"];
+const Settings = () => {
+  const { currentUser, updateUser } = useContext(AuthContext);
+  const [activeTab, setActiveTab] = useState("profile");
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showActionModal, setShowActionModal] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(
+    currentUser?.isTwoFactorEnabled
+  );
+  const [selectedPlan, setSelectedPlan] = useState(null);
+  const [selectedProperty, setSelectedProperty] = useState(null);
+  const [actionType, setActionType] = useState("");
+  const [form] = Form.useForm();
+  const { packages, isLoading: isPlansLoading } = useGetRolePack();
 
-// InputLocation Component - keeping original functionality
-export const InputLocation = ({
-  locationName = "",
-  setLocation,
-  setCoordinates,
-  setAddressDetails,
-  className,
-  inputSize = "middle",
-  value,
-  onChange,
-}) => {
-  const [name, setName] = useState(locationName || value || "");
-  const autocompleteRef = useRef(null);
-  const [isLoading, setIsLoading] = useState(true);
+  // Profile states
+  const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [avatar, setAvatar] = useState([]);
+  const [previewUrl, setPreviewUrl] = useState(currentUser?.avatar || "");
 
-  const { isLoaded, loadError } = useJsApiLoader({
-    id: "google-map-script",
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
-    libraries: GOOGLE_MAPS_LIBRARIES,
-    preventGoogleFontsLoading: true,
-  });
+  // Properties states
+  const [activeProperties, setActiveProperties] = useState([
+    {
+      id: "1",
+      title: "Luxury Villa",
+      price: 1250000,
+      status: "active",
+      boosted: false,
+      advertised: false,
+    },
+    {
+      id: "2",
+      title: "Downtown Apartment",
+      price: 450000,
+      status: "active",
+      boosted: false,
+      advertised: false,
+    },
+    {
+      id: "3",
+      title: "Beachfront Condo",
+      price: 780000,
+      status: "active",
+      boosted: false,
+      advertised: false,
+    },
+    {
+      id: "4",
+      title: "Suburban House",
+      price: 600000,
+      status: "active",
+      boosted: false,
+      advertised: false,
+    },
+    {
+      id: "5",
+      title: "City Loft",
+      price: 400000,
+      status: "active",
+      boosted: false,
+      advertised: false,
+    },
+  ]);
+  const [soldProperties, setSoldProperties] = useState([
+    {
+      id: "s1",
+      title: "Lake Cottage",
+      price: 350000,
+      status: "sold",
+      saleDate: "2025-03-10",
+    },
+    {
+      id: "s2",
+      title: "Mountain Cabin",
+      price: 280000,
+      status: "sold",
+      saleDate: "2025-02-15",
+    },
+    {
+      id: "s3",
+      title: "Urban Studio",
+      price: 320000,
+      status: "sold",
+      saleDate: "2025-01-20",
+    },
+  ]);
+  const [activeSearch, setActiveSearch] = useState("");
+  const [soldSearch, setSoldSearch] = useState("");
+  const [activePage, setActivePage] = useState(1);
+  const [soldPage, setSoldPage] = useState(1);
+  const itemsPerPage = 5;
 
+  const adPackages = [
+    {
+      id: "listing_boost",
+      name: "Listing Boost",
+      price: 9.99,
+      duration: "7 days",
+      features: ["Top of search and maps", "Sponsored badge"],
+      type: "advertisement",
+    },
+    {
+      id: "profile_boost",
+      name: "Profile Boost",
+      price: 14.99,
+      duration: "7 days",
+      features: ["Highlighted in Agent Finder", "Sponsored badge"],
+      type: "advertisement",
+    },
+    {
+      id: "combo_boost",
+      name: "Combo Boost",
+      price: 19.99,
+      duration: "7 days",
+      features: ["Listing and profile boost", "Sponsored badge"],
+      type: "advertisement",
+    },
+  ];
+
+  const boughtPackages = [
+    {
+      id: "p1",
+      packageId: "homeowner_plus",
+      type: "subscription",
+      purchaseDate: "2025-05-15",
+      status: "active",
+      expiry: "2025-06-27",
+    },
+    {
+      id: "p2",
+      packageId: "listing_boost",
+      type: "advertisement",
+      purchaseDate: "2025-06-10",
+      status: "active",
+      expiry: "2025-06-19",
+    },
+    {
+      id: "p3",
+      packageId: "agent_pro",
+      type: "subscription",
+      purchaseDate: "2025-04-01",
+      status: "expired",
+      expiry: "2025-05-01",
+    },
+    {
+      id: "p4",
+      packageId: "profile_boost",
+      type: "advertisement",
+      purchaseDate: "2025-05-20",
+      status: "paused",
+      expiry: "2025-05-27",
+    },
+    {
+      id: "p5",
+      packageId: "basic_user",
+      type: "subscription",
+      purchaseDate: "2025-03-01",
+      status: "expired",
+      expiry: null,
+    },
+  ];
+
+  // Static statistics
+  const statistics = {
+    sellCounts: { totalSold: 5, activeListings: 5, boostedProperties: 0 },
+    financial: {
+      totalRevenue: 2500000,
+      averageSalePrice: 500000,
+      pendingPayments: 150000,
+    },
+    sellDetails: [
+      {
+        id: "s1",
+        title: "Suburban House",
+        salePrice: 600000,
+        date: "2025-05-15",
+      },
+      { id: "s2", title: "City Loft", salePrice: 400000, date: "2025-04-20" },
+      {
+        id: "s3",
+        title: "Lake Cottage",
+        salePrice: 350000,
+        date: "2025-03-10",
+      },
+    ],
+  };
+
+  // Mock active packages
+  const activeSubscription =
+    currentUser?.activeSubscription ||
+    boughtPackages.find(
+      (p) => p.status === "active" && p.type === "subscription"
+    ) ||
+    null;
+  const activeAdvertisement =
+    currentUser?.activeAdvertisement ||
+    boughtPackages.find(
+      (p) => p.status === "active" && p.type === "advertisement"
+    ) ||
+    null;
+  const currentRole =
+    currentUser?.role ||
+    (activeSubscription
+      ? packages.find((p) => p.id === activeSubscription.packageId)?.role
+      : "user");
+
+  // Mock countdown
+  const getCountdown = (expiry) => {
+    if (!expiry) return "N/A";
+    const now = new Date();
+    const expiryDate = new Date(expiry);
+    const diff = expiryDate - now;
+    if (diff <= 0) return "Expired";
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    return `${days}d ${hours}h ${minutes}m`;
+  };
+
+  // Profile effects
   useEffect(() => {
-    if (loadError) {
-      setIsLoading(false);
-      console.error("Google Maps API load error:", loadError);
-      message.error("Failed to load Google Maps API");
-    } else {
-      setIsLoading(!isLoaded);
+    if (avatar.length > 0) {
+      setPreviewUrl(avatar[0]);
     }
-  }, [isLoaded, loadError]);
+  }, [avatar]);
 
-  const handlePlaceChanged = () => {
-    if (autocompleteRef.current) {
-      const place = autocompleteRef.current.getPlace();
+  // Profile handlers
+  const handleProfileUpdate = async (values) => {
+    setLoading(true);
+    setError("");
 
-      if (!place.geometry || !place.geometry.location) {
-        message.error("Please select a valid address from the suggestions");
+    try {
+      if (!currentUser?.id) {
+        setError("User information not found.");
         return;
       }
 
-      const location = {
-        lat: place.geometry.location.lat(),
-        lng: place.geometry.location.lng(),
-      };
-
-      const addressComponents = place.address_components || [];
-      let streetAddress = "";
-      let city = "";
-      let state = "";
-      let zip = "";
-
-      addressComponents.forEach((component) => {
-        const types = component.types;
-        if (types.includes("street_number")) {
-          streetAddress = `${component.long_name} `;
-        }
-        if (types.includes("route")) {
-          streetAddress += component.long_name;
-        }
-        if (types.includes("locality")) {
-          city = component.long_name;
-        }
-        if (types.includes("administrative_area_level_1")) {
-          state = component.short_name;
-        }
-        if (types.includes("postal_code")) {
-          zip = component.long_name;
-        }
-      });
-
-      const finalAddress = streetAddress || place.formatted_address;
-      setLocation(finalAddress);
-      setName(finalAddress);
-      setCoordinates(location);
-      setAddressDetails({ city, state, zip });
-      onChange && onChange(finalAddress);
-    }
-  };
-
-  const handleInputChange = (e) => {
-    const newValue = e.target.value;
-    setName(newValue);
-    onChange && onChange(newValue);
-  };
-
-  if (isLoading) return <Text>Loading...</Text>;
-
-  return (
-    <Autocomplete
-      onLoad={(ref) => (autocompleteRef.current = ref)}
-      onPlaceChanged={handlePlaceChanged}
-    >
-      <div className="relative">
-        <Input
-          type="text"
-          id="address"
-          className={cn("pl-10", className)}
-          placeholder="Search location..."
-          value={name}
-          onChange={handleInputChange}
-        />
-        <MapPin
-          className="absolute top-1/2 -translate-y-1/2 left-2 text-gray-500"
-          size={16}
-        />
-      </div>
-    </Autocomplete>
-  );
-};
-
-const AddProperty = ({ onCloseDrawer }) => {
-  const [form] = Form.useForm();
-  const [currentStep, setCurrentStep] = useState(0);
-  const [description, setDescription] = useState("");
-  const [fileList, setFileList] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewImage, setPreviewImage] = useState("");
-  const { currentUser } = useContext(AuthContext);
-  const navigate = useNavigate();
-
-  // Get user ID from localStorage - keeping original functionality
-  const getUserId = () => {
-    try {
-      const userStr = localStorage.getItem("user");
-      if (userStr) {
-        const user = JSON.parse(userStr);
-        return user.id;
+      const formDataToSend = new FormData();
+      formDataToSend.append("phone", values.phone || "");
+      formDataToSend.append("bio", values.bio || "");
+      formDataToSend.append("username", currentUser.username || "");
+      formDataToSend.append("email", currentUser.email || "");
+      if (avatar.length > 0) {
+        formDataToSend.append("avatar", avatar[0]);
       }
-      return null;
-    } catch (error) {
-      console.error("Error parsing user from localStorage:", error);
-      return null;
-    }
-  };
 
-  // Convert file to base64 - keeping original functionality
-  const getBase64 = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (error) => reject(error);
-    });
+      const res = await apiRequest.put(
+        `/authentication/update-profile`,
+        formDataToSend,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
 
-  const handlePreview = async (file) => {
-    if (!file.url && !file.preview) {
-      file.preview = await getBase64(file.originFileObj);
-    }
-    setPreviewImage(file.url || file.preview);
-    setPreviewOpen(true);
-  };
-
-  const handleUploadChange = ({ fileList: newFileList }) => {
-    setFileList(newFileList);
-  };
-
-  const beforeUpload = (file) => {
-    const isImage = file.type.startsWith("image/");
-    if (!isImage) {
-      message.error("You can only upload image files!");
-      return false;
-    }
-    const isLt10M = file.size / 1024 / 1024 < 10;
-    if (!isLt10M) {
-      message.error("Image must be smaller than 10MB!");
-      return false;
-    }
-    return false; // Prevent automatic upload
-  };
-
-  // Original validation logic preserved
-  const validateRequiredFields = (values) => {
-    const userId = getUserId();
-
-    const requiredFields = {
-      title: values.title,
-      type: values.type,
-      property: values.property,
-      price: values.price,
-      bedrooms: values.bedrooms,
-      bathrooms: values.bathrooms,
-      size: values.size,
-      description: description,
-      userId: userId,
-      address: values.address,
-      city: values.city,
-      state: values.state,
-      zip: values.zip,
-    };
-
-    const missingFields = [];
-
-    Object.keys(requiredFields).forEach((field) => {
-      const value = requiredFields[field];
-      if (!value || value === "" || value === null || value === undefined) {
-        missingFields.push(field);
+      if (res.data.success) {
+        const updatedUserData = {
+          ...currentUser,
+          ...res.data.data,
+          phone: values.phone,
+          bio: values.bio,
+          avatar: avatar[0] || currentUser.avatar,
+        };
+        updateUser(updatedUserData);
+        localStorage.setItem("user", JSON.stringify(updatedUserData));
+        setIsEditing(false);
+        toast.success("Profile updated!");
+      } else {
+        setError(res.data.message || "Failed to update profile");
       }
-    });
-
-    return { isValid: missingFields.length === 0, missingFields, userId };
-  };
-
-  const validateCurrentStep = () => {
-    switch (currentStep) {
-      case 0: // Basic Info
-        if (
-          !form.getFieldValue("title") ||
-          !form.getFieldValue("price") ||
-          !form.getFieldValue("type") ||
-          !form.getFieldValue("property")
-        ) {
-          message.error(
-            "Please fill in all required fields in Basic Information"
-          );
-          return false;
-        }
-        break;
-      case 1: // Location
-        if (
-          !form.getFieldValue("address") ||
-          !form.getFieldValue("city") ||
-          !form.getFieldValue("state") ||
-          !form.getFieldValue("zip")
-        ) {
-          message.error("Please fill in all required fields in Location");
-          return false;
-        }
-        break;
-      case 2: // Specifications
-        if (
-          !form.getFieldValue("size") ||
-          !form.getFieldValue("bedrooms") ||
-          !form.getFieldValue("bathrooms")
-        ) {
-          message.error("Please fill in all required fields in Specifications");
-          return false;
-        }
-        break;
-      case 3: // Details
-        if (!description.trim()) {
-          message.error("Please provide a description");
-          return false;
-        }
-        break;
-      case 4: // Images
-        if (fileList.length === 0) {
-          message.error("Please upload at least one image");
-          return false;
-        }
-        break;
-    }
-    return true;
-  };
-
-  const nextStep = () => {
-    if (validateCurrentStep()) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  const prevStep = () => {
-    setCurrentStep(currentStep - 1);
-  };
-
-  // Original submit logic preserved
-  const handleSubmit = async () => {
-    if (!currentUser) {
-      toast.error("Please login to create a property");
-      return;
-    }
-
-    // Get all form values properly using individual field getters
-    const completeValues = {
-      title: form.getFieldValue("title"),
-      price: form.getFieldValue("price"),
-      type: form.getFieldValue("type"),
-      property: form.getFieldValue("property"),
-      address: form.getFieldValue("address"),
-      city: form.getFieldValue("city"),
-      state: form.getFieldValue("state"),
-      zip: form.getFieldValue("zip"),
-      latitude: form.getFieldValue("latitude"),
-      longitude: form.getFieldValue("longitude"),
-      size: form.getFieldValue("size"),
-      bedrooms: form.getFieldValue("bedrooms"),
-      bathrooms: form.getFieldValue("bathrooms"),
-      utilities: form.getFieldValue("utilities"),
-      pet: form.getFieldValue("pet"),
-      income: form.getFieldValue("income"),
-      school: form.getFieldValue("school"),
-      bus: form.getFieldValue("bus"),
-      restaurant: form.getFieldValue("restaurant"),
-      description: description,
-    };
-
-    console.log("Form values for validation:", completeValues); // Debug log
-
-    // Validate required fields using original logic
-    const validation = validateRequiredFields(completeValues);
-
-    if (!validation.isValid) {
-      const fieldNames = validation.missingFields
-        .map((field) => {
-          switch (field) {
-            case "userId":
-              return "User authentication";
-            case "bedrooms":
-              return "Bedrooms";
-            case "bathrooms":
-              return "Bathrooms";
-            default:
-              return field.charAt(0).toUpperCase() + field.slice(1);
-          }
-        })
-        .join(", ");
-
-      message.error(`Please fill in all required fields: ${fieldNames}`);
-      return;
-    }
-
-    if (fileList.length === 0) {
-      message.error("Please upload at least one image");
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      notification.open({
-        message: "Confirm Listing Creation",
-        description: "Are you sure you want to create this property listing?",
-        btn: (
-          <Space>
-            <Button
-              onClick={() => {
-                notification.destroy();
-                setLoading(false);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="primary"
-              onClick={async () => {
-                notification.destroy();
-                await submitProperty(completeValues, validation.userId);
-              }}
-            >
-              Confirm
-            </Button>
-          </Space>
-        ),
-        duration: 0,
-      });
-    } catch (error) {
-      console.error("Error initiating submission:", error);
-      notification.error({
-        message: "Error",
-        description: "Failed to initiate property listing creation",
-      });
-      setLoading(false);
-    }
-  };
-
-  // Original submit property logic preserved
-  const submitProperty = async (values, userId) => {
-    try {
-      // Create FormData
-      const formData = new FormData();
-
-      // Add form fields
-      Object.keys(values).forEach((key) => {
-        if (values[key] !== undefined && values[key] !== null) {
-          formData.append(key, values[key]);
-        }
-      });
-
-      // Add required fields
-      formData.append("description", description);
-      formData.append("userId", userId);
-
-      // Add images as binary data
-      fileList.forEach((file, index) => {
-        if (file.originFileObj) {
-          formData.append("images", file.originFileObj);
-        }
-      });
-
-      await apiRequest.post("/property", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      notification.success({
-        message: "Success",
-        description: "Property listing created successfully!",
-      });
-      onCloseDrawer();
-    } catch (error) {
-      console.error("Error creating post:", error);
-      notification.error({
-        message: "Error",
-        description: "Failed to create property listing",
-      });
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to update profile");
     } finally {
       setLoading(false);
     }
   };
 
-  const setLocation = (address) => {
-    form.setFieldsValue({ address });
-  };
-
-  const setCoordinates = ({ lat, lng }) => {
-    form.setFieldsValue({
-      latitude: lat.toString(),
-      longitude: lng.toString(),
-    });
-  };
-
-  const setAddressDetails = ({ city, state, zip }) => {
-    form.setFieldsValue({ city, state, zip });
-  };
-
-  const uploadButton = (
-    <div>
-      <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Upload</div>
-    </div>
-  );
-
-  // Quill modules configuration - keeping original
-  const modules = {
-    toolbar: [
-      [{ header: [1, 2, 3, 4, 5, 6, false] }],
-      ["bold", "italic", "underline", "strike"],
-      [{ list: "ordered" }, { list: "bullet" }],
-      [{ color: [] }, { background: [] }],
-    ],
-  };
-
-  const formats = [
-    "header",
-    "bold",
-    "italic",
-    "underline",
-    "strike",
-    "color",
-    "background",
-    "list",
-    "bullet",
-    "link",
-    "image",
-  ];
-
-  const steps = [
-    {
-      title: "Basic Info",
-      icon: <HomeOutlined />,
-      description: "Property title, price, and type",
-    },
-    {
-      title: "Location",
-      icon: <EnvironmentOutlined />,
-      description: "Address and location details",
-    },
-    {
-      title: "Specifications",
-      icon: <AppstoreOutlined />,
-      description: "Size, bedrooms, and bathrooms",
-    },
-    {
-      title: "Details",
-      icon: <FileTextOutlined />,
-      description: "Description and policies",
-    },
-    {
-      title: "Images",
-      icon: <CameraOutlined />,
-      description: "Property photos",
-    },
-    {
-      title: "Preview",
-      icon: <EyeOutlined />,
-      description: "Review and submit",
-    },
-  ];
-
-  const renderStepContent = () => {
-    const values = form.getFieldsValue();
-
-    switch (currentStep) {
-      case 0: // Basic Information
-        return (
-          <div>
-            <Row gutter={16}>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label={
-                    <span>
-                      Property Title <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="title"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter property title",
-                    },
-                  ]}
-                >
-                  <Input placeholder="Enter property title" size="large" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label={
-                    <span>
-                      Price <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="price"
-                  rules={[{ required: true, message: "Please enter price" }]}
-                >
-                  <InputNumber
-                    placeholder="0"
-                    prefix="$"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                    formatter={(value) =>
-                      `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                    }
-                    parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={16}>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label={
-                    <span>
-                      Listing Type <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="type"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select listing type",
-                    },
-                  ]}
-                >
-                  <Select size="large">
-                    <Option value="rent">For Rent</Option>
-                    <Option value="buy">For Sale</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label={
-                    <span>
-                      Property Type <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="property"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select property type",
-                    },
-                  ]}
-                >
-                  <Select size="large">
-                    <Option value="apartment">Apartment</Option>
-                    <Option value="house">House</Option>
-                    <Option value="condo">Condo</Option>
-                    <Option value="land">Land</Option>
-                    <Option value="townhome">Townhome</Option>
-                    <Option value="multiFamily">Multi-Family</Option>
-                    <Option value="duplex">Duplex</Option>
-                    <Option value="room">Room</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-            </Row>
-          </div>
-        );
-
-      case 1: // Location
-        return (
-          <div>
-            <Row gutter={16}>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Address <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="address"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select a valid address",
-                    },
-                  ]}
-                >
-                  <InputLocation
-                    setLocation={setLocation}
-                    setCoordinates={setCoordinates}
-                    setAddressDetails={setAddressDetails}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      City <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="city"
-                  rules={[{ required: true, message: "Please enter city" }]}
-                >
-                  <Input placeholder="City name" size="large" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      State <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="state"
-                  rules={[{ required: true, message: "Please enter state" }]}
-                >
-                  <Input placeholder="State name" size="large" />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={16}>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Zip Code <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="zip"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter zip code",
-                    },
-                  ]}
-                >
-                  <Input placeholder="Zip Code" size="large" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item label="Latitude" name="latitude">
-                  <Input placeholder="0" size="large" readOnly />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item label="Longitude" name="longitude">
-                  <Input placeholder="0" size="large" readOnly />
-                </Form.Item>
-              </Col>
-            </Row>
-          </div>
-        );
-
-      case 2: // Specifications
-        return (
-          <div>
-            <Row gutter={16}>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Size (sqft) <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="size"
-                  rules={[{ required: true, message: "Please enter size" }]}
-                >
-                  <InputNumber
-                    placeholder="0"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Bedrooms <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="bedrooms"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter bedrooms",
-                    },
-                  ]}
-                >
-                  <InputNumber
-                    placeholder="1"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={1}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Bathrooms <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="bathrooms"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter bathrooms",
-                    },
-                  ]}
-                >
-                  <InputNumber
-                    placeholder="1"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={1}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-          </div>
-        );
-
-      case 3: // Details
-        return (
-          <div>
-            <Form.Item
-              label={
-                <span>
-                  Description <span style={{ color: "red" }}>*</span>
-                </span>
-              }
-            >
-              <ReactQuill
-                value={description}
-                onChange={setDescription}
-                theme="snow"
-                modules={modules}
-                formats={formats}
-                placeholder="Write your description here..."
-                style={{ height: "200px", marginBottom: "50px" }}
-              />
-            </Form.Item>
-
-            <Row gutter={16} style={{ marginTop: "50px" }}>
-              <Col xs={24} md={12}>
-                <Form.Item label="Utilities Policy" name="utilities">
-                  <Select size="large">
-                    <Option value="owner">Owner is responsible</Option>
-                    <Option value="tenant">Tenant is responsible</Option>
-                    <Option value="shared">Shared</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Pet Policy" name="pet">
-                  <Select size="large">
-                    <Option value="allowed">Allowed</Option>
-                    <Option value="not-allowed">Not Allowed</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Income Policy" name="income">
-                  <Input
-                    placeholder="e.g. 3x monthly rent required"
-                    size="large"
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Distance to School (miles)" name="school">
-                  <InputNumber
-                    placeholder="0.0"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                    step={0.1}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Distance to Bus Stop (miles)" name="bus">
-                  <InputNumber
-                    placeholder="0.0"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                    step={0.1}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label="Distance to Restaurant (miles)"
-                  name="restaurant"
-                >
-                  <InputNumber
-                    placeholder="0.0"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                    step={0.1}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-          </div>
-        );
-
-      case 4: // Images
-        return (
-          <div>
-            <Row
-              justify="space-between"
-              align="middle"
-              style={{ marginBottom: "16px" }}
-            >
-              <Text strong>
-                Images ({fileList.length}/10){" "}
-                <span style={{ color: "red" }}>*</span>
-              </Text>
-              {fileList.length > 0 && (
-                <Button
-                  type="link"
-                  size="small"
-                  danger
-                  onClick={() => setFileList([])}
-                >
-                  Clear all
-                </Button>
-              )}
-            </Row>
-
-            <Upload
-              listType="picture-card"
-              fileList={fileList}
-              onPreview={handlePreview}
-              onChange={handleUploadChange}
-              beforeUpload={beforeUpload}
-              multiple
-              accept="image/*"
-            >
-              {fileList.length >= 10 ? null : uploadButton}
-            </Upload>
-
-            <Text
-              style={{
-                fontSize: "12px",
-                color: "#666",
-                marginTop: "8px",
-                display: "block",
-              }}
-            >
-              Upload high-quality images of your property. You can upload
-              multiple images (max 10).
-            </Text>
-
-            <Alert
-              message="Image Upload Tips"
-              description={
-                <ul style={{ margin: 0, paddingLeft: "20px" }}>
-                  <li>Include high-quality photos from multiple angles</li>
-                  <li>Show both interior and exterior views</li>
-                  <li>Highlight unique features and amenities</li>
-                  <li>Ensure good lighting and clear images</li>
-                </ul>
-              }
-              type="info"
-              showIcon
-              style={{ marginTop: "16px" }}
-            />
-          </div>
-        );
-
-      case 5: // Preview
-        return (
-          <div>
-            <Alert
-              message="Review Your Listing"
-              description="Please review all information before submitting your property listing."
-              type="info"
-              showIcon
-              style={{ marginBottom: "24px" }}
-            />
-
-            <Space direction="vertical" size="large" style={{ width: "100%" }}>
-              <Card title="Basic Information" size="small">
-                <Descriptions column={2} size="small">
-                  <Descriptions.Item label="Title">
-                    {form.getFieldValue("title") || "Not provided"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Price">
-                    ${form.getFieldValue("price") || "0"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Listing Type">
-                    {form.getFieldValue("type") === "rent"
-                      ? "For Rent"
-                      : "For Sale"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Property Type">
-                    {form.getFieldValue("property") || "Not selected"}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Location" size="small">
-                <Descriptions column={2} size="small">
-                  <Descriptions.Item label="Address">
-                    {form.getFieldValue("address") || "Not provided"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="City">
-                    {form.getFieldValue("city") || "Not provided"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="State">
-                    {form.getFieldValue("state") || "Not provided"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Zip Code">
-                    {form.getFieldValue("zip") || "Not provided"}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Specifications" size="small">
-                <Descriptions column={3} size="small">
-                  <Descriptions.Item label="Size">
-                    {form.getFieldValue("size") || "0"} sqft
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Bedrooms">
-                    {form.getFieldValue("bedrooms") || "0"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Bathrooms">
-                    {form.getFieldValue("bathrooms") || "0"}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Additional Details" size="small">
-                <Descriptions column={2} size="small">
-                  <Descriptions.Item label="Utilities">
-                    {form.getFieldValue("utilities") === "owner"
-                      ? "Owner is responsible"
-                      : form.getFieldValue("utilities") === "tenant"
-                      ? "Tenant is responsible"
-                      : form.getFieldValue("utilities") === "shared"
-                      ? "Shared"
-                      : "Owner is responsible"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Pet Policy">
-                    {form.getFieldValue("pet") === "allowed"
-                      ? "Allowed"
-                      : "Not Allowed"}
-                  </Descriptions.Item>
-                  {form.getFieldValue("income") && (
-                    <Descriptions.Item label="Income Policy">
-                      {form.getFieldValue("income")}
-                    </Descriptions.Item>
-                  )}
-                  {form.getFieldValue("school") && (
-                    <Descriptions.Item label="Distance to School">
-                      {form.getFieldValue("school")} miles
-                    </Descriptions.Item>
-                  )}
-                  {form.getFieldValue("bus") && (
-                    <Descriptions.Item label="Distance to Bus Stop">
-                      {form.getFieldValue("bus")} miles
-                    </Descriptions.Item>
-                  )}
-                  {form.getFieldValue("restaurant") && (
-                    <Descriptions.Item label="Distance to Restaurant">
-                      {form.getFieldValue("restaurant")} miles
-                    </Descriptions.Item>
-                  )}
-                </Descriptions>
-              </Card>
-
-              <Card title={`Images (${fileList.length})`} size="small">
-                <Row gutter={[8, 8]}>
-                  {fileList.slice(0, 6).map((file, index) => (
-                    <Col span={4} key={index}>
-                      <img
-                        src={
-                          file.url ||
-                          file.preview ||
-                          URL.createObjectURL(file.originFileObj)
-                        }
-                        alt={`Property ${index + 1}`}
-                        style={{
-                          width: "100%",
-                          height: "60px",
-                          objectFit: "cover",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                        }}
-                        onClick={() => handlePreview(file)}
-                      />
-                    </Col>
-                  ))}
-                </Row>
-                {fileList.length > 6 && (
-                  <Text
-                    type="secondary"
-                    style={{
-                      fontSize: "12px",
-                      marginTop: "8px",
-                      display: "block",
-                    }}
-                  >
-                    +{fileList.length - 6} more images
-                  </Text>
-                )}
-              </Card>
-
-              <Card title="Description" size="small">
-                {description ? (
-                  <div dangerouslySetInnerHTML={{ __html: description }} />
-                ) : (
-                  <Text type="secondary">No description provided</Text>
-                )}
-              </Card>
-            </Space>
-          </div>
-        );
-
-      default:
-        return null;
+  const handleTwoFactorEnabled = async (checked) => {
+    try {
+      if (checked) {
+        // User is turning ON 2FA
+        await apiRequest.post("/authentication/setup-2fa");
+        message.success("Two-Factor Authentication enabled.");
+      } else {
+        // User is turning OFF 2FA
+        await apiRequest.post("/authentication/remove-2fa");
+        message.success("Two-Factor Authentication disabled.");
+      }
+      setTwoFactorEnabled(checked);
+    } catch (error) {
+      console.error("2FA toggle error:", error);
+      message.error("Failed to update Two-Factor Authentication setting.");
     }
   };
+
+  // // Package handlers
+  // const handlePurchasePackage = (packageId, type) => {
+  //   const existingActive =
+  //     type === "subscription" ? activeSubscription : activeAdvertisement;
+  //   if (
+  //     existingActive?.packageId === packageId &&
+  //     existingActive?.status === "active"
+  //   ) {
+  //     toast.error("This package is already active.");
+  //     return;
+  //   }
+  //   setIsPlansLoading(true);
+  //   setTimeout(() => {
+  //     const pkg =
+  //       type === "subscription"
+  //         ? packages.find((p) => p.id === packageId)
+  //         : adPackages.find((p) => p.id === packageId);
+  //     const expiryDays = pkg.duration.includes("30") ? 30 : 7;
+  //     const newPackage = {
+  //       id: `p${Date.now()}`,
+  //       packageId,
+  //       type,
+  //       purchaseDate: new Date().toISOString().split("T")[0],
+  //       status: "active",
+  //       expiry: new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000)
+  //         .toISOString()
+  //         .split("T")[0],
+  //     };
+  //     boughtPackages.push(newPackage);
+  //     const updatedUser = {
+  //       ...currentUser,
+  //       [type === "subscription"
+  //         ? "activeSubscription"
+  //         : "activeAdvertisement"]: newPackage,
+  //       role: type === "subscription" ? pkg.role : currentRole,
+  //     };
+  //     updateUser(updatedUser);
+  //     toast.success(`Activated ${pkg.name}!`);
+  //     setIsPlansLoading(false);
+  //   }, 1000);
+  // };
+
+  const handlePausePackage = (packageId) => {
+    setTimeout(() => {
+      const pkg = boughtPackages.find((p) => p.id === packageId);
+      pkg.status = "paused";
+      if (activeSubscription?.id === packageId) {
+        updateUser({ ...currentUser, activeSubscription: null, role: "user" });
+      } else if (activeAdvertisement?.id === packageId) {
+        updateUser({ ...currentUser, activeAdvertisement: null });
+      }
+      toast.success("Package paused!");
+    }, 1000);
+  };
+
+  const handleRestartPackage = (packageId) => {
+    setTimeout(() => {
+      const pkg = boughtPackages.find((p) => p.id === packageId);
+      pkg.status = "active";
+      const type = pkg.type;
+      const pkgDetails =
+        type === "subscription"
+          ? packages.find((p) => p.id === pkg.packageId)
+          : adPackages.find((p) => p.id === pkg.packageId);
+      const newPackage = {
+        ...pkg,
+        expiry: new Date(
+          Date.now() + (type === "subscription" ? 30 : 7) * 24 * 60 * 60 * 1000
+        )
+          .toISOString()
+          .split("T")[0],
+      };
+      const updatedUser = {
+        ...currentUser,
+        [type === "subscription"
+          ? "activeSubscription"
+          : "activeAdvertisement"]: newPackage,
+        role: type === "subscription" ? pkgDetails.role : currentRole,
+      };
+      updateUser(updatedUser);
+      toast.success("Package restarted!");
+    }, 1000);
+  };
+
+  const handleCancelSubscription = () => {
+    setTimeout(() => {
+      const pkg = boughtPackages.find((p) => p.id === selectedPlan);
+      pkg.status = "expired";
+      if (activeSubscription?.id === selectedPlan) {
+        updateUser({ ...currentUser, activeSubscription: null, role: "user" });
+      } else if (activeAdvertisement?.id === selectedPlan) {
+        updateUser({ ...currentUser, activeAdvertisement: null });
+      }
+      toast.success("Package canceled!");
+      setShowCancelModal(false);
+    }, 1000);
+  };
+
+  // Property handlers
+  const handlePropertyAction = (propertyId, action) => {
+    const property = activeProperties.find((p) => p.id === propertyId);
+    if (property.status === "sold" && action !== "view") {
+      toast.error("Cannot modify a sold property.");
+      return;
+    }
+
+    const activeBoosts = activeProperties.filter((p) => p.boosted).length;
+    const activeAds = activeProperties.filter((p) => p.advertised).length;
+
+    if (action === "boost" && currentRole === "user") {
+      toast.error("Boosting requires a Homeowner Plus or Agent Pro package.");
+      return;
+    }
+    if (
+      action === "boost" &&
+      currentRole === "homeowner_plus" &&
+      activeBoosts >= 1
+    ) {
+      toast.error("Homeowner Plus allows only one active boost.");
+      return;
+    }
+    if (action === "advertise" && currentRole === "user") {
+      toast.error(
+        "Advertising requires a Homeowner Plus or Agent Pro package."
+      );
+      return;
+    }
+    if (
+      action === "advertise" &&
+      currentRole === "homeowner_plus" &&
+      activeAds >= 1
+    ) {
+      toast.error("Homeowner Plus allows only one active advertisement.");
+      return;
+    }
+
+    if (action === "stopBoost" || action === "sold") {
+      setSelectedProperty(propertyId);
+      setActionType(action);
+      setShowActionModal(true);
+    } else {
+      setTimeout(() => {
+        setActiveProperties((prev) =>
+          prev.map((p) =>
+            p.id === propertyId
+              ? {
+                  ...p,
+                  boosted: action === "boost" ? true : p.boosted,
+                  advertised: action === "advertise" ? true : p.advertised,
+                }
+              : p
+          )
+        );
+        toast.success(
+          action === "boost" ? "Property boosted!" : "Advertisement started!"
+        );
+      }, 1000);
+    }
+  };
+
+  const confirmPropertyAction = () => {
+    setTimeout(() => {
+      if (actionType === "sold") {
+        const property = activeProperties.find(
+          (p) => p.id === selectedProperty
+        );
+        setActiveProperties((prev) =>
+          prev.filter((p) => p.id !== selectedProperty)
+        );
+        setSoldProperties((prev) => [
+          ...prev,
+          {
+            ...property,
+            status: "sold",
+            saleDate: new Date().toISOString().split("T")[0],
+          },
+        ]);
+        toast.success("Property marked as sold!");
+      } else {
+        setActiveProperties((prev) =>
+          prev.map((p) =>
+            p.id === selectedProperty ? { ...p, boosted: false } : p
+          )
+        );
+        toast.success("Boost stopped!");
+      }
+      setShowActionModal(false);
+    }, 1000);
+  };
+
+  // Pagination and search
+  const filteredActiveProperties = activeProperties.filter((p) =>
+    p.title.toLowerCase().includes(activeSearch.toLowerCase())
+  );
+  const filteredSoldProperties = soldProperties.filter((p) =>
+    p.title.toLowerCase().includes(soldSearch.toLowerCase())
+  );
+
+  console.log(currentUser);
+
+  // Table columns
+  const activePropertiesColumns = [
+    {
+      title: "Title",
+      dataIndex: "title",
+      key: "title",
+    },
+    {
+      title: "Price",
+      dataIndex: "price",
+      key: "price",
+      render: (price) => `$${price.toLocaleString()}`,
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (_, record) => (
+        <Tag
+          color={
+            record.boosted ? "green" : record.advertised ? "blue" : "default"
+          }
+        >
+          {record.boosted
+            ? "Boosted"
+            : record.advertised
+            ? "Advertised"
+            : "Active"}
+        </Tag>
+      ),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (_, record) => (
+        <Space size="small" wrap>
+          <Button
+            size="small"
+            type={record.boosted ? "default" : "primary"}
+            onClick={() =>
+              handlePropertyAction(
+                record.id,
+                record.boosted ? "stopBoost" : "boost"
+              )
+            }
+            disabled={
+              record.status === "sold" ||
+              isPlansLoading ||
+              (currentRole === "user" && !record.boosted)
+            }
+            icon={
+              record.boosted ? <PauseCircle size={14} /> : <Rocket size={14} />
+            }
+          >
+            {record.boosted ? "Stop Boost" : "Boost"}
+          </Button>
+          <Button
+            size="small"
+            type={record.advertised ? "default" : "primary"}
+            onClick={() => handlePropertyAction(record.id, "advertise")}
+            disabled={
+              record.status === "sold" ||
+              record.advertised ||
+              isPlansLoading ||
+              currentRole === "user"
+            }
+            icon={<DollarSign size={14} />}
+          >
+            {record.advertised ? "Advertised" : "Advertise"}
+          </Button>
+          <Button
+            size="small"
+            onClick={() => handlePropertyAction(record.id, "sold")}
+            disabled={record.status === "sold" || isPlansLoading}
+            icon={<CheckCircle size={14} />}
+          >
+            Mark Sold
+          </Button>
+        </Space>
+      ),
+    },
+  ];
+
+  const soldPropertiesColumns = [
+    {
+      title: "Title",
+      dataIndex: "title",
+      key: "title",
+    },
+    {
+      title: "Price",
+      dataIndex: "price",
+      key: "price",
+      render: (price) => `$${price.toLocaleString()}`,
+    },
+    {
+      title: "Sale Date",
+      dataIndex: "saleDate",
+      key: "saleDate",
+    },
+  ];
+
+  const boughtPackagesColumns = [
+    {
+      title: "Package",
+      dataIndex: "packageId",
+      key: "packageId",
+      render: (packageId) => {
+        const pkg =
+          packages.find((p) => p.id === packageId) ||
+          adPackages.find((p) => p.id === packageId);
+        return pkg?.name || packageId;
+      },
+    },
+    {
+      title: "Type",
+      dataIndex: "type",
+      key: "type",
+      render: (type) => type.charAt(0).toUpperCase() + type.slice(1),
+    },
+    {
+      title: "Purchase Date",
+      dataIndex: "purchaseDate",
+      key: "purchaseDate",
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (status) => {
+        const color =
+          status === "active"
+            ? "green"
+            : status === "paused"
+            ? "orange"
+            : "default";
+        return (
+          <Tag color={color}>
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (_, record) => (
+        <Space size="small">
+          {record.status === "active" && (
+            <Button
+              size="small"
+              onClick={() => handlePausePackage(record.id)}
+              disabled={isPlansLoading}
+              icon={<PauseCircle size={14} />}
+            >
+              Pause
+            </Button>
+          )}
+          {record.status === "paused" && (
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => handleRestartPackage(record.id)}
+              disabled={isPlansLoading}
+              icon={<PlayCircle size={14} />}
+            >
+              Restart
+            </Button>
+          )}
+          {(record.status === "active" || record.status === "paused") && (
+            <Button
+              size="small"
+              danger
+              onClick={() => {
+                setSelectedPlan(record.id);
+                setShowCancelModal(true);
+              }}
+              disabled={isPlansLoading}
+              icon={<Trash2 size={14} />}
+            >
+              Cancel
+            </Button>
+          )}
+        </Space>
+      ),
+    },
+  ];
+
+  const renderProfileTab = () => (
+    <Row gutter={[24, 24]}>
+      <Col xs={24}>
+        <Card>
+          <Row gutter={[16, 16]} align="middle">
+            <Col xs={24} sm={6} md={4}>
+              <Avatar size={80} src={previewUrl} icon={<User size={32} />} />
+            </Col>
+            <Col xs={24} sm={12} md={16}>
+              <Title level={3} style={{ margin: 0, color: "#1e498c" }}>
+                {currentUser?.username ||
+                  currentUser?.email?.split("@")[0] ||
+                  "Guest User"}
+              </Title>
+              <Text type="secondary">{currentUser?.email}</Text>
+            </Col>
+            <Col xs={24} sm={6} md={4}>
+              <Button
+                type="primary"
+                icon={<Edit size={16} />}
+                onClick={() => setIsEditing(!isEditing)}
+                block
+              >
+                {isEditing ? "Cancel" : "Edit Profile"}
+              </Button>
+            </Col>
+          </Row>
+        </Card>
+      </Col>
+
+      <Col xs={24}>
+        <Card title="Profile Information">
+          {isEditing ? (
+            <Form
+              form={form}
+              layout="vertical"
+              onFinish={handleProfileUpdate}
+              initialValues={{
+                username:
+                  currentUser?.username ||
+                  currentUser?.email?.split("@")[0] ||
+                  "Guest User",
+                email: currentUser?.email,
+                phone: currentUser?.phone || "",
+                bio: currentUser?.bio || "",
+              }}
+            >
+              <Row gutter={[16, 16]}>
+                <Col xs={24} md={12}>
+                  <Space
+                    direction="vertical"
+                    size="middle"
+                    style={{ width: "100%" }}
+                  >
+                    <div>
+                      <Text strong>Profile Picture</Text>
+                      <div style={{ marginTop: 8 }}>
+                        <UploadWidget
+                          uwConfig={{
+                            multiple: false,
+                            cloudName: "johuruljoy",
+                            uploadPreset: "aksumbase_estate",
+                            folder: "avatars",
+                          }}
+                          setState={setAvatar}
+                        />
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          JPG, PNG or GIF (max. 2MB)
+                        </Text>
+                      </div>
+                    </div>
+                  </Space>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Row gutter={[16, 16]}>
+                    <Col xs={24} sm={12}>
+                      <Form.Item label="Username" name="username">
+                        <Input disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item label="Email" name="email">
+                        <Input disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12}>
+                      <Form.Item label="Phone" name="phone">
+                        <Input />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24}>
+                      <Form.Item label="Bio" name="bio">
+                        <Input.TextArea rows={3} />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Col>
+              </Row>
+
+              {error && (
+                <Alert
+                  message={error}
+                  type="error"
+                  style={{ marginBottom: 16 }}
+                />
+              )}
+
+              <Form.Item>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  loading={loading}
+                  size="large"
+                >
+                  Save Changes
+                </Button>
+              </Form.Item>
+            </Form>
+          ) : (
+            <Descriptions column={{ xs: 1, sm: 2 }} bordered>
+              <Descriptions.Item label="Username">
+                {currentUser?.username ||
+                  currentUser?.email?.split("@")[0] ||
+                  "Guest User"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Email">
+                {currentUser?.email}
+              </Descriptions.Item>
+              <Descriptions.Item label="Phone">
+                {currentUser?.phone || "Not provided"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Bio">
+                {currentUser?.bio || "Not provided"}
+              </Descriptions.Item>
+            </Descriptions>
+          )}
+        </Card>
+      </Col>
+
+      <Col xs={24}>
+        <Card title="Recent Activity">
+          <Timeline>
+            <Timeline.Item color="blue" dot={<Home size={16} />}>
+              <Text strong>Viewed Property</Text>
+              <br />
+              <Text type="secondary">3 days ago</Text>
+            </Timeline.Item>
+            <Timeline.Item color="green" dot={<CheckCircle size={16} />}>
+              <Text strong>Saved Property</Text>
+              <br />
+              <Text type="secondary">1 week ago</Text>
+            </Timeline.Item>
+            <Timeline.Item color="orange" dot={<Edit size={16} />}>
+              <Text strong>Listed Property</Text>
+              <br />
+              <Text type="secondary">10 days ago</Text>
+            </Timeline.Item>
+          </Timeline>
+        </Card>
+      </Col>
+    </Row>
+  );
+
+  const renderSecurityTab = () => (
+    <Card title="Security Settings">
+      <List
+        itemLayout="horizontal"
+        dataSource={[
+          {
+            title: "Two-Factor Authentication",
+            description: "Add an extra layer of security to your account",
+            action: (
+              <Switch
+                checked={twoFactorEnabled}
+                onChange={(checked) => handleTwoFactorEnabled(checked)}
+              />
+            ),
+          },
+          {
+            title: "Change Password",
+            description: "Update your password regularly",
+            action: <ChangePassword />,
+          },
+        ]}
+        renderItem={(item) => (
+          <List.Item actions={[item.action]}>
+            <List.Item.Meta title={item.title} description={item.description} />
+          </List.Item>
+        )}
+      />
+    </Card>
+  );
+
+  const renderNotificationsTab = () => (
+    <Card title="Notification Preferences">
+      <List
+        itemLayout="horizontal"
+        dataSource={[
+          {
+            title: "Email Notifications",
+            description: "Receive updates about your account",
+            action: <Switch defaultChecked />,
+          },
+          {
+            title: "Push Notifications",
+            description: "Receive notifications on your devices",
+            action: <Switch />,
+          },
+        ]}
+        renderItem={(item) => (
+          <List.Item actions={[item.action]}>
+            <List.Item.Meta title={item.title} description={item.description} />
+          </List.Item>
+        )}
+      />
+    </Card>
+  );
+
+  const renderLanguageTab = () => (
+    <Card title="Language Settings">
+      <GoogleTranslate2 />
+    </Card>
+  );
+
+  const renderDevicesTab = () => (
+    <Card title="Connected Devices">
+      <List
+        itemLayout="horizontal"
+        dataSource={[
+          {
+            title: "Current Device",
+            description: "Windows PC - Chrome Browser",
+            status: "active",
+          },
+          {
+            title: "iPhone 13",
+            description: "Last active 2 days ago",
+            status: "inactive",
+          },
+        ]}
+        renderItem={(item, index) => (
+          <List.Item
+            key={index}
+            actions={[
+              item.status === "active" ? (
+                <Badge status="success" text="Active" />
+              ) : (
+                <Button type="link" danger>
+                  Remove
+                </Button>
+              ),
+            ]}
+          >
+            <List.Item.Meta title={item.title} description={item.description} />
+          </List.Item>
+        )}
+      />
+    </Card>
+  );
+
+  const renderPackagesTab = () => (
+    <Row gutter={[24, 24]}>
+      {/* Active Packages */}
+      {(activeSubscription || activeAdvertisement) && (
+        <Col xs={24}>
+          <Card title="Active Packages" style={{ backgroundColor: "#f6ffed" }}>
+            <Row gutter={[16, 16]}>
+              {activeSubscription && (
+                <Col xs={24} md={12}>
+                  <Card size="small">
+                    <Statistic
+                      title={
+                        packages.find(
+                          (p) => p.id === activeSubscription.packageId
+                        )?.name
+                      }
+                      value={getCountdown(activeSubscription.expiry)}
+                      prefix={
+                        <CheckCircle size={20} style={{ color: "#52c41a" }} />
+                      }
+                    />
+                    <Text type="secondary">
+                      Subscription • Expires: {activeSubscription.expiry}
+                    </Text>
+                  </Card>
+                </Col>
+              )}
+              {activeAdvertisement && (
+                <Col xs={24} md={12}>
+                  <Card size="small">
+                    <Statistic
+                      title={
+                        adPackages.find(
+                          (p) => p.id === activeAdvertisement.packageId
+                        )?.name
+                      }
+                      value={getCountdown(activeAdvertisement.expiry)}
+                      prefix={<Rocket size={20} style={{ color: "#1890ff" }} />}
+                    />
+                    <Text type="secondary">
+                      Advertisement • Expires: {activeAdvertisement.expiry}
+                    </Text>
+                  </Card>
+                </Col>
+              )}
+            </Row>
+          </Card>
+        </Col>
+      )}
+
+      {/* Purchased Packages */}
+      <Col xs={24}>
+        <Card title="Purchased Packages">
+          <Table
+            columns={boughtPackagesColumns}
+            dataSource={boughtPackages}
+            rowKey="id"
+            pagination={false}
+            scroll={{ x: 800 }}
+          />
+        </Card>
+      </Col>
+
+      {/* Subscription Packages */}
+      <Col xs={24}>
+        <Card title="Subscription Packages">
+          {isPlansLoading ? (
+            <Row gutter={[16, 16]}>
+              {Array(3)
+                .fill(0)
+                .map((_, i) => (
+                  <Col xs={24} sm={12} lg={8} key={i}>
+                    <Skeleton active />
+                  </Col>
+                ))}
+            </Row>
+          ) : (
+            <Row gutter={[16, 16]}>
+              {packages.map((pkg) => (
+                <Col xs={24} sm={12} lg={8} key={pkg.id}>
+                  <Card
+                    hoverable
+                    actions={[
+                      <Button
+                        key="purchase"
+                        type="primary"
+                        onClick={() =>
+                          handlePurchasePackage(pkg.id, currentUser)
+                        }
+                        disabled={
+                          (activeSubscription?.packageId === pkg.id &&
+                            activeSubscription?.status === "active") ||
+                          isPlansLoading
+                        }
+                        loading={isPlansLoading}
+                        block
+                      >
+                        {activeSubscription?.packageId === pkg.id &&
+                        activeSubscription?.status === "active"
+                          ? "Active"
+                          : "Purchase"}
+                      </Button>,
+                    ]}
+                  >
+                    <div style={{ position: "relative" }}>
+                      <Title level={4}>{pkg.name}</Title>
+                      {activeSubscription?.packageId === pkg.id &&
+                        activeSubscription?.status === "active" && (
+                          <Badge
+                            status="success"
+                            text="Active"
+                            style={{ position: "absolute", top: 0, right: 0 }}
+                          />
+                        )}
+                    </div>
+                    <Title
+                      level={2}
+                      style={{ color: "#1e498c", margin: "16px 0" }}
+                    >
+                      ${pkg.price.toFixed(2)}
+                      {pkg.price > 0 && (
+                        <Text type="secondary" style={{ fontSize: 14 }}>
+                          /mo
+                        </Text>
+                      )}
+                    </Title>
+                    <Text type="secondary">{pkg.duration}</Text>
+                    <List
+                      size="small"
+                      dataSource={pkg.features}
+                      renderItem={(feature) => (
+                        <List.Item>
+                          <CheckCircle
+                            size={16}
+                            style={{ color: "#52c41a", marginRight: 8 }}
+                          />
+                          {feature}
+                        </List.Item>
+                      )}
+                    />
+                  </Card>
+                </Col>
+              ))}
+            </Row>
+          )}
+        </Card>
+      </Col>
+
+      {/* Advertisement Packages */}
+      <Col xs={24}>
+        <Card title="Advertisement Packages">
+          <Row gutter={[16, 16]}>
+            {adPackages.map((pkg) => (
+              <Col xs={24} sm={12} lg={8} key={pkg.id}>
+                <Card
+                  hoverable
+                  actions={[
+                    <Button
+                      key="purchase"
+                      type="primary"
+                      onClick={() =>
+                        handlePurchasePackage(pkg.id, "advertisement")
+                      }
+                      disabled={
+                        (activeAdvertisement?.packageId === pkg.id &&
+                          activeAdvertisement?.status === "active") ||
+                        isPlansLoading
+                      }
+                      loading={isPlansLoading}
+                      block
+                    >
+                      {activeAdvertisement?.packageId === pkg.id &&
+                      activeAdvertisement?.status === "active"
+                        ? "Active"
+                        : "Purchase"}
+                    </Button>,
+                  ]}
+                >
+                  <div style={{ position: "relative" }}>
+                    <Title level={4}>{pkg.name}</Title>
+                    {activeAdvertisement?.packageId === pkg.id &&
+                      activeAdvertisement?.status === "active" && (
+                        <Badge
+                          status="success"
+                          text="Active"
+                          style={{ position: "absolute", top: 0, right: 0 }}
+                        />
+                      )}
+                  </div>
+                  <Title
+                    level={2}
+                    style={{ color: "#1e498c", margin: "16px 0" }}
+                  >
+                    ${pkg.price.toFixed(2)}
+                  </Title>
+                  <Text type="secondary">{pkg.duration}</Text>
+                  <List
+                    size="small"
+                    dataSource={pkg.features}
+                    renderItem={(feature) => (
+                      <List.Item>
+                        <CheckCircle
+                          size={16}
+                          style={{ color: "#52c41a", marginRight: 8 }}
+                        />
+                        {feature}
+                      </List.Item>
+                    )}
+                  />
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        </Card>
+      </Col>
+    </Row>
+  );
+
+  const renderPropertiesTab = () => (
+    <Row gutter={[24, 24]}>
+      {/* Active Properties */}
+      <Col xs={24}>
+        <Card
+          title="Active Listings"
+          extra={
+            <Input.Search
+              placeholder="Search properties..."
+              value={activeSearch}
+              onChange={(e) => {
+                setActiveSearch(e.target.value);
+                setActivePage(1);
+              }}
+              style={{ width: 200 }}
+            />
+          }
+        >
+          {isPlansLoading ? (
+            <Skeleton active />
+          ) : (
+            <Table
+              columns={activePropertiesColumns}
+              dataSource={filteredActiveProperties}
+              rowKey="id"
+              pagination={{
+                current: activePage,
+                pageSize: itemsPerPage,
+                total: filteredActiveProperties.length,
+                onChange: setActivePage,
+                showSizeChanger: false,
+              }}
+              scroll={{ x: 800 }}
+            />
+          )}
+        </Card>
+      </Col>
+
+      {/* Sold Properties */}
+      <Col xs={24}>
+        <Card
+          title="Sold Properties"
+          extra={
+            <Input.Search
+              placeholder="Search sold properties..."
+              value={soldSearch}
+              onChange={(e) => {
+                setSoldSearch(e.target.value);
+                setSoldPage(1);
+              }}
+              style={{ width: 200 }}
+            />
+          }
+        >
+          {isPlansLoading ? (
+            <Skeleton active />
+          ) : (
+            <Table
+              columns={soldPropertiesColumns}
+              dataSource={filteredSoldProperties}
+              rowKey="id"
+              pagination={{
+                current: soldPage,
+                pageSize: itemsPerPage,
+                total: filteredSoldProperties.length,
+                onChange: setSoldPage,
+                showSizeChanger: false,
+              }}
+              scroll={{ x: 800 }}
+            />
+          )}
+        </Card>
+      </Col>
+    </Row>
+  );
+
+  const renderStatisticsTab = () => (
+    <Row gutter={[24, 24]}>
+      {/* Sale Counts */}
+      <Col xs={24}>
+        <Card title="Sale Counts">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={8}>
+              <Statistic
+                title="Total Sold"
+                value={statistics.sellCounts.totalSold}
+                valueStyle={{ color: "#52c41a" }}
+                prefix={<CheckCircle size={20} />}
+              />
+            </Col>
+            <Col xs={24} sm={8}>
+              <Statistic
+                title="Active Listings"
+                value={statistics.sellCounts.activeListings}
+                valueStyle={{ color: "#1890ff" }}
+                prefix={<Home size={20} />}
+              />
+            </Col>
+            <Col xs={24} sm={8}>
+              <Statistic
+                title="Boosted Properties"
+                value={statistics.sellCounts.boostedProperties}
+                valueStyle={{ color: "#722ed1" }}
+                prefix={<Rocket size={20} />}
+              />
+            </Col>
+          </Row>
+        </Card>
+      </Col>
+
+      {/* Financial Statistics */}
+      <Col xs={24}>
+        <Card title="Financial Statistics">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={8}>
+              <Statistic
+                title="Total Revenue"
+                value={statistics.financial.totalRevenue}
+                precision={0}
+                valueStyle={{ color: "#52c41a" }}
+                prefix="$"
+              />
+            </Col>
+            <Col xs={24} sm={8}>
+              <Statistic
+                title="Average Sale Price"
+                value={statistics.financial.averageSalePrice}
+                precision={0}
+                valueStyle={{ color: "#1890ff" }}
+                prefix="$"
+              />
+            </Col>
+            <Col xs={24} sm={8}>
+              <Statistic
+                title="Pending Payments"
+                value={statistics.financial.pendingPayments}
+                precision={0}
+                valueStyle={{ color: "#faad14" }}
+                prefix="$"
+              />
+            </Col>
+          </Row>
+        </Card>
+      </Col>
+
+      {/* Sale Details */}
+      <Col xs={24}>
+        <Card title="Recent Sales">
+          <Table
+            columns={[
+              {
+                title: "Property",
+                dataIndex: "title",
+                key: "title",
+              },
+              {
+                title: "Sale Price",
+                dataIndex: "salePrice",
+                key: "salePrice",
+                render: (price) => `$${price.toLocaleString()}`,
+              },
+              {
+                title: "Date",
+                dataIndex: "date",
+                key: "date",
+              },
+            ]}
+            dataSource={statistics.sellDetails}
+            rowKey="id"
+            pagination={false}
+            scroll={{ x: 600 }}
+          />
+        </Card>
+      </Col>
+    </Row>
+  );
+
+  const tabItems = [
+    {
+      key: "profile",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <User size={18} />
+          Profile
+        </span>
+      ),
+      children: renderProfileTab(),
+    },
+    {
+      key: "security",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Shield size={18} />
+          Security
+        </span>
+      ),
+      children: renderSecurityTab(),
+    },
+    {
+      key: "notifications",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Bell size={18} />
+          Notifications
+        </span>
+      ),
+      children: renderNotificationsTab(),
+    },
+    {
+      key: "language",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <GlobeAltIcon className="w-[18px] h-[18px]" />
+          Language
+        </span>
+      ),
+      children: renderLanguageTab(),
+    },
+    {
+      key: "devices",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <DevicePhoneMobileIcon className="w-[18px] h-[18px]" />
+          Devices
+        </span>
+      ),
+      children: renderDevicesTab(),
+    },
+    {
+      key: "packages",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <CreditCard size={18} />
+          Packages
+        </span>
+      ),
+      children: renderPackagesTab(),
+    },
+    {
+      key: "properties",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Home size={18} />
+          My Properties
+        </span>
+      ),
+      children: renderPropertiesTab(),
+    },
+    {
+      key: "statistics",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <BarChart size={18} />
+          Statistics
+        </span>
+      ),
+      children: renderStatisticsTab(),
+    },
+  ];
 
   return (
     <div
       style={{
-        backgroundColor: "#f5f5f5",
         minHeight: "100vh",
+        backgroundColor: "#f5f5f5",
         padding: "24px 0",
       }}
     >
-      <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 24px" }}>
-        <Card style={{ borderRadius: "12px", overflow: "hidden" }}>
-          <div
-            style={{
-              background:
-                "linear-gradient(90deg, rgba(30, 73, 140, 0.1) 0%, rgba(140, 180, 212, 0.1) 100%)",
-              padding: "24px",
-              borderBottom: "1px solid #f0f0f0",
-            }}
-          >
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 16px" }}>
+        <Card>
+          {/* Header */}
+          <div style={{ marginBottom: 24 }}>
             <Title level={2} style={{ color: "#1e498c", margin: 0 }}>
-              Create New Property Listing
+              Settings
             </Title>
-            <Text style={{ color: "#2e261d" }}>
-              Complete all steps to list your property
+            <Text type="secondary">
+              Manage your account settings and preferences
             </Text>
           </div>
 
-          <div style={{ padding: "24px" }}>
-            {/* Steps */}
-            <Steps current={currentStep} style={{ marginBottom: "32px" }}>
-              {steps.map((step, index) => (
-                <Step
-                  key={index}
-                  title={step.title}
-                  description={step.description}
-                  icon={step.icon}
-                />
-              ))}
-            </Steps>
-
-            {/* Form */}
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={() => handleSubmit()}
-              initialValues={{
-                type: "buy",
-                property: "house",
-                bedrooms: 1,
-                bathrooms: 1,
-                size: 0,
-                latitude: "0",
-                longitude: "0",
-                utilities: "owner",
-                pet: "allowed",
-              }}
-            >
-              {renderStepContent()}
-
-              {/* Navigation */}
-              <Divider />
-              <Row justify="space-between">
-                <Col>
-                  <Space>
-                    {onCloseDrawer && (
-                      <Button size="large" onClick={onCloseDrawer}>
-                        Cancel
-                      </Button>
-                    )}
-                    {currentStep > 0 && (
-                      <Button
-                        size="large"
-                        onClick={prevStep}
-                        icon={<LeftOutlined />}
-                      >
-                        Previous
-                      </Button>
-                    )}
-                  </Space>
-                </Col>
-                <Col>
-                  {currentStep < steps.length - 1 ? (
-                    <Button
-                      type="primary"
-                      size="large"
-                      onClick={nextStep}
-                      style={{
-                        backgroundColor: "#1e498c",
-                        borderColor: "#1e498c",
-                      }}
-                    >
-                      Next <RightOutlined />
-                    </Button>
-                  ) : (
-                    <Button
-                      type="primary"
-                      size="large"
-                      onClick={handleSubmit}
-                      loading={loading}
-                      style={{
-                        backgroundColor: "#1e498c",
-                        borderColor: "#1e498c",
-                      }}
-                    >
-                      {loading ? "Creating..." : "Create Listing"}
-                    </Button>
-                  )}
-                </Col>
-              </Row>
-            </Form>
-          </div>
-
-          {/* Tips Section */}
-          <Card
-            style={{
-              backgroundColor: "rgba(201, 145, 51, 0.1)",
-              border: "1px solid rgba(201, 145, 51, 0.3)",
-              margin: "24px",
-            }}
-          >
-            <Title level={5} style={{ color: "#1e498c", marginBottom: "12px" }}>
-              Tips for a great listing
-            </Title>
-            <Space direction="vertical" size="small">
-              <Space align="start">
-                <CheckCircleOutlined
-                  style={{ color: "#c99133", marginTop: "2px" }}
-                />
-                <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-                  Include high-quality photos from multiple angles
-                </Text>
-              </Space>
-              <Space align="start">
-                <CheckCircleOutlined
-                  style={{ color: "#c99133", marginTop: "2px" }}
-                />
-                <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-                  Be detailed and honest in your description
-                </Text>
-              </Space>
-              <Space align="start">
-                <CheckCircleOutlined
-                  style={{ color: "#c99133", marginTop: "2px" }}
-                />
-                <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-                  Highlight unique features and nearby amenities
-                </Text>
-              </Space>
-              <Space align="start">
-                <CheckCircleOutlined
-                  style={{ color: "#c99133", marginTop: "2px" }}
-                />
-                <Text style={{ fontSize: "12px", color: "#2e261d" }}>
-                  Provide accurate measurements and distances
-                </Text>
-              </Space>
-            </Space>
-          </Card>
+          {/* Tabs */}
+          <Tabs
+            activeKey={activeTab}
+            onChange={setActiveTab}
+            items={tabItems}
+            tabPosition="left"
+            style={{ minHeight: 400 }}
+          />
         </Card>
-      </div>
 
-      {/* Image Preview Modal */}
-      <Modal
-        open={previewOpen}
-        title="Image Preview"
-        footer={null}
-        onCancel={() => setPreviewOpen(false)}
-      >
-        <img
-          alt="preview"
-          style={{ width: "100%" }}
-          src={previewImage || "/placeholder.svg"}
-        />
-      </Modal>
+        {/* Modals */}
+        <Modal
+          title="Cancel Package"
+          open={showCancelModal}
+          onCancel={() => setShowCancelModal(false)}
+          footer={[
+            <Button key="cancel" onClick={() => setShowCancelModal(false)}>
+              Cancel
+            </Button>,
+            <Button
+              key="confirm"
+              type="primary"
+              danger
+              loading={isPlansLoading}
+              onClick={handleCancelSubscription}
+            >
+              Confirm Cancellation
+            </Button>,
+          ]}
+        >
+          <p>
+            Are you sure you want to cancel your{" "}
+            {
+              (
+                packages.find(
+                  (p) =>
+                    p.id ===
+                    boughtPackages.find((p) => p.id === selectedPlan)?.packageId
+                ) ||
+                adPackages.find(
+                  (p) =>
+                    p.id ===
+                    boughtPackages.find((p) => p.id === selectedPlan)?.packageId
+                )
+              )?.name
+            }{" "}
+            package? You will lose access to its features.
+          </p>
+        </Modal>
+
+        <Modal
+          title={actionType === "stopBoost" ? "Stop Boost" : "Mark as Sold"}
+          open={showActionModal}
+          onCancel={() => setShowActionModal(false)}
+          footer={[
+            <Button key="cancel" onClick={() => setShowActionModal(false)}>
+              Cancel
+            </Button>,
+            <Button
+              key="confirm"
+              type="primary"
+              danger
+              loading={isPlansLoading}
+              onClick={confirmPropertyAction}
+            >
+              Confirm
+            </Button>,
+          ]}
+        >
+          <p>
+            Are you sure you want to{" "}
+            {actionType === "stopBoost" ? "stop boosting" : "mark as sold"} the
+            property "
+            {activeProperties.find((p) => p.id === selectedProperty)?.title}"?
+          </p>
+        </Modal>
+      </div>
     </div>
   );
 };
 
-export default AddProperty;
+export default Settings;

@@ -1,11 +1,11 @@
-import React, { useState } from "react";
-import { Button, Card, Col, Form, Input, Row, Typography, message } from "antd";
 import {
+  EnvironmentOutlined,
   MailOutlined,
   PhoneOutlined,
-  EnvironmentOutlined,
 } from "@ant-design/icons";
-// import { apiRequest } from "../../lib/apiRequest";
+import { Button, Card, Col, Form, Input, Row, Typography, message } from "antd";
+import { useState } from "react";
+import apiRequest from "../../lib/apiRequest";
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -16,20 +16,22 @@ const Contact = () => {
 
   const handleSubmit = async (values) => {
     try {
+      console.log(values, "values");
       setLoading(true);
-      // Simulate form submission for static version
-      setTimeout(() => {
-        message.success("Your message has been sent successfully!");
-        form.resetFields();
-        setLoading(false);
-      }, 1000);
 
-      // Commented out API integration for future use
-      /*
-      await apiRequest.post("/contact", values);
-      message.success("Your message has been sent successfully!");
-      form.resetFields();
-      */
+      const res = await apiRequest.post("/user/contact-user", values);
+
+      if (!res.data.success) {
+        message.success(
+          res.data.message || "Your message has been sent successfully!"
+        );
+        form.resetFields();
+      } else {
+        message.error(
+          res.data.message ||
+            "Failed to send your message. Please try again later."
+        );
+      }
     } catch (error) {
       console.error("Error submitting contact form:", error);
       message.error("Failed to send your message. Please try again later.");
