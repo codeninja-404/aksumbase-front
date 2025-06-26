@@ -320,7 +320,7 @@ const Settings = () => {
             </>
           );
         },
-        fixed: "right",
+
         width: 120,
       },
     ];
