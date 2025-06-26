@@ -13,6 +13,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiRequest";
 import { Button, Dropdown, Menu } from "antd";
 import { MenuOutlined, CloseOutlined } from "@ant-design/icons";
+import useSiteConfiguration from "../hooks/useSiteConfiguration";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,6 +21,8 @@ const Navbar = () => {
   const { logout, currentUser, isAdmin } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
+  const { config } = useSiteConfiguration();
+  console.log(config);
 
   const handleLogout = async () => {
     try {
@@ -234,7 +237,7 @@ const Navbar = () => {
             <div className="flex-shrink-0 flex items-center">
               <Link to="/" className="text-2xl font-bold text-[#1e498c]">
                 <img
-                  src={Logo}
+                  src={config?.logo || Logo}
                   alt="AKSUMBASE"
                   className="w-36 sm:w-44 lg:w-52 h-auto"
                 />

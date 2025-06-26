@@ -3,6 +3,7 @@ import { apiRequest } from "../lib/apiRequest";
 import { toast } from "react-hot-toast";
 import parse from "html-react-parser";
 import { Card, Col, Row, Typography } from "antd";
+import useContactInfo from "../shared/hooks/useContactInfo";
 
 const { Title, Paragraph } = Typography;
 
@@ -10,6 +11,7 @@ const MarketAnalysis = () => {
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { contactInfo } = useContactInfo();
 
   useEffect(() => {
     const fetchAnalysis = async () => {
@@ -104,7 +106,7 @@ const MarketAnalysis = () => {
         <Paragraph style={{ fontSize: "1rem", color: "#7F8C8D" }}>
           Need a custom report?{" "}
           <a
-            href="mailto:info@aksumbase.com"
+            href={`mailto:${contactInfo?.email}`}
             className="text-[#2C3E50] underline hover:text-[#1e498c] transition"
           >
             Contact our analysts

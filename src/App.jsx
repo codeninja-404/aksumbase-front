@@ -6,8 +6,11 @@ import { useEffect } from "react";
 import "./index.css";
 import "./styles/quill.css";
 import apiRequest from "./lib/apiRequest";
+import useSiteConfiguration from "./shared/hooks/useSiteConfiguration";
 
 function App() {
+  const { config } = useSiteConfiguration();
+
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const userId = user?.id;
@@ -34,6 +37,34 @@ function App() {
 
     fetchBookmarks();
   }, []);
+
+  useEffect(() => {
+    if (config?.favicon) {
+      // Set standard favicon
+      const existingFavicon = document.querySelector("link[rel~='icon']");
+      if (existingFavicon) {
+        existingFavicon.href = config.favicon;
+      } else {
+        const newFavicon = document.createElement("link");
+        newFavicon.rel = "icon";
+        newFavicon.href = config.favicon;
+        document.head.appendChild(newFavicon);
+      }
+
+      // Set Apple touch icon
+      const existingAppleIcon = document.querySelector(
+        "link[rel='apple-touch-icon']"
+      );
+      if (existingAppleIcon) {
+        existingAppleIcon.href = config.favicon;
+      } else {
+        const newAppleIcon = document.createElement("link");
+        newAppleIcon.rel = "apple-touch-icon";
+        newAppleIcon.href = config.favicon;
+        document.head.appendChild(newAppleIcon);
+      }
+    }
+  }, [config?.favicon]);
 
   return (
     <AuthContextProvider>

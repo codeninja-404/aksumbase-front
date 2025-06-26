@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { apiRequest } from "../lib/apiRequest";
 import { toast } from "react-hot-toast";
 import parse from "html-react-parser";
-import { Card, Col, Row, Typography } from "antd";
+import { Card, Col, Row, Skeleton, Typography } from "antd";
+import useContactInfo from "../shared/hooks/useContactInfo";
 
 const { Title, Paragraph } = Typography;
 
@@ -10,6 +11,7 @@ const Tips = () => {
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { contactInfo, isLoading: contactLoading } = useContactInfo();
 
   useEffect(() => {
     const fetchTips = async () => {
@@ -101,16 +103,20 @@ const Tips = () => {
 
       {/* Contact Footer */}
       <div className="py-12 text-center">
-        <Paragraph style={{ fontSize: "1rem", color: "#7F8C8D" }}>
-          Need personalized guidance?{" "}
-          <a
-            href="mailto:info@aksumbase.com"
-            className="text-[#2C3E50] underline hover:text-[#1e498c] transition"
-          >
-            Contact our sales team
-          </a>{" "}
-          for expert support.
-        </Paragraph>
+        {isLoading ? (
+          <Skeleton.Input active size="default" style={{ width: 350 }} />
+        ) : (
+          <Paragraph style={{ fontSize: "1rem", color: "#7F8C8D" }}>
+            Need personalized guidance?{" "}
+            <a
+              href={`mailto:${contactInfo?.email}`}
+              className="text-[#2C3E50] underline hover:text-[#1e498c] transition"
+            >
+              Contact our sales team
+            </a>{" "}
+            for expert support.
+          </Paragraph>
+        )}
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ import { CheckCircle, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import useGetRolePack from "../../shared/hooks/useGetRolePack";
+import useSiteConfiguration from "../../shared/hooks/useSiteConfiguration";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -41,6 +42,7 @@ const Advertise = () => {
   const navigate = useNavigate();
   const { currentUser } = useContext(AuthContext);
   const { packages, isLoading, error } = useGetRolePack();
+  const { config } = useSiteConfiguration();
 
   const adPackages = [
     {
@@ -270,7 +272,7 @@ const Advertise = () => {
           level={2}
           style={{ fontWeight: 800, marginBottom: 16, color: "white" }}
         >
-          Grow Your Business with AksumBase
+          Grow Your Business with {config?.name}
         </Title>
         <Paragraph
           style={{
