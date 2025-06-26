@@ -307,7 +307,7 @@ const PropertiesTab = () => {
           <Button
             icon={<Edit size={16} />}
             onClick={() => {
-              setSelectedPropertySlug(slugify(record.name)); // Assuming slug is available
+              setSelectedPropertySlug(record.slug); // Assuming slug is available
               setEditDrawerVisible(true);
             }}
           >
@@ -349,15 +349,6 @@ const PropertiesTab = () => {
   const closeEditDrawer = () => {
     setEditDrawerVisible(false);
     setSelectedPropertySlug(null);
-  };
-  const slugify = (text) => {
-    return text
-      .toString()
-      .toLowerCase() // Convert to lowercase
-      .trim() // Remove whitespace from both ends
-      .replace(/\s+/g, "-") // Replace spaces with -
-      .replace(/[^\w\-]+/g, "") // Remove all non-word characters
-      .replace(/\-\-+/g, "-"); // Replace multiple - with single -
   };
 
   return (

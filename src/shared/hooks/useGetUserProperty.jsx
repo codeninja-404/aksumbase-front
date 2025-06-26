@@ -37,6 +37,7 @@ function useGetUserProperty({
           id: item.id,
           name: item.title || "Unnamed Property",
           location: item.location || "Unknown",
+          slug: item.slug,
           price: item.price,
           status: item.status,
           createdAt: item.createdAt,
