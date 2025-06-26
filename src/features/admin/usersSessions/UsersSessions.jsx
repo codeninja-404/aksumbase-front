@@ -246,7 +246,6 @@ const UserSessions = () => {
         </Space>
       ),
       width: 140,
-      fixed: "right",
     },
   ];
 
@@ -328,7 +327,7 @@ const UserSessions = () => {
           bordered
           loading={loading}
           className="border-[#416577]/20"
-          scroll={{ x: "max-content" }} // Enables horizontal scroll
+          // Enables horizontal scroll
         />
       </Card>
 

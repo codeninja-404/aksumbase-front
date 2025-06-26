@@ -1892,11 +1892,7 @@ const CMSmenu = () => {
         className="shadow-sm"
         style={{ borderBottom: "2px solid #41657733" }}
       >
-        <Tabs
-          activeKey={activeTab}
-          onChange={handleTabChange}
-          tabBarStyle={{ marginBottom: "-2px", borderBottom: "none" }}
-        >
+        <Tabs activeKey={activeTab} onChange={handleTabChange}>
           <TabPane
             tab={
               <span className="flex items-center text-sm">
@@ -1905,10 +1901,6 @@ const CMSmenu = () => {
               </span>
             }
             key="1"
-            style={{
-              borderBottom: activeTab === "1" ? "2px solid #4C924D" : "none",
-              color: activeTab === "1" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -1918,10 +1910,6 @@ const CMSmenu = () => {
               </span>
             }
             key="2"
-            style={{
-              borderBottom: activeTab === "2" ? "2px solid #4C924D" : "none",
-              color: activeTab === "2" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -1931,10 +1919,6 @@ const CMSmenu = () => {
               </span>
             }
             key="3"
-            style={{
-              borderBottom: activeTab === "3" ? "2px solid #4C924D" : "none",
-              color: activeTab === "3" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -1944,10 +1928,6 @@ const CMSmenu = () => {
               </span>
             }
             key="4"
-            style={{
-              borderBottom: activeTab === "4" ? "2px solid #4C924D" : "none",
-              color: activeTab === "4" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -1957,10 +1937,6 @@ const CMSmenu = () => {
               </span>
             }
             key="5"
-            style={{
-              borderBottom: activeTab === "5" ? "2px solid #4C924D" : "none",
-              color: activeTab === "5" ? "#4C924D" : "#41657799",
-            }}
           />
 
           <TabPane
@@ -1971,10 +1947,6 @@ const CMSmenu = () => {
               </span>
             }
             key="6"
-            style={{
-              borderBottom: activeTab === "6" ? "2px solid #4C924D" : "none",
-              color: activeTab === "6" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -1984,10 +1956,6 @@ const CMSmenu = () => {
               </span>
             }
             key="7"
-            style={{
-              borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
-              color: activeTab === "7" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -1997,10 +1965,6 @@ const CMSmenu = () => {
               </span>
             }
             key="8"
-            style={{
-              borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
-              color: activeTab === "7" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -2010,10 +1974,6 @@ const CMSmenu = () => {
               </span>
             }
             key="9"
-            style={{
-              borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
-              color: activeTab === "7" ? "#4C924D" : "#41657799",
-            }}
           />
           <TabPane
             tab={
@@ -2023,10 +1983,6 @@ const CMSmenu = () => {
               </span>
             }
             key="10"
-            style={{
-              borderBottom: activeTab === "9" ? "2px solid #4C924D" : "none",
-              color: activeTab === "9" ? "#4C924D" : "#41657799",
-            }}
           />
         </Tabs>
       </Card>
