@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Card, Col, Row, Typography } from "antd";
 import { apiRequest } from "../lib/apiRequest";
+import useSiteConfiguration from "../shared/hooks/useSiteConfiguration";
 
 const { Title, Paragraph } = Typography;
 
 const PrivacyPolicys = () => {
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const { config } = useSiteConfiguration();
 
   useEffect(() => {
     const fetchPressContent = async () => {
@@ -57,7 +59,7 @@ const PrivacyPolicys = () => {
             style={{ fontSize: "1rem", marginBottom: 20, color: "#F5F5F5" }}
           >
             Learn about how we collect, use, and protect your personal
-            information at AksumBase.
+            information at {config?.name}.
           </Paragraph>
         </div>
       </div>

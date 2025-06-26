@@ -8,8 +8,14 @@ import {
 } from "@heroicons/react/24/outline";
 import CountrySwitcher from "./CountrySwitcher";
 import GoogleTranslate from "./GoogleTranslate";
+import useContactInfo from "../hooks/useContactInfo";
+import { Skeleton } from "antd";
+import useSiteConfiguration from "../hooks/useSiteConfiguration";
 
 const Footer = () => {
+  const { contactInfo, isLoading, refetch } = useContactInfo();
+  const { config } = useSiteConfiguration();
+
   const sitemapLinks = [
     {
       title: "Buy & Rent",
@@ -85,22 +91,28 @@ const Footer = () => {
             <div className="flex items-center gap-2">
               <BuildingOfficeIcon className="h-6 w-6 text-[#c99133]" />
               <span className="text-2xl font-bold tracking-tight">
-                {companyInfo.name}
+                {config?.name}
               </span>
             </div>
-            <p className="text-white/80 text-base">{companyInfo.description}</p>
-            <div className="space-y-1 text-white/70 text-sm">
-              <p>{companyInfo.address}</p>
-              <p>{companyInfo.phone}</p>
-              <p>
-                <a
-                  href={`mailto:${companyInfo.email}`}
-                  className="hover:text-[#c99133] underline"
-                >
-                  {companyInfo.email}
-                </a>
-              </p>
-            </div>
+            <p className="text-white/80 text-base">
+              {config?.shortDescription || config?.longDescription}
+            </p>
+            {isLoading ? (
+              <Skeleton active paragraph={{ rows: 3 }} className="mt-4" />
+            ) : (
+              <div className="space-y-1 text-white/70 text-sm">
+                <p>{contactInfo?.address || "Address not available"}</p>
+                <p>{contactInfo?.phone || "Phone not available"}</p>
+                <p>
+                  <a
+                    href={`mailto:${contactInfo?.email}`}
+                    className="hover:text-[#c99133] underline"
+                  >
+                    {contactInfo?.email || "Email not available"}
+                  </a>
+                </p>
+              </div>
+            )}
             <div className="mt-2">
               <Link
                 to="/press"
@@ -111,6 +123,7 @@ const Footer = () => {
               </Link>
             </div>
           </div>
+
           {/* Sitemap Links */}
           {sitemapLinks.map((section) => (
             <div key={section.title}>
@@ -160,7 +173,7 @@ const Footer = () => {
 
         {/* Copyright */}
         <div className="mt-8 text-center text-white/60 text-xs tracking-wide">
-          © {new Date().getFullYear()} {companyInfo.name}. All rights reserved.
+          {config?.copyRights}
         </div>
       </div>
     </footer>
