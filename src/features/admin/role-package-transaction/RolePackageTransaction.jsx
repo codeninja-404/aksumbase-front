@@ -299,7 +299,6 @@ const RolePackageTransaction = () => {
       ),
       ellipsis: true,
       width: 150,
-      fixed: "right",
     },
   ];
 
@@ -344,7 +343,6 @@ const RolePackageTransaction = () => {
             bordered
             loading={loading[activeTab]}
             className="border-[#416577]/20 min-w-[800px]"
-            scroll={{ x: "max-content" }}
           />
         </div>
       </Card>
