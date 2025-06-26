@@ -771,7 +771,7 @@ import { AuthContext } from "../context/AuthContext";
 import useScrollToTop from "../hooks/useScrollToTop";
 import apiRequest from "../lib/apiRequest";
 import { GoPackage } from "react-icons/go";
-
+import { HiOutlineUserGroup } from "react-icons/hi";
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
 
@@ -851,6 +851,11 @@ const AdminLayout = () => {
       key: "/admin/newsletter",
       icon: <MailOutlined />,
       label: <Link to="/admin/newsletter">Newsletter</Link>,
+    },
+    {
+      key: "/admin/users-contact-data",
+      icon: <HiOutlineUserGroup />,
+      label: <Link to="/admin/users-contact-data">Contacted Users</Link>,
     },
     {
       key: "/admin/analytics",
