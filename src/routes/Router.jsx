@@ -41,6 +41,7 @@ import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
 import UserContactData from "../features/admin/contact_user_management/UserContactData";
+import EstimateManagement from "../features/admin/estimateManagement/EstimateManagement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -453,6 +454,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <UserContactData />,
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "estimate-management",
+        element: (
+          <SuspenseWrapper>
+            <EstimateManagement />
           </SuspenseWrapper>
         ),
       },
