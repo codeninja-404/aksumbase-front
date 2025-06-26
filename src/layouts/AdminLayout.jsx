@@ -771,6 +771,7 @@ import { AuthContext } from "../context/AuthContext";
 import useScrollToTop from "../hooks/useScrollToTop";
 import apiRequest from "../lib/apiRequest";
 import { GoPackage } from "react-icons/go";
+import { RiAdminLine } from "react-icons/ri";
 import { HiOutlineUserGroup } from "react-icons/hi";
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
@@ -866,6 +867,11 @@ const AdminLayout = () => {
       key: "/admin/analytics",
       icon: <BarChartOutlined />,
       label: <Link to="/admin/analytics">Analytics</Link>,
+    },
+    {
+      key: "/admin/admin-management",
+      icon: <RiAdminLine />,
+      label: <Link to="/admin/admin-management">Admin Management</Link>,
     },
     {
       key: "/admin/security",
