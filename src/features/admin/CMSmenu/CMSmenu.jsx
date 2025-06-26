@@ -938,6 +938,7 @@ import FaqsManagement from "../faqs/FaqsManagement";
 import MarketAnalysisManage from "../market-analysis/MarketAnalysisManage";
 import PressManagement from "../press/PressManagement";
 import SellsPage from "./sells_page/SellsPage";
+import SellerResources from "./sells_page/SellerResources";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -2004,11 +2005,24 @@ const CMSmenu = () => {
           <TabPane
             tab={
               <span className="flex items-center text-sm">
+                <LiaSellsy size={16} className="mr-1" />
+                Seller Resources
+              </span>
+            }
+            key="9"
+            style={{
+              borderBottom: activeTab === "7" ? "2px solid #4C924D" : "none",
+              color: activeTab === "7" ? "#4C924D" : "#41657799",
+            }}
+          />
+          <TabPane
+            tab={
+              <span className="flex items-center text-sm">
                 <Pencil size={16} className="mr-1" />
                 Faqs Management
               </span>
             }
-            key="9"
+            key="10"
             style={{
               borderBottom: activeTab === "9" ? "2px solid #4C924D" : "none",
               color: activeTab === "9" ? "#4C924D" : "#41657799",
@@ -2150,7 +2164,8 @@ const CMSmenu = () => {
       {activeTab === "6" && <PressManagement />}
       {activeTab === "7" && <MarketAnalysisManage />}
       {activeTab === "8" && <SellsPage />}
-      {activeTab === "9" && <FaqsManagement />}
+      {activeTab === "9" && <SellerResources />}
+      {activeTab === "10" && <FaqsManagement />}
     </div>
   );
 };

@@ -40,6 +40,7 @@ import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
 import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
+import UserContactData from "../features/admin/contact_user_management/UserContactData";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -444,6 +445,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <RolePackageTransaction />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "users-contact-data",
+        element: (
+          <SuspenseWrapper>
+            <UserContactData />,
           </SuspenseWrapper>
         ),
       },

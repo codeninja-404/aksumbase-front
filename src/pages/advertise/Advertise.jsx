@@ -216,7 +216,10 @@ const Advertise = () => {
               if (!currentUser.email) {
                 return message.error("Please log in to proceed.");
               }
-              navigate("/settings?active_tab=packages");
+              if (currentUser.role === "admin") {
+                return navigate("/admin/subscription_packages");
+              }
+              if (currentUser) navigate("/settings?active_tab=packages");
             }}
             size="large"
             loading={isLoading}
