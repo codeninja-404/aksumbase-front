@@ -30,6 +30,7 @@ const FaqsManagement = () => {
   const [detailsModalVisible, setDetailsModalVisible] = useState(false);
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
+  const [currentId, setCurrentId] = useState(null);
   const [form] = Form.useForm();
   const [pagination, setPagination] = useState({
     total: 0,
@@ -81,6 +82,7 @@ const FaqsManagement = () => {
 
   // Open modal for edit/create
   const openModal = (post = {}) => {
+    setCurrentId(post.id);
     const initialValues = {
       id: post.id,
       question: post.question || "",
@@ -109,10 +111,11 @@ const FaqsManagement = () => {
       const formData = new FormData();
       formData.append("question", values.question);
       formData.append("answer", values.answer);
+      formData.append("id", values.id || currentId);
 
-      if (values.id) {
+      if (values.id || currentId) {
         // ✅ If ID exists — it's an update
-        await apiRequest.put(`/faqs/${values.id}`, formData, {
+        await apiRequest.put(`/faqs`, formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
         message.success("Faqs updated successfully");
