@@ -21,16 +21,18 @@ const Contact = () => {
 
       const res = await apiRequest.post("/user/contact-user", values);
 
-      if (!res.data.success) {
+      if (res.data.success) {
         message.success(
           res.data.message || "Your message has been sent successfully!"
         );
         form.resetFields();
+        setLoading(false);
       } else {
         message.error(
           res.data.message ||
             "Failed to send your message. Please try again later."
         );
+        setLoading(false);
       }
     } catch (error) {
       console.error("Error submitting contact form:", error);
