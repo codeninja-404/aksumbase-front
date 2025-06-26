@@ -653,6 +653,8 @@ const BlogManagement = () => {
   const [detailsModalVisible, setDetailsModalVisible] = useState(false);
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
+  const [currentId, setCurrentId] = useState(null);
+  const [updateLoading, setUpdateLoading] = useState(false);
   const [form] = Form.useForm();
   const [pagination, setPagination] = useState({
     total: 0,
@@ -720,6 +722,7 @@ const BlogManagement = () => {
 
   // Open modal for edit/create
   const openModal = (post = {}) => {
+    setCurrentId(post.id);
     const initialValues = {
       id: post.id,
       title: post.title || "",
@@ -730,6 +733,7 @@ const BlogManagement = () => {
       location: post.location || "",
       isFeatured: post.isFeatured || false,
       authorName: post.authorName || "",
+      authorImage: post.authorImage || "",
       image: post.image
         ? [
             {
@@ -791,40 +795,71 @@ const BlogManagement = () => {
     setConfirmModalVisible(true);
   };
 
+  const urlToFile = async (url, filename) => {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const ext = blob.type.split("/")[1]; // e.g. "jpeg", "png"
+    return new File([blob], filename || `file.${ext}`, { type: blob.type });
+  };
+
   const handleConfirmSave = async () => {
     setConfirmModalVisible(false);
     const values = form.getFieldsValue();
     try {
       const formData = new FormData();
       formData.append("title", values.title);
+      formData.append("id", values.id || currentId);
       formData.append("slug", values.slug);
       formData.append("shortDescription", values.shortDescription);
       formData.append("longDescription", values.longDescription);
-      if (values.image[0]?.originFileObj)
-        formData.append("image", values.image[0].originFileObj);
+      if (values.image?.[0]) {
+        if (values.image[0].originFileObj) {
+          formData.append("image", values.image[0].originFileObj);
+        } else if (values.image[0].url) {
+          const file = await urlToFile(
+            values.image[0].url,
+            values.image[0].name
+          );
+          formData.append("image", file);
+        }
+      }
       formData.append("category", values.category);
       formData.append("location", values.location);
       formData.append("isFeatured", values.isFeatured);
       formData.append("authorName", values.authorName);
-      if (values.authorImage[0]?.originFileObj)
-        formData.append("authorImage", values.authorImage[0].originFileObj);
+      if (values.authorImage?.[0]) {
+        if (values.authorImage[0].originFileObj) {
+          formData.append("authorImage", values.authorImage[0].originFileObj);
+        } else if (values.authorImage[0].url) {
+          const file = await urlToFile(
+            values.authorImage[0].url,
+            values.authorImage[0].name
+          );
+          formData.append("authorImage", file);
+        }
+      }
 
-      if (values.id) {
-        await apiRequest.put(`/blog/${values.id}`, formData, {
+      if (values.id || currentId) {
+        setUpdateLoading(true);
+        await apiRequest.put(`/blog`, formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
         message.success("Blog post updated successfully");
+        setUpdateLoading(false);
       } else {
+        setUpdateLoading(true);
         await apiRequest.post("/blog", formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
         message.success("Blog post created successfully");
+        setUpdateLoading(false);
       }
       closeModal();
       fetchData();
     } catch (error) {
       message.error(`Error ${values.id ? "updating" : "creating"} blog post`);
       console.error(error);
+      setUpdateLoading(false);
     }
   };
 
@@ -1083,7 +1118,7 @@ const BlogManagement = () => {
           <div className="grid grid-cols-2 gap-4">
             <Form.Item
               name="title"
-              label="Title"
+              label="Title (unique)"
               rules={[{ required: true, message: "Please enter a title" }]}
             >
               <Input
@@ -1096,7 +1131,7 @@ const BlogManagement = () => {
                 }}
               />
             </Form.Item>
-            <Form.Item name="slug" label="Slug">
+            <Form.Item name="slug" label="Slug (unique)">
               <Input disabled />
             </Form.Item>
           </div>
@@ -1211,6 +1246,7 @@ const BlogManagement = () => {
                 <Button
                   type="primary"
                   htmlType="submit"
+                  loading={updateLoading}
                   style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
                 >
                   {form.getFieldValue("id") ? "Update" : "Create"}

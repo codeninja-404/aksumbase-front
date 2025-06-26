@@ -17,6 +17,7 @@ import SearchResultsPopup from "../../components/SearchResultsPopup";
 import { AuthContext } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiRequest";
 import SearchBar from "./SearchBar";
+import { Input } from "antd";
 
 const Home = () => {
   const { currentUser } = useContext(AuthContext);
@@ -245,44 +246,49 @@ const Home = () => {
       </div>
 
       {/* Home Value Tool Section */}
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="md:w-1/2 mb-8 md:mb-0">
-              <h2 className="text-3xl font-bold text-[#416577] mb-4">
+        <div className="bg-white rounded-xl shadow-lg p-6 sm:p-8">
+          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8">
+            {/* Left Content */}
+            <div className="w-full md:w-1/2">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#416577] mb-4">
                 Get Your Home Value
               </h2>
-              <p className="text-lg text-gray-600 mb-6">
+              <p className="text-base sm:text-lg text-gray-600 mb-6">
                 Use our AKSUMBASE™ tool to get an instant estimate of your
                 property's value.
               </p>
-              <div className="flex space-x-4">
-                <input
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email address"
-                  className="flex-1 px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#4C924D] focus:outline-none"
+                  className="flex-1 h-[48px]"
+                  size="large"
                 />
                 <button
                   onClick={handleEstimateRequest}
                   disabled={isLoading}
-                  className={`bg-[#1e498c] text-white px-4 py-2 rounded-lg font-semibold 
-                  ${
-                    isLoading
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:bg-[#c99133]"
-                  }`}
+                  className={`bg-[#1e498c] text-white px-4 py-2 rounded-lg font-semibold w-full sm:w-auto
+              ${
+                isLoading
+                  ? "opacity-50 cursor-not-allowed"
+                  : "hover:bg-[#c99133]"
+              }`}
                 >
                   {isLoading ? "Sending..." : "Get Estimate"}
                 </button>
               </div>
             </div>
-            <div className="md:w-1/2 px-5">
+
+            {/* Right Image */}
+            <div className="w-full md:w-1/2">
               <img
                 src="https://englewoodfloridahomes.com/wp-content/uploads/2020/10/whats-your-home-worth.jpg"
                 alt="AKSUMBASE illustration"
-                className="rounded-lg shadow-md"
+                className="rounded-lg shadow-md w-full h-auto"
               />
             </div>
           </div>
