@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Card, Col, Row, Typography } from "antd";
 import { apiRequest } from "../lib/apiRequest";
+import useSiteConfiguration from "../shared/hooks/useSiteConfiguration";
 
 const { Title, Paragraph } = Typography;
 
 const TermsOfUsePage = () => {
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const { config } = useSiteConfiguration();
 
   useEffect(() => {
     const fetchPressContent = async () => {
@@ -57,7 +59,7 @@ const TermsOfUsePage = () => {
             style={{ fontSize: "1rem", marginBottom: 20, color: "#F5F5F5" }}
           >
             Understand the legal rules and usage terms when engaging with
-            AksumBase services.
+            {config?.name} services.
           </Paragraph>
         </div>
       </div>

@@ -3,12 +3,15 @@ import { apiRequest } from "../lib/apiRequest";
 import { toast } from "react-hot-toast";
 import parse from "html-react-parser";
 import { Card, Col, Row, Typography } from "antd";
+import useSiteConfiguration from "../shared/hooks/useSiteConfiguration";
 
 const { Title, Paragraph } = Typography;
 
 const Press = () => {
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const { config } = useSiteConfiguration();
+  console.log(config);
 
   useEffect(() => {
     const fetchPressContent = async () => {
@@ -56,7 +59,8 @@ const Press = () => {
           <Paragraph
             style={{ fontSize: "1rem", marginBottom: 20, color: "#F5F5F5" }}
           >
-            Company news, media resources, and official updates from AksumBase.
+            Company news, media resources, and official updates from{" "}
+            {config?.name}.
           </Paragraph>
         </div>
       </div>
