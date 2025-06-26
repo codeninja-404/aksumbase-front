@@ -32,6 +32,7 @@ import {
   Rocket,
   Shield,
   User,
+  View,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
@@ -46,6 +47,7 @@ import PropertiesTab from "./PropertiesTab";
 import { useSearchParams } from "react-router-dom";
 import UserProfile from "./UserProfile";
 import Requests from "./Requests";
+import RecentPropertiesTab from "./RecentPropertiesTab";
 
 const { Title, Text } = Typography;
 
@@ -568,6 +570,16 @@ const Settings = () => {
         </span>
       ),
       children: <PropertiesTab />,
+    },
+    {
+      key: "recent-properties",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <View size={18} />
+          Recently Viewed
+        </span>
+      ),
+      children: <RecentPropertiesTab />, // <-- your actual component
     },
     {
       key: "Requests",
