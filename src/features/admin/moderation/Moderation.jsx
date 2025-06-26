@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { Link } from "react-router-dom";
 import { apiRequest } from "../../../lib/apiRequest";
 import {
   ClipboardList,
   Flag,
   Check,
-  Archive,
   Pencil,
   Trash2,
   Plus,
-  X,
   AlertCircle,
   AlertTriangle,
+  MoreVertical,
 } from "lucide-react";
 import {
   Table,
@@ -24,11 +22,14 @@ import {
   Card,
   Space,
   Modal,
-  Form,
   Input,
-  InputNumber,
   notification,
+  Drawer,
+  Menu,
+  Dropdown,
 } from "antd";
+import AddProperty from "../../settings/pages/AddProperty";
+import EditProperty from "../../settings/pages/EditProperty";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -40,24 +41,7 @@ const Moderation = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedPosts, setSelectedPosts] = useState([]);
-  const [isEditing, setIsEditing] = useState(false);
-  const [currentPost, setCurrentPost] = useState(null);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [formData, setFormData] = useState({
-    title: "",
-    price: "",
-    address: "",
-    city: "",
-    zip: "",
-    state: "",
-    type: "buy",
-    property: "single",
-    bedrooms: 1,
-    bathrooms: 1,
-    size: 0,
-    latitude: "",
-    longitude: "",
-  });
+
   const [filters, setFilters] = useState({
     region: "",
     agentId: "",
@@ -67,10 +51,21 @@ const Moderation = () => {
   });
   const [reviews, setReviews] = useState([]);
   const [logs, setLogs] = useState([]);
-  const [logsLoading, setLogsLoading] = useState(false);
-  const [isEditingReview, setIsEditingReview] = useState(false);
-  const [editingReview, setEditingReview] = useState(null);
-  const [reviewForm, setReviewForm] = useState({ content: "", rating: 1 });
+  const [addDrawerVisible, setAddDrawerVisible] = useState(false);
+  const [editDrawerVisible, setEditDrawerVisible] = useState(false);
+  const [selectedPropertySlug, setSelectedPropertySlug] = useState(null);
+  const showAddDrawer = () => {
+    setAddDrawerVisible(true);
+  };
+
+  const closeAddDrawer = () => {
+    setAddDrawerVisible(false);
+  };
+
+  const closeEditDrawer = () => {
+    setEditDrawerVisible(false);
+    setSelectedPropertySlug(null);
+  };
   const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
   const [pagination, setPagination] = useState({
     page: 1,
@@ -154,17 +149,6 @@ const Moderation = () => {
       fetchPosts();
     }
   }, [filters, activeTab, flagFilters, reviewFilters, pagination.limit]);
-
-  useEffect(() => {
-    if (showCreateModal) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [showCreateModal]);
 
   const fetchPosts = async () => {
     try {
@@ -301,29 +285,6 @@ const Moderation = () => {
     }));
   };
 
-  const handleUpdatePost = async () => {
-    try {
-      setLoading(true);
-      await apiRequest.put(`/property/${currentPost.id}`, formData);
-      setPosts(
-        posts.map((post) =>
-          post.id === currentPost.id ? { ...post, ...formData } : post
-        )
-      );
-      setIsEditing(false);
-      setCurrentPost(null);
-      toast.success("Property updated successfully");
-      showSuccessNotification("Success", "Property updated successfully");
-      fetchPosts();
-    } catch (err) {
-      console.error("Error updating post:", err);
-      toast.error("Failed to update property");
-      showErrorNotification("Error", "Failed to update property");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleDeletePost = async (postId) => {
     showConfirmDialog(
       "Are you sure?",
@@ -346,26 +307,6 @@ const Moderation = () => {
       },
       "danger"
     );
-  };
-
-  const handleEdit = (post) => {
-    setCurrentPost(post);
-    setFormData({
-      title: post.title || "",
-      price: post.price || "",
-      address: post.address || "",
-      city: post.city || "",
-      zip: post.zip || "",
-      state: post.state || "",
-      type: post.type || "buy",
-      property: post.property || "single",
-      bedrooms: post.bedrooms || 1,
-      bathrooms: post.bathrooms || 1,
-      size: post.size || 0,
-      latitude: post.latitude || "",
-      longitude: post.longitude || "",
-    });
-    setIsEditing(true);
   };
 
   const handleApprovePost = async (postId) => {
@@ -400,58 +341,6 @@ const Moderation = () => {
           console.error("Error approving post:", err);
           toast.error("Failed to approve property");
           showErrorNotification("Error", "Failed to approve property");
-        } finally {
-          setLoading(false);
-        }
-      }
-    );
-  };
-
-  const handleSuspendPost = async (postId) => {
-    showConfirmDialog(
-      "Are you sure?",
-      "You want to suspend this property?",
-      async () => {
-        try {
-          setLoading(true);
-          await apiRequest.put(`/property/${postId}/suspend`);
-          setPosts(
-            posts.map((post) =>
-              post.id === postId ? { ...post, status: "suspended" } : post
-            )
-          );
-          toast.success("Property suspended successfully");
-          showSuccessNotification("Success", "Property suspended successfully");
-        } catch (err) {
-          console.error("Error suspending post:", err);
-          toast.error("Failed to suspend property");
-          showErrorNotification("Error", "Failed to suspend property");
-        } finally {
-          setLoading(false);
-        }
-      }
-    );
-  };
-
-  const handleArchivePost = async (postId) => {
-    showConfirmDialog(
-      "Are you sure?",
-      "You want to archive this property?",
-      async () => {
-        try {
-          setLoading(true);
-          await apiRequest.put(`/property/${postId}/archive`);
-          setPosts(
-            posts.map((post) =>
-              post.id === postId ? { ...post, status: "archived" } : post
-            )
-          );
-          toast.success("Property archived successfully");
-          showSuccessNotification("Success", "Property archived successfully");
-        } catch (err) {
-          console.error("Error archiving post:", err);
-          toast.error("Failed to archive property");
-          showErrorNotification("Error", "Failed to archive property");
         } finally {
           setLoading(false);
         }
@@ -502,84 +391,6 @@ const Moderation = () => {
           showErrorNotification(
             "Error",
             "Failed to approve selected properties"
-          );
-        } finally {
-          setLoading(false);
-        }
-      }
-    );
-  };
-
-  const handleBulkSuspend = async () => {
-    showConfirmDialog(
-      "Are you sure?",
-      "You want to suspend these properties?",
-      async () => {
-        try {
-          setLoading(true);
-          await Promise.all(
-            selectedPosts.map((postId) =>
-              apiRequest.put(`/property/${postId}/suspend`)
-            )
-          );
-          setPosts(
-            posts.map((post) =>
-              selectedPosts.includes(post.id)
-                ? { ...post, status: "suspended" }
-                : post
-            )
-          );
-          setSelectedPosts([]);
-          toast.success("Selected properties suspended");
-          showSuccessNotification(
-            "Success",
-            "Selected properties suspended successfully"
-          );
-        } catch (err) {
-          console.error("Error suspending posts:", err);
-          toast.error("Failed to suspend selected properties");
-          showErrorNotification(
-            "Error",
-            "Failed to suspend selected properties"
-          );
-        } finally {
-          setLoading(false);
-        }
-      }
-    );
-  };
-
-  const handleBulkArchive = async () => {
-    showConfirmDialog(
-      "Are you sure?",
-      "You want to archive these properties?",
-      async () => {
-        try {
-          setLoading(true);
-          await Promise.all(
-            selectedPosts.map((postId) =>
-              apiRequest.put(`/property/${postId}/archive`)
-            )
-          );
-          setPosts(
-            posts.map((post) =>
-              selectedPosts.includes(post.id)
-                ? { ...post, status: "archived" }
-                : post
-            )
-          );
-          setSelectedPosts([]);
-          toast.success("Selected properties archived");
-          showSuccessNotification(
-            "Success",
-            "Selected properties archived successfully"
-          );
-        } catch (err) {
-          console.error("Error archiving posts:", err);
-          toast.error("Failed to archive selected properties");
-          showErrorNotification(
-            "Error",
-            "Failed to archive selected properties"
           );
         } finally {
           setLoading(false);
@@ -969,62 +780,73 @@ const Moderation = () => {
     {
       title: "Actions",
       key: "actions",
-      render: (_, record) => (
-        <Space size="small" className="flex flex-wrap gap-2">
-          <Button
-            type="text"
-            icon={<Check size={16} className="text-[#4C924D]" />}
-            onClick={() => handleApprovePost(record.id)}
-            title="Approve"
-            className="hover:text-[#4C924D]/80"
-          />
-          <Button
-            type="text"
-            icon={<X size={16} className="text-[#E91D24]" />}
-            onClick={() => handleSuspendPost(record.id)}
-            title="Suspend"
-            className="hover:text-[#E91D24]/80"
-          />
-          <Button
-            type="text"
-            icon={<Archive size={16} className="text-[#416577]" />}
-            onClick={() => handleArchivePost(record.id)}
-            title="Archive"
-            className="hover:text-[#416577]/80"
-          />
-          <Button
-            type="text"
-            icon={<Pencil size={16} className="text-[#E1C521]" />}
-            onClick={() => handleEdit(record)}
-            title="Edit"
-            className="hover:text-[#E1C521]/80"
-          />
-          <Button
-            type="text"
-            icon={<Trash2 size={16} className="text-[#E91D24]" />}
-            onClick={() => handleDeletePost(record.id)}
-            title="Delete"
-            className="hover:text-[#E91D24]/80"
-          />
-          <Button
-            type="text"
-            icon={<AlertCircle size={16} className="text-blue-500" />}
-            onClick={() => handleFlagPost(record.id)}
-            title="Flag (System)"
-            className="hover:text-blue-700"
-          />
-          <Button
-            type="text"
-            icon={<Flag size={16} className="text-red-600" />}
-            onClick={() => handleReportPost(record.id)}
-            title="Report"
-            className="hover:text-red-800"
-          />
-        </Space>
-      ),
+      render: (_, record) => {
+        const menu = (
+          <Menu>
+            <Menu.Item
+              key="approve"
+              onClick={() => handleApprovePost(record.id)}
+              className="flex items-center"
+            >
+              <Button className="w-full" size="small">
+                <Check size={16} className="text-[#4C924D] mr-2" />
+                <span className="text-[#4C924D]">Approve</span>
+              </Button>
+            </Menu.Item>
+            <Menu.Item
+              key="edit"
+              onClick={() => {
+                setSelectedPropertySlug(record.slug);
+                setEditDrawerVisible(true);
+              }}
+              className="flex items-center"
+            >
+              <Button warning className="w-full" size="small">
+                {" "}
+                <Pencil size={16} className="text-[#E1C521] mr-2" />
+                <span className="text-[#E1C521]">Edit</span>
+              </Button>
+            </Menu.Item>
+            <Menu.Item
+              key="delete"
+              onClick={() => handleDeletePost(record.id)}
+              className="flex items-center"
+            >
+              <Button danger className="w-full" size="small">
+                <Trash2 size={16} className="text-[#E91D24] mr-2" />
+                <span className="text-[#E91D24]">Delete</span>
+              </Button>
+            </Menu.Item>
+            <Menu.Item
+              key="flag"
+              onClick={() => handleFlagPost(record.id)}
+              className="flex items-center"
+            >
+              <Button className="w-full" size="small">
+                <AlertCircle size={16} className="text-blue-500 mr-2" />
+                <span className="text-blue-500">Flag (System)</span>
+              </Button>
+            </Menu.Item>
+          </Menu>
+        );
+
+        return (
+          <Dropdown
+            overlay={menu}
+            trigger={["hover", "click"]}
+            placement="bottomRight"
+          >
+            <Button
+              // type="text"
+              icon={<MoreVertical size={16} className="text-[#416577]" />}
+              className="hover:text-[#416577]/80"
+              title="Actions"
+            />
+          </Dropdown>
+        );
+      },
     },
   ];
-
   const flaggedColumns = [
     {
       title: "Type",
@@ -1138,156 +960,6 @@ const Moderation = () => {
     },
   ];
 
-  const reviewsColumns = [
-    {
-      title: "Reviewer",
-      key: "reviewer",
-      render: (_, record) => (
-        <div className="flex items-center">
-          {record.user?.avatar && (
-            <img
-              src={record.user.avatar || "/placeholder.svg"}
-              alt=""
-              className="h-8 w-8 rounded-full mr-2"
-            />
-          )}
-          <span className="text-sm truncate">
-            {record.user?.username || "Unknown"}
-          </span>
-        </div>
-      ),
-    },
-    {
-      title: "Property",
-      key: "property",
-      render: (_, record) => (
-        <span className="text-sm truncate">
-          {record.post?.title || "Deleted Property"}
-        </span>
-      ),
-    },
-    {
-      title: "Rating",
-      dataIndex: "rating",
-      key: "rating",
-      render: (rating) => (
-        <span className="inline-block bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">
-          {rating || "N/A"} ★
-        </span>
-      ),
-    },
-    {
-      title: "Content",
-      dataIndex: "comment",
-      key: "comment",
-      render: (comment) => (
-        <span className="text-sm text-[#416577]/60 truncate">
-          {comment || "No comment"}
-        </span>
-      ),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status) => (
-        <span
-          className={`inline-block px-2 py-1 rounded-full text-xs ${
-            status === "approved"
-              ? "bg-green-100 text-green-800"
-              : status === "rejected"
-              ? "bg-red-100 text-red-800"
-              : "bg-yellow-100 text-yellow-800"
-          }`}
-        >
-          {status || "Pending"}
-        </span>
-      ),
-    },
-    {
-      title: "Date",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date) => (
-        <span className="text-sm text-[#416577]/60">
-          {new Date(date).toLocaleDateString()}
-        </span>
-      ),
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      render: (_, record) => (
-        <Space size="small" className="flex flex-wrap gap-2">
-          {record.status === "pending" && (
-            <Button
-              type="text"
-              icon={<Check size={16} className="text-green-600" />}
-              onClick={() => handleApproveReview(record.id)}
-              title="Approve"
-              className="hover:text-green-800"
-            />
-          )}
-          <Button
-            type="text"
-            icon={<Pencil size={16} className="text-blue-600" />}
-            onClick={() => handleEditReview(record)}
-            title="Edit"
-            className="hover:text-blue-800"
-          />
-          <Button
-            type="text"
-            icon={<Trash2 size={16} className="text-red-600" />}
-            onClick={() => handleDeleteReview(record.id)}
-            title="Delete"
-            className="hover:text-red-800"
-          />
-        </Space>
-      ),
-    },
-  ];
-
-  const logsColumns = [
-    {
-      title: "Time",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date) => (
-        <span className="text-sm text-[#416577]/60">
-          {date ? new Date(date).toLocaleString() : ""}
-        </span>
-      ),
-    },
-    {
-      title: "User",
-      key: "user",
-      render: (_, record) => (
-        <span className="text-sm text-red-500 truncate">
-          {record.user?.username ||
-            record.user?.email ||
-            record.userId ||
-            "System"}
-        </span>
-      ),
-    },
-    {
-      title: "Action",
-      dataIndex: "action",
-      key: "action",
-      render: (action) => <span className="text-sm truncate">{action}</span>,
-    },
-    {
-      title: "Reason",
-      dataIndex: "reason",
-      key: "reason",
-      render: (reason) => (
-        <span className="text-sm text-[#416577]/60 truncate">
-          {reason || "-"}
-        </span>
-      ),
-    },
-  ];
-
   if (
     loading &&
     !posts.length &&
@@ -1340,16 +1012,14 @@ const Moderation = () => {
 
       <Card className="shadow-sm">
         <div className="flex justify-end mb-4">
-          <Link to="/list-property">
-            <Button
-              size="small"
-              style={{ backgroundColor: "#4C924D", color: "white" }}
-              icon={<Plus size={16} className="mr-1" />}
-              onClick={() => setShowCreateModal(true)}
-            >
-              Add New Property
-            </Button>
-          </Link>
+          <Button
+            size="small"
+            style={{ backgroundColor: "#4C924D", color: "white" }}
+            icon={<Plus size={16} className="mr-1" />}
+            onClick={() => showAddDrawer(true)}
+          >
+            Add New Property
+          </Button>
         </div>
       </Card>
 
@@ -1453,55 +1123,6 @@ const Moderation = () => {
         </Card>
       )}
 
-      {activeTab === "reviews" && (
-        <Card className="shadow-sm">
-          <div className="px-4 py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-            <h3 className="text-base font-medium text-[#416577]">
-              Review Moderation
-            </h3>
-            <Space size="small" wrap>
-              <Select
-                value={reviewFilters.status}
-                onChange={(value) =>
-                  setReviewFilters((prev) => ({ ...prev, status: value }))
-                }
-                size="small"
-                style={{ width: 120 }}
-                className="w-full sm:w-auto"
-              >
-                <Option value="all">All Status</Option>
-                <Option value="pending">Pending</Option>
-                <Option value="approved">Approved</Option>
-                <Option value="rejected">Rejected</Option>
-              </Select>
-              <Select
-                value={reviewFilters.reported}
-                onChange={(value) =>
-                  setReviewFilters((prev) => ({ ...prev, reported: value }))
-                }
-                size="small"
-                style={{ width: 120 }}
-                className="w-full sm:w-auto"
-              >
-                <Option value="all">All Reviews</Option>
-                <Option value="reported">Reported</Option>
-              </Select>
-            </Space>
-          </div>
-          <div className="overflow-x-auto">
-            <Table
-              columns={reviewsColumns}
-              dataSource={reviews}
-              rowKey="id"
-              pagination={false}
-              size="small"
-              bordered
-              className="border-[#416577]/20 min-w-[800px]"
-            />
-          </div>
-        </Card>
-      )}
-
       <Card className="shadow-sm">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
           <Space size="small" wrap>
@@ -1541,305 +1162,44 @@ const Moderation = () => {
         </div>
       </Card>
 
-      <Modal
-        title="Add New Property"
-        open={showCreateModal}
-        onCancel={() => setShowCreateModal(false)}
-        footer={null}
-        width="100%"
-        style={{ maxWidth: "1200px", top: 20 }}
-        className="max-w-[90vw] sm:max-w-[80vw] lg:max-w-[1200px]"
-        bodyStyle={{ maxHeight: "70vh", overflowY: "auto" }}
-      >
-        <div className="px-4 py-4">
-          <div className="text-[#416577]">New Post Form Placeholder</div>
-        </div>
-      </Modal>
-
-      <Modal
-        title="Edit Property"
-        open={isEditing}
-        onCancel={() => {
-          setIsEditing(false);
-          setCurrentPost(null);
+      {/* Add Property Drawer */}
+      <Drawer
+        title="Create New Property Listing"
+        placement="right"
+        width={1200}
+        onClose={closeAddDrawer}
+        open={addDrawerVisible}
+        styles={{
+          body: {
+            padding: 0,
+            backgroundColor: "#f5f5f5",
+          },
         }}
-        footer={null}
-        width="100%"
-        style={{ maxWidth: "800px", top: 20 }}
-        className="max-w-[90vw] sm:max-w-[80vw] lg:max-w-[800px]"
-        bodyStyle={{ maxHeight: "70vh", overflowY: "auto" }}
       >
-        <Form onFinish={handleUpdatePost} layout="vertical">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Form.Item
-              label="Title"
-              name="title"
-              initialValue={formData.title}
-              rules={[{ required: true }]}
-            >
-              <Input
-                size="small"
-                onChange={(e) => handleInputChange("title", e.target.value)}
-                style={{ borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Price"
-              name="price"
-              initialValue={formData.price}
-              rules={[{ required: true }]}
-            >
-              <InputNumber
-                size="small"
-                min={0}
-                onChange={(value) => handleInputChange("price", value)}
-                style={{ width: "100%", borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Address"
-              name="address"
-              initialValue={formData.address}
-              rules={[{ required: true }]}
-            >
-              <Input
-                size="small"
-                onChange={(e) => handleInputChange("address", e.target.value)}
-                style={{ borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="City"
-              name="city"
-              initialValue={formData.city}
-              rules={[{ required: true }]}
-            >
-              <Input
-                size="small"
-                onChange={(e) => handleInputChange("city", e.target.value)}
-                style={{ borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Zip"
-              name="zip"
-              initialValue={formData.zip}
-              rules={[{ required: true }]}
-            >
-              <InputNumber
-                size="small"
-                min={0}
-                onChange={(value) => handleInputChange("zip", value)}
-                style={{ width: "100%", borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="State"
-              name="state"
-              initialValue={formData.state}
-              rules={[{ required: true }]}
-            >
-              <InputNumber
-                size="small"
-                min={0}
-                onChange={(value) => handleInputChange("state", value)}
-                style={{ width: "100%", borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Type"
-              name="type"
-              initialValue={formData.type}
-              rules={[{ required: true }]}
-            >
-              <Select
-                size="small"
-                onChange={(value) => handleInputChange("type", value)}
-                style={{ borderColor: "#41657733" }}
-              >
-                <Option value="buy">Buy</Option>
-                <Option value="rent">Rent</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item
-              label="Property Type"
-              name="property"
-              initialValue={formData.property}
-              rules={[{ required: true }]}
-            >
-              <Select
-                size="small"
-                onChange={(value) => handleInputChange("property", value)}
-                style={{ borderColor: "#41657733" }}
-              >
-                <Option value="single">Single Family</Option>
-                <Option value="apartment">Apartment</Option>
-                <Option value="condo">Condo</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item
-              label="Bedrooms"
-              name="bedrooms"
-              initialValue={formData.bedrooms}
-              rules={[{ required: true }]}
-            >
-              <InputNumber
-                size="small"
-                min={1}
-                onChange={(value) => handleInputChange("bedrooms", value)}
-                style={{ width: "100%", borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Bathrooms"
-              name="bathrooms"
-              initialValue={formData.bathrooms}
-              rules={[{ required: true }]}
-            >
-              <InputNumber
-                size="small"
-                min={1}
-                onChange={(value) => handleInputChange("bathrooms", value)}
-                style={{ width: "100%", borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Size (sqft)"
-              name="size"
-              initialValue={formData.size}
-              rules={[{ required: true }]}
-            >
-              <InputNumber
-                size="small"
-                min={0}
-                onChange={(value) => handleInputChange("size", value)}
-                style={{ width: "100%", borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Latitude"
-              name="latitude"
-              initialValue={formData.latitude}
-              rules={[{ required: true }]}
-            >
-              <Input
-                size="small"
-                onChange={(e) => handleInputChange("latitude", e.target.value)}
-                style={{ borderColor: "#41657733" }}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Longitude"
-              name="longitude"
-              initialValue={formData.longitude}
-              rules={[{ required: true }]}
-            >
-              <Input
-                size="small"
-                onChange={(e) => handleInputChange("longitude", e.target.value)}
-                style={{ borderColor: "#41657733" }}
-              />
-            </Form.Item>
-          </div>
-          <div className="flex justify-end space-x-3 mt-4">
-            <Button
-              size="small"
-              onClick={() => {
-                setIsEditing(false);
-                setCurrentPost(null);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              size="small"
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-              style={{ backgroundColor: "#4C924D" }}
-            >
-              {loading ? "Saving..." : "Save Changes"}
-            </Button>
-          </div>
-        </Form>
-      </Modal>
+        <AddProperty onCloseDrawer={closeAddDrawer} />
+      </Drawer>
 
-      <Modal
-        title="Edit Review"
-        open={isEditingReview}
-        onCancel={() => {
-          setIsEditingReview(false);
-          setEditingReview(null);
+      {/* Edit Property Drawer */}
+      <Drawer
+        title="Edit Property Listing"
+        placement="right"
+        width={1200}
+        onClose={closeEditDrawer}
+        open={editDrawerVisible}
+        styles={{
+          body: {
+            padding: 0,
+            backgroundColor: "#f5f5f5",
+          },
         }}
-        footer={null}
-        width="100%"
-        style={{ maxWidth: "500px", top: 20 }}
-        className="max-w-[90vw] sm:max-w-[500px]"
-        bodyStyle={{ maxHeight: "70vh", overflowY: "auto" }}
       >
-        <Form
-          onFinish={async () => {
-            try {
-              await apiRequest.put(
-                `/reviews/${editingReview.id}/edit`,
-                reviewForm
-              );
-              setIsEditingReview(false);
-              setEditingReview(null);
-              fetchReviews();
-              showSuccessNotification("Success", "Review updated successfully");
-            } catch (err) {
-              console.error("Error updating review:", err);
-              showErrorNotification("Error", "Failed to update review");
-            }
-          }}
-          layout="vertical"
-        >
-          <Form.Item
-            label="Content"
-            name="content"
-            initialValue={reviewForm.content}
-            rules={[{ required: true }]}
-          >
-            <Input.TextArea
-              size="small"
-              onChange={(e) =>
-                setReviewForm((prev) => ({ ...prev, content: e.target.value }))
-              }
-              style={{ borderColor: "#41657733" }}
-            />
-          </Form.Item>
-          <Form.Item
-            label="Rating"
-            name="rating"
-            initialValue={reviewForm.rating}
-            rules={[{ required: true }]}
-          >
-            <InputNumber
-              size="small"
-              min={1}
-              max={5}
-              onChange={(value) =>
-                setReviewForm((prev) => ({ ...prev, rating: Number(value) }))
-              }
-              style={{ width: "100%", borderColor: "#41657733" }}
-            />
-          </Form.Item>
-          <div className="flex justify-end space-x-2">
-            <Button size="small" onClick={() => setIsEditingReview(false)}>
-              Cancel
-            </Button>
-            <Button
-              size="small"
-              type="primary"
-              htmlType="submit"
-              style={{ backgroundColor: "#4C924D" }}
-            >
-              Save
-            </Button>
-          </div>
-        </Form>
-      </Modal>
+        {selectedPropertySlug && (
+          <EditProperty
+            slug={selectedPropertySlug}
+            onCloseDrawer={closeEditDrawer}
+          />
+        )}
+      </Drawer>
     </div>
   );
 };
