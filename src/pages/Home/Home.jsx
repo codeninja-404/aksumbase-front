@@ -1,22 +1,22 @@
-import { useState, useEffect, useContext } from "react";
-import { Link } from "react-router-dom";
 import {
+  AcademicCapIcon,
+  ArrowPathIcon,
+  BanknotesIcon,
+  BuildingOfficeIcon,
+  ChartPieIcon,
+  DevicePhoneMobileIcon,
+  DocumentChartBarIcon,
   HomeIcon,
   KeyIcon,
-  BanknotesIcon,
-  ChartPieIcon,
-  ArrowPathIcon,
-  DocumentChartBarIcon,
-  BuildingOfficeIcon,
-  AcademicCapIcon,
-  DevicePhoneMobileIcon,
 } from "@heroicons/react/24/outline";
-import { AuthContext } from "../../context/AuthContext";
-import SearchBar from "./SearchBar";
+import { useContext, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import SearchResultsPopup from "../../components/SearchResultsPopup";
+import { Link } from "react-router-dom";
 import PropertyDetailsPopup from "../../components/PropertyDetailsPopup";
+import SearchResultsPopup from "../../components/SearchResultsPopup";
+import { AuthContext } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiRequest";
+import SearchBar from "./SearchBar";
 
 const Home = () => {
   const { currentUser } = useContext(AuthContext);
@@ -169,7 +169,7 @@ const Home = () => {
     setIsLoading(true);
 
     try {
-      const response = await apiRequest.post(`/email/estimate`, {
+      const response = await apiRequest.post(`/user/get-estimate`, {
         email: email.trim(),
       });
 

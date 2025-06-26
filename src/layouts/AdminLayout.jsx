@@ -855,7 +855,7 @@ const AdminLayout = () => {
     {
       key: "/admin/users-contact-data",
       icon: <HiOutlineUserGroup />,
-      label: <Link to="/admin/users-contact-data">Contact Users</Link>,
+      label: <Link to="/admin/users-contact-data">Contacted Users</Link>,
     },
     {
       key: "/admin/analytics",
