@@ -25,7 +25,6 @@ function SinglePageDetails() {
   const [selectedImage, setSelectedImage] = useState(0);
   const { config } = useSiteConfiguration();
   const { socialLinks } = useSocialNetwork();
-  console.log(socialLinks.facebookLink);
 
   // Modal states
   const [isTourModalOpen, setIsTourModalOpen] = useState(false);
@@ -50,6 +49,23 @@ function SinglePageDetails() {
     phone: "",
     message: "I am interested in this property",
   });
+
+  useEffect(() => {
+    const trackPropertyView = async () => {
+      if (!post?.id || currentUser?.id) return;
+
+      try {
+        await apiRequest.post("/property/track-view", {
+          propertyId: post?.id,
+          userId: currentUser?.id || null,
+        });
+      } catch (error) {
+        console.error("Failed to track property view", error);
+      }
+    };
+
+    trackPropertyView();
+  }, [post?.id, currentUser?.id]);
 
   useEffect(() => {
     const fetchProperty = async () => {
