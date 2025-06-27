@@ -43,6 +43,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import UserContactData from "../features/admin/contact_user_management/UserContactData";
 import EstimateManagement from "../features/admin/estimateManagement/EstimateManagement";
 import AdminManagement from "../features/admin/admin-management/AdminManagement";
+import AboutUs from "../pages/about-us/AboutUs";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -312,6 +313,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <Contact />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "/about-us",
+        element: (
+          <SuspenseWrapper>
+            <AboutUs />
           </SuspenseWrapper>
         ),
       },
