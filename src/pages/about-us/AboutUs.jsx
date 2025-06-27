@@ -1,9 +1,13 @@
 import {
+  DollarOutlined,
   EnvironmentOutlined,
+  HomeOutlined,
   MailOutlined,
   PhoneOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 import { Card, Col, Row, Typography } from "antd";
+import AboutSection from "./AboutSection";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -39,6 +43,95 @@ function AboutUs() {
           </Paragraph>
         </div>
       </div>
+
+      {/* Why Choose Us Section */}
+      <div className="py-12 bg-gray-50">
+        <div className="max-w-6xl mx-auto text-center mb-8 px-4">
+          <Title level={2} style={{ color: "#2C3E50" }}>
+            Why Choose AksumBase?
+          </Title>
+          <Paragraph className="text-gray-600">
+            We’re committed to delivering exceptional service and innovative
+            solutions for buyers, sellers, and investors.
+          </Paragraph>
+        </div>
+        <Row gutter={[16, 16]} justify="center" className="max-w-6xl !mx-auto">
+          <Col xs={24} sm={12} md={6}>
+            <Card
+              style={{
+                borderRadius: "6px",
+                border: "1px solid #E0E0E0",
+                textAlign: "center",
+                padding: 16,
+              }}
+            >
+              <HomeOutlined style={{ fontSize: 32, color: "#2C3E50" }} />
+              <Title level={5} style={{ marginTop: 12 }}>
+                Property Listings
+              </Title>
+              <Text style={{ color: "#7F8C8D", fontSize: 13 }}>
+                Explore a wide range of properties tailored to your needs.
+              </Text>
+            </Card>
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Card
+              style={{
+                borderRadius: "6px",
+                border: "1px solid #E0E0E0",
+                textAlign: "center",
+                padding: 16,
+              }}
+            >
+              <DollarOutlined style={{ fontSize: 32, color: "#2C3E50" }} />
+              <Title level={5} style={{ marginTop: 12 }}>
+                Transparent Pricing
+              </Title>
+              <Text style={{ color: "#7F8C8D", fontSize: 13 }}>
+                No hidden fees. Fair and transparent property valuations.
+              </Text>
+            </Card>
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Card
+              style={{
+                borderRadius: "6px",
+                border: "1px solid #E0E0E0",
+                textAlign: "center",
+                padding: 16,
+              }}
+            >
+              <TeamOutlined style={{ fontSize: 32, color: "#2C3E50" }} />
+              <Title level={5} style={{ marginTop: 12 }}>
+                Expert Guidance
+              </Title>
+              <Text style={{ color: "#7F8C8D", fontSize: 13 }}>
+                Our team provides expert support at every stage of your journey.
+              </Text>
+            </Card>
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Card
+              style={{
+                borderRadius: "6px",
+                border: "1px solid #E0E0E0",
+                textAlign: "center",
+                padding: 16,
+              }}
+            >
+              <EnvironmentOutlined style={{ fontSize: 32, color: "#2C3E50" }} />
+              <Title level={5} style={{ marginTop: 12 }}>
+                Local Insights
+              </Title>
+              <Text style={{ color: "#7F8C8D", fontSize: 13 }}>
+                We know the neighborhoods and trends that matter most.
+              </Text>
+            </Card>
+          </Col>
+        </Row>
+      </div>
+
+      <AboutSection />
 
       {/* Additional Support Section */}
       <div className="py-12">

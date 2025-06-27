@@ -773,6 +773,7 @@ import apiRequest from "../lib/apiRequest";
 import { GoPackage } from "react-icons/go";
 import { RiAdminLine } from "react-icons/ri";
 import { HiOutlineUserGroup } from "react-icons/hi";
+import { MdOutlineRateReview } from "react-icons/md";
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
 
@@ -872,6 +873,11 @@ const AdminLayout = () => {
       key: "/admin/admin-management",
       icon: <RiAdminLine />,
       label: <Link to="/admin/admin-management">Admin Management</Link>,
+    },
+    {
+      key: "/admin/user-reviews",
+      icon: <MdOutlineRateReview />,
+      label: <Link to="/admin/user-reviews">Review Management</Link>,
     },
     {
       key: "/admin/security",
