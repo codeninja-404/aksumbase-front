@@ -1,10 +1,25 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Row, Col, Card, Typography, Spin, Carousel, Button, Rate } from "antd";
+import {
+  Row,
+  Col,
+  Card,
+  Typography,
+  Spin,
+  Carousel,
+  Button,
+  Rate,
+  Tooltip,
+  Popconfirm,
+  message,
+} from "antd";
 import apiRequest from "../../lib/apiRequest";
 import PropertyCard from "../../components/PropertyCard";
-import { LeftOutlined, RightOutlined } from "@ant-design/icons";
+import { DeleteOutlined, LeftOutlined, RightOutlined } from "@ant-design/icons";
 import AgentReview from "./AgentReview";
+import { AuthContext } from "../../context/AuthContext";
+import EditComment from "./EditComment";
+import { Trash2 } from "lucide-react";
 
 const { Title, Text } = Typography;
 
@@ -15,6 +30,7 @@ const AgentDetails = () => {
   const [properties, setProperties] = useState(null);
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState([]);
+  const { currentUser } = useContext(AuthContext);
 
   const fetchAgentDetails = async () => {
     try {
@@ -36,6 +52,20 @@ const AgentDetails = () => {
   useEffect(() => {
     if (agentId) fetchAgentDetails();
   }, [agentId]);
+
+  const handleDelete = async (id) => {
+    try {
+      const res = await apiRequest.delete(`/user/review/${id}`);
+
+      if (res.data.message) {
+        message.success("Review deleted successfully!");
+        fetchAgentDetails();
+      }
+    } catch (err) {
+      console.error(err);
+      message.error(err.response?.data?.error || "Failed to delete review.");
+    }
+  };
 
   if (loading) {
     return (
@@ -225,6 +255,7 @@ const AgentDetails = () => {
                         <div className="flex flex-col">
                           <div className="flex items-center justify-between">
                             <Text strong>{review.reviewer.username}</Text>
+
                             <Rate
                               disabled
                               allowHalf
@@ -232,10 +263,43 @@ const AgentDetails = () => {
                               className="text-sm"
                             />
                           </div>
-                          <Text type="secondary" className="text-xs mt-1">
-                            {new Date(review.createdAt).toLocaleDateString()}
-                          </Text>
-                          <Text className="mt-2">{review.comment}</Text>
+
+                          <div className="flex justify-between items-end">
+                            <div className="flex flex-col">
+                              <Text type="secondary" className="text-xs mt-1">
+                                {new Date(
+                                  review.createdAt
+                                ).toLocaleDateString()}
+                              </Text>
+                              <Text className="mt-2">{review.comment}</Text>
+                            </div>
+                            <div className="flex gap-3">
+                              {currentUser?.id === review?.targetUserId ||
+                                (currentUser?.id === review?.reviewerId && (
+                                  <EditComment
+                                    refetch={fetchAgentDetails}
+                                    review={review}
+                                  />
+                                ))}
+                              {currentUser?.id === review?.targetUserId ||
+                                (currentUser?.id === review?.reviewerId && (
+                                  <Tooltip title="Delete Review">
+                                    <Popconfirm
+                                      title="Are you sure you want to delete this review?"
+                                      onConfirm={() => handleDelete(review.id)}
+                                      okText="Yes"
+                                      cancelText="No"
+                                    >
+                                      <Button
+                                        danger
+                                        size="small"
+                                        icon={<Trash2 size={15} />}
+                                      />
+                                    </Popconfirm>
+                                  </Tooltip>
+                                ))}
+                            </div>
+                          </div>
                         </div>
                       </Col>
                     </Row>
