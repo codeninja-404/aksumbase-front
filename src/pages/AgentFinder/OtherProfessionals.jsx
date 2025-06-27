@@ -57,14 +57,13 @@ const OtherProfessionals = () => {
                           href={`mailto:${agent.contactInfo.email}`}
                           target="_blank"
                           key="contact"
-                          className="!w-[75%] !text-white"
+                          className="!w-[45%] !text-white"
                         >
                           <span className="flex items-center justify-center gap-1 pt-1">
                             <MailOutlined />
                             Contact
                           </span>
                         </Button>,
-                        <AgentReview targetUserId={agent.id} key={"review"} />,
                       ]}
                       bodyStyle={{ padding: 12 }}
                     >
