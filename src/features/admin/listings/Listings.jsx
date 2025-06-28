@@ -212,16 +212,18 @@ const Listings = () => {
             {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Accounts
           </h3>
         </div>
-        <Table
-          columns={columns}
-          dataSource={filteredUsers}
-          rowKey="id"
-          pagination={false}
-          size="small"
-          bordered
-          className="border-[#416577]/20"
-          headerStyle={{ backgroundColor: "#4165770d" }}
-        />
+        <div style={{ overflowX: "auto" }}>
+          <Table
+            columns={columns}
+            dataSource={filteredUsers}
+            rowKey="id"
+            pagination={false}
+            size="small"
+            bordered
+            className="border-[#416577]/20"
+            headerStyle={{ backgroundColor: "#4165770d" }}
+          />
+        </div>
       </Card>
 
       {/* Pagination */}
