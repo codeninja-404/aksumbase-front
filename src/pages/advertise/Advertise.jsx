@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import useGetRolePack from "../../shared/hooks/useGetRolePack";
 import useSiteConfiguration from "../../shared/hooks/useSiteConfiguration";
+import AksumBaseAudience from "./AksumBaseAudience";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -330,6 +331,8 @@ const Advertise = () => {
               ))}
             </Row>
           </Col> */}
+
+          <AksumBaseAudience />
         </Row>
       </div>
     </>
