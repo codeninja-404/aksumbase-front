@@ -2,24 +2,25 @@ import {
   message as antdMessage,
   Button,
   Card,
-  Col,
-  Divider,
   Form,
   Input,
   List,
   Modal,
-  Row,
-  Skeleton,
+  Pagination,
+  Select,
+  Space,
+  Table,
   Tag,
   Typography,
 } from "antd";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, Eye, Edit } from "lucide-react";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
 import apiRequest from "../../../lib/apiRequest";
 import CreatePackageModal from "./CreatePackageModal";
 
 const { Title, Text } = Typography;
+const { Option } = Select;
 
 const SubscriptionPackages = () => {
   const { currentUser } = useContext(AuthContext);
@@ -27,21 +28,34 @@ const SubscriptionPackages = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [viewModalVisible, setViewModalVisible] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [form] = Form.useForm();
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 10,
+  });
+  const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
   const isAdmin =
     currentUser?.role === "admin" || currentUser?.role === "super_admin";
 
   useEffect(() => {
     fetchPackages();
-  }, []);
+  }, [pagination.page, pagination.limit]);
 
   const fetchPackages = async () => {
     setIsLoading(true);
     try {
       const res = await apiRequest.get("/user/role-package-purchase");
-      if (res.data?.allPackages) setApiPackages(res.data.allPackages);
+      if (res.data?.allPackages) {
+        setApiPackages(res.data.allPackages);
+        setPagination((prev) => ({
+          ...prev,
+          total: res.data.allPackages.length, // Client-side pagination
+        }));
+      }
     } catch (err) {
       antdMessage.error("Failed to fetch packages.");
     } finally {
@@ -57,12 +71,16 @@ const SubscriptionPackages = () => {
       durationDays: pkg.durationDays,
       features: pkg.features?.join(", "),
       roleName: pkg.roleName,
-      id: pkg.id,
     });
     setModalVisible(true);
   };
 
-  const handleModalOk = async (id) => {
+  const openViewModal = (pkg) => {
+    setSelectedPackage(pkg);
+    setViewModalVisible(true);
+  };
+
+  const handleModalOk = async () => {
     try {
       await form.validateFields();
       setIsUpdating(true);
@@ -74,10 +92,12 @@ const SubscriptionPackages = () => {
         durationDays: parseInt(values.durationDays),
         features: values.features.split(",").map((f) => f.trim()),
         roleName: values.roleName,
-        id: id,
       };
 
-      const res = await apiRequest.put(`role-package`, payload);
+      const res = await apiRequest.put(
+        `/role-package/${selectedPackage.id}`,
+        payload
+      );
       if (res.data.data) {
         antdMessage.success("Package updated successfully");
         setModalVisible(false);
@@ -92,10 +112,101 @@ const SubscriptionPackages = () => {
     }
   };
 
+  const columns = [
+    {
+      title: "Image",
+      dataIndex: "image",
+      key: "image",
+      render: () => (
+        <img
+          src="https://via.placeholder.com/50"
+          alt="Package"
+          className="w-12 h-12 rounded object-cover"
+        />
+      ),
+      width: 80,
+    },
+    {
+      title: "Package Name",
+      dataIndex: "name",
+      key: "name",
+      render: (name) => (
+        <span className="text-sm font-medium text-[#416577] capitalize">
+          {name}
+        </span>
+      ),
+    },
+    {
+      title: "Role",
+      dataIndex: "roleName",
+      key: "roleName",
+      render: (roleName) => (
+        <Tag
+          color="purple"
+          className="uppercase tracking-wider font-semibold"
+          style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
+        >
+          {roleName.replace(/_/g, " ")}
+        </Tag>
+      ),
+    },
+    {
+      title: "Price",
+      dataIndex: "price",
+      key: "price",
+      render: (price) => (
+        <span className="text-sm text-[#416577]/60">${price.toFixed(2)}</span>
+      ),
+    },
+    {
+      title: "Duration",
+      dataIndex: "durationDays",
+      key: "durationDays",
+      render: (durationDays) => (
+        <span className="text-sm text-[#416577]/60">{durationDays} days</span>
+      ),
+    },
+
+    {
+      title: "Created At",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      render: (date) => (
+        <span className="text-sm text-[#416577]/60">
+          {new Date(date).toLocaleDateString()}
+        </span>
+      ),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (_, record) => (
+        <Space size="small">
+          <Button
+            type="text"
+            icon={<Eye size={16} className="text-[#416577]" />}
+            onClick={() => openViewModal(record)}
+            title="View"
+            className="hover:text-[#416577]/80"
+          />
+          {isAdmin && (
+            <Button
+              type="text"
+              icon={<Edit size={16} className="text-[#416577]" />}
+              onClick={() => openEditModal(record)}
+              title="Update"
+              className="hover:text-[#416577]/80"
+            />
+          )}
+        </Space>
+      ),
+    },
+  ];
+
   if (isLoading) {
     return (
-      <div className="max-w-[1400px] mx-auto p-6">
-        <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
+      <div className="p-3 space-y-3">
+        <div className="flex justify-between items-center mb-4 flex-wrap gap-4">
           <Title level={3} className="text-gray-800">
             Admin Role Packages
           </Title>
@@ -103,25 +214,16 @@ const SubscriptionPackages = () => {
             Loading Packages...
           </Button>
         </div>
-        <Row gutter={[24, 24]}>
-          {[1, 2, 3].map((n) => (
-            <Col xs={24} sm={12} lg={8} key={n}>
-              <Card
-                className="rounded-lg shadow-md"
-                bodyStyle={{ padding: 24 }}
-              >
-                <Skeleton active paragraph={{ rows: 6 }} />
-              </Card>
-            </Col>
-          ))}
-        </Row>
+        <div className="flex justify-center items-center h-[calc(100vh-12rem)]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto p-6">
-      <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
+    <div className="p-3 space-y-3">
+      <div className="flex justify-between items-center mb-4 flex-wrap gap-4">
         <Title level={3} className="text-gray-900 font-semibold">
           Admin Role Packages
         </Title>
@@ -129,75 +231,81 @@ const SubscriptionPackages = () => {
       </div>
 
       {apiPackages.length === 0 ? (
-        <Text type="secondary" className="text-center block mt-12">
-          No role packages available.
-        </Text>
+        <Card className="shadow-sm">
+          <Text type="secondary" className="text-center block py-8">
+            No role packages available.
+          </Text>
+        </Card>
       ) : (
-        <Row gutter={[24, 24]}>
-          {apiPackages.map((pkg) => (
-            <Col xs={24} sm={12} lg={8} key={pkg.id}>
-              <Card
-                bordered={false}
-                className="h-full rounded-lg shadow hover:shadow-lg transition-shadow duration-300 flex flex-col p-5 h-fit"
-                bodyStyle={{ flexGrow: 1 }}
-              >
-                <Title level={4} className="mb-1 text-indigo-700 capitalize">
-                  {pkg.name}
-                </Title>
-                <Text type="secondary" className="mb-3 font-medium">
-                  {pkg.durationDays} days access
-                </Text>
-                <Title level={2} className="mb-4 text-indigo-600">
-                  ${pkg.price.toFixed(2)}
-                </Title>
-                <Divider className="my-2" />
-                <List
+        <>
+          <Card className="shadow-sm">
+            <div className="px-3 py-3">
+              <h3 className="text-base font-medium text-[#416577]">
+                Role Packages
+              </h3>
+            </div>
+            <Table
+              columns={columns}
+              dataSource={apiPackages}
+              rowKey="id"
+              pagination={false}
+              size="small"
+              bordered
+              className="border-[#416577]/20"
+              headerStyle={{ backgroundColor: "#4165770d" }}
+              loading={isLoading}
+              scroll={{ x: "max-content" }}
+              style={{ borderRadius: 6, overflow: "hidden" }}
+            />
+          </Card>
+
+          <Card className="shadow-sm">
+            <div className="flex justify-between items-center">
+              <Space>
+                <span className="text-sm text-[#416577]/60">Show</span>
+                <Select
+                  value={pagination.limit}
+                  onChange={(value) =>
+                    setPagination((prev) => ({
+                      ...prev,
+                      page: 1,
+                      limit: value,
+                    }))
+                  }
                   size="small"
-                  dataSource={pkg.features}
-                  renderItem={(item) => (
-                    <List.Item className="pl-1 border-0">
-                      <CheckCircle
-                        size={16}
-                        className="text-green-500 mr-2 flex-shrink-0"
-                      />
-                      <span>{item}</span>
-                    </List.Item>
-                  )}
-                  className="mb-4"
-                />
-                {pkg?.roleName && (
-                  <Tag
-                    color="purple"
-                    className="uppercase tracking-wider font-semibold mb-4"
-                    style={{
-                      borderRadius: 6,
-                      padding: "4px 10px",
-                      fontSize: 12,
-                    }}
-                  >
-                    {pkg.roleName.replace(/_/g, " ")}
-                  </Tag>
-                )}
-                {isAdmin && (
-                  <Button
-                    type="primary"
-                    block
-                    onClick={() => openEditModal(pkg)}
-                    className="mt-auto"
-                  >
-                    Update Package
-                  </Button>
-                )}
-              </Card>
-            </Col>
-          ))}
-        </Row>
+                  style={{ width: 80 }}
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <Option key={size} value={size}>
+                      {size}
+                    </Option>
+                  ))}
+                </Select>
+                <span className="text-sm text-[#416577]/60">entries</span>
+              </Space>
+              <Pagination
+                current={pagination.page}
+                pageSize={pagination.limit}
+                total={pagination.total}
+                onChange={(page, pageSize) =>
+                  setPagination((prev) => ({ ...prev, page, limit: pageSize }))
+                }
+                showSizeChanger={false}
+                size="small"
+                showTotal={(total, range) =>
+                  `Page ${range[0]}-${range[1]} of ${total}`
+                }
+                style={{ color: "#416577" }}
+              />
+            </div>
+          </Card>
+        </>
       )}
 
       <Modal
         title={`Update Package: ${selectedPackage?.name || ""}`}
         open={modalVisible}
-        onOk={() => handleModalOk(selectedPackage.id)}
+        onOk={handleModalOk}
         onCancel={() => {
           setModalVisible(false);
           setSelectedPackage(null);
@@ -241,10 +349,7 @@ const SubscriptionPackages = () => {
             name="features"
             label="Features (comma separated)"
             rules={[
-              {
-                required: true,
-                message: "Please enter at least one feature",
-              },
+              { required: true, message: "Please enter at least one feature" },
             ]}
           >
             <Input placeholder="Feature1, Feature2, Feature3" />
@@ -253,6 +358,73 @@ const SubscriptionPackages = () => {
             <Input readOnly disabled />
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        title={selectedPackage?.name}
+        open={viewModalVisible}
+        onCancel={() => {
+          setViewModalVisible(false);
+          setSelectedPackage(null);
+        }}
+        footer={[
+          <Button
+            key="close"
+            onClick={() => {
+              setViewModalVisible(false);
+              setSelectedPackage(null);
+            }}
+          >
+            Close
+          </Button>,
+        ]}
+        centered
+        destroyOnClose
+        width={480}
+      >
+        <Card
+          bordered={false}
+          className="rounded-lg shadow hover:shadow-lg transition-shadow duration-300 flex flex-col p-5"
+          bodyStyle={{ flexGrow: 1 }}
+        >
+          <img
+            src="https://via.placeholder.com/150"
+            alt={selectedPackage?.name}
+            className="w-full h-40 object-cover rounded mb-4"
+          />
+          <Title level={4} className="mb-1 text-indigo-700 capitalize">
+            {selectedPackage?.name}
+          </Title>
+          <Text type="secondary" className="mb-3 font-medium">
+            {selectedPackage?.durationDays} days access
+          </Text>
+          <Title level={2} className="mb-4 text-indigo-600">
+            ${selectedPackage?.price.toFixed(2)}
+          </Title>
+          <List
+            size="small"
+            dataSource={selectedPackage?.features}
+            renderItem={(item) => (
+              <List.Item className="pl-1 border-0">
+                <CheckCircle
+                  size={16}
+                  className="text-green-500 mr-2 flex-shrink-0"
+                />
+                <span>{item}</span>
+              </List.Item>
+            )}
+            className="mb-4"
+          />
+          {selectedPackage?.roleName && (
+            <Tag
+              color="purple"
+              className="uppercase tracking-wider font-semibold mb-4"
+              style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
+            >
+              {selectedPackage?.roleName.replace(/_/g, " ")}
+            </Tag>
+          )}
+        </Card>
       </Modal>
     </div>
   );
