@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Form, Input, Button, Card, message, Skeleton } from "antd";
 import apiRequest from "../../../lib/apiRequest";
+import Title from "antd/es/typography/Title";
 
 const { TextArea } = Input;
 
@@ -58,7 +59,8 @@ function ContactInfo() {
   }, []);
 
   return (
-    <Card title="Contact Information" className="max-w-3xl mx-auto mt-6">
+    <Card>
+      <Title level={4}>Contact Information</Title>
       {isLoading ? (
         <Skeleton active paragraph={{ rows: 6 }} />
       ) : (

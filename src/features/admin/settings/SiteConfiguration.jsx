@@ -8,6 +8,7 @@ import {
   Upload,
   Image,
   message,
+  Card,
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import apiRequest from "../../../lib/apiRequest";
@@ -85,9 +86,8 @@ function SiteConfiguration() {
   };
 
   return (
-    <div className="p-4 max-w-3xl mx-auto">
-      <Title level={3}>Site Configuration</Title>
-
+    <Card>
+      <Title level={4}>Site Configuration</Title>
       {isLoading ? (
         <Skeleton active paragraph={{ rows: 10 }} />
       ) : (
@@ -197,7 +197,7 @@ function SiteConfiguration() {
           </Button>
         </Form>
       )}
-    </div>
+    </Card>
   );
 }
 
