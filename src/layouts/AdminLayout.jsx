@@ -1044,7 +1044,7 @@ const AdminLayout = () => {
             </Button>
           </Space>
         </Header>
-        <Content className="m-4 p-6 bg-white min-h-[calc(100vh-4rem)] rounded-lg shadow-sm">
+        <Content className="m-1 md:m-4 p-1 md:p-6 bg-white min-h-[calc(100vh-4rem)] rounded-lg shadow-sm">
           <Outlet />
         </Content>
       </Layout>

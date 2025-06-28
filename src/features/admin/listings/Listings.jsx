@@ -18,19 +18,19 @@ const { TabPane } = Tabs;
 const { Option } = Select;
 
 const Listings = () => {
-  const [activeTab, setActiveTab] = useState("");
+  const [activeTab, setActiveTab] = useState("user");
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [roles, setRoles] = useState("user");
-  const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
   const [pagination, setPagination] = useState({
     total: 0,
     page: 1,
-    limit: PAGE_SIZE_OPTIONS[0],
+    limit: 10,
     search: "",
-    roles,
+    roles: "user",
   });
+
+  const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
   const fetchUsers = async () => {
     try {
@@ -54,7 +54,7 @@ const Listings = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [pagination.page, pagination.limit, activeTab, roles]);
+  }, [pagination.page, pagination.limit, pagination.roles]);
 
   const handleSearch = () => {
     setPagination((prev) => ({ ...prev, page: 1 }));
@@ -67,9 +67,12 @@ const Listings = () => {
     }
   };
 
-  const filteredUsers = activeTab
-    ? users.filter((user) => user.role === activeTab)
-    : users;
+  const handleTabChange = (key) => {
+    setActiveTab(key);
+    setPagination((prev) => ({ ...prev, roles: key, page: 1 }));
+  };
+
+  const filteredUsers = users;
 
   const tabs = [
     {
@@ -158,18 +161,14 @@ const Listings = () => {
       >
         <Tabs
           activeKey={activeTab}
-          onChange={setActiveTab}
+          onChange={handleTabChange}
           tabBarStyle={{
             marginBottom: "-2px",
             borderBottom: "none",
           }}
         >
           {tabs.map((tab) => (
-            <TabPane
-              tab={tab.label}
-              key={tab.key}
-              onClick={() => setRoles(tab.key)}
-            />
+            <TabPane tab={tab.label} key={tab.key} />
           ))}
         </Tabs>
       </Card>
