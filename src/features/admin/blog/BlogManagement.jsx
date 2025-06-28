@@ -989,16 +989,18 @@ const BlogManagement = () => {
           <div className="px-3 py-3">
             <h3 className="text-base font-medium text-[#416577]">Blog Posts</h3>
           </div>
-          <Table
-            columns={columns}
-            dataSource={posts}
-            rowKey="id"
-            rowSelection={rowSelection}
-            pagination={false}
-            size="small"
-            bordered
-            className="border-[#416577]/20"
-          />
+          <div style={{ overflowX: "auto" }}>
+            <Table
+              columns={columns}
+              dataSource={posts}
+              rowKey="id"
+              rowSelection={rowSelection}
+              pagination={false}
+              size="small"
+              bordered
+              className="border-[#416577]/20"
+            />
+          </div>
         </Card>
         <Card bordered={false} className="shadow-sm">
           <div className="flex justify-between items-center">
