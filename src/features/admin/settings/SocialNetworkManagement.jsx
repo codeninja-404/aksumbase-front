@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Form, Input, Button, Skeleton, Typography, message } from "antd";
+import { Form, Input, Button, Skeleton, Typography, message, Card } from "antd";
 import useSocialNetwork from "../../../shared/hooks/useSocialNetwork";
 import apiRequest from "../../../lib/apiRequest";
 
@@ -39,8 +39,8 @@ function SocialNetworkManagement() {
   };
 
   return (
-    <div className="p-4 max-w-4xl mx-auto">
-      <Title level={3}>Social Network Management</Title>
+    <Card>
+      <Title level={4}>Social Network Management</Title>
 
       {isLoading ? (
         <Skeleton active paragraph={{ rows: 12 }} />
@@ -97,7 +97,7 @@ function SocialNetworkManagement() {
           </Button>
         </Form>
       )}
-    </div>
+    </Card>
   );
 }
 
