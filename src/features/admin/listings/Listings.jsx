@@ -1,5 +1,4 @@
-import React from "react";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { apiRequest } from "../../../lib/apiRequest";
 import { Users, Home, FileText } from "lucide-react";
 import {
@@ -11,7 +10,9 @@ import {
   Card,
   Space,
   Input,
+  Button,
 } from "antd";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -31,48 +32,44 @@ const Listings = () => {
     roles,
   });
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const query = `/admin/all-users?page=${pagination.page}&limit=${pagination.limit}&role=${pagination.roles}&search=${pagination.search}`;
-        setLoading(true);
-        const response = await apiRequest.get(query);
-        if (response.data.success) {
-          setUsers(response.data.data);
-          setPagination((prev) => ({
-            ...prev,
-            total: response.data.pagination.total,
-          }));
-          const uniqueRoles = [
-            ...new Set(response.data.data.map((user) => user.role)),
-          ];
-        }
-        setLoading(false);
-      } catch (err) {
-        console.error("Error fetching users:", err);
-        setError("Failed to load users");
-        setLoading(false);
+  const fetchUsers = async () => {
+    try {
+      const query = `/admin/all-users?page=${pagination.page}&limit=${pagination.limit}&role=${pagination.roles}&search=${pagination.search}`;
+      setLoading(true);
+      const response = await apiRequest.get(query);
+      if (response.data.success) {
+        setUsers(response.data.data);
+        setPagination((prev) => ({
+          ...prev,
+          total: response.data.pagination.total,
+        }));
       }
-    };
+      setLoading(false);
+    } catch (err) {
+      console.error("Error fetching users:", err);
+      setError("Failed to load users");
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchUsers();
-  }, [pagination.page, pagination.limit, activeTab, pagination.search, roles]);
+  }, [pagination.page, pagination.limit, activeTab, roles]);
+
+  const handleSearch = () => {
+    setPagination((prev) => ({ ...prev, page: 1 }));
+    fetchUsers();
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
 
   const filteredUsers = activeTab
     ? users.filter((user) => user.role === activeTab)
     : users;
-
-  // const tabs = roles.map((role, index) => ({
-  //   key: role,
-  //   label: (
-  //     <span className="flex items-center text-sm">
-  //       {index % 3 === 0 && <Users size={16} className="mr-1" />}
-  //       {index % 3 === 1 && <Home size={16} className="mr-1" />}
-  //       {index % 3 === 2 && <FileText size={16} className="mr-1" />}
-  //       {`${role.charAt(0).toUpperCase() + role.slice(1)} Accounts`}
-  //     </span>
-  //   ),
-  // }));
 
   const tabs = [
     {
@@ -90,7 +87,7 @@ const Listings = () => {
     {
       key: "admin",
       label: (
-        <span className="flex items-center text-sm">{`admin Accounts`}</span>
+        <span className="flex items-center text-sm">{`Admin Accounts`}</span>
       ),
     },
   ];
@@ -184,21 +181,27 @@ const Listings = () => {
             <label className="block text-sm font-medium text-[#416577] mb-1">
               Search
             </label>
-            <Input
-              placeholder={`Search `}
-              size="small"
-              className="w-full mb-2"
-              style={{
-                borderColor: "#41657733",
-              }}
-              value={pagination.search}
-              onChange={(e) =>
-                setPagination((prev) => ({
-                  ...prev,
-                  search: e.target.value,
-                }))
-              }
-            />
+            <Space.Compact style={{ width: "100%" }}>
+              <Input
+                placeholder={`Search `}
+                size="small"
+                className="w-full mb-2"
+                style={{
+                  borderColor: "#41657733",
+                }}
+                value={pagination.search}
+                onChange={(e) =>
+                  setPagination((prev) => ({
+                    ...prev,
+                    search: e.target.value,
+                  }))
+                }
+                onKeyPress={handleKeyPress}
+              />
+              <Button size="small" onClick={handleSearch}>
+                <MagnifyingGlassIcon className="h-3 w-3 text-[#416577]" />
+              </Button>
+            </Space.Compact>
           </div>
         </div>
       </Card>

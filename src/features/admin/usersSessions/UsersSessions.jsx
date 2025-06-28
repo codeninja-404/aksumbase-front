@@ -31,10 +31,13 @@ const UserSessions = () => {
   const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
   const ROLE_OPTIONS = [
     "all",
+    "user",
+    "admin",
+    "super_admin",
     "agent_broker",
-    "loan_officer",
-    "property_manager",
-    "homeowner_landlord",
+    // "loan_officer",
+    // "property_manager",
+    // "homeowner_landlord",
   ]; // Updated roles
 
   useEffect(() => {
@@ -324,6 +327,8 @@ const UserSessions = () => {
           loading={loading}
           className="border-[#416577]/20"
           // Enables horizontal scroll
+          scroll={{ x: "max-content" }}
+          headerStyle={{ backgroundColor: "#4165770d" }}
         />
       </Card>
 

@@ -835,7 +835,7 @@ const AdminLayout = () => {
     {
       key: "/admin/listings",
       icon: <TeamOutlined />,
-      label: <Link to="/admin/listings">Listings & Profiles</Link>,
+      label: <Link to="/admin/listings">Profiles</Link>,
     },
     {
       key: "/admin/role-package-transaction",
