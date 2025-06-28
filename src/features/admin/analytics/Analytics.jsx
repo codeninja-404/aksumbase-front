@@ -16,8 +16,8 @@ const Analytics = () => {
   const tabs = [
     { id: "realtime", name: "Real-Time Dashboard" },
     { id: "reports", name: "Weekly Reports" },
-    { id: "export", name: "Data Export" },
-    { id: "heatmaps", name: "Usage Heatmaps" },
+    // { id: "export", name: "Data Export" },
+    // { id: "heatmaps", name: "Usage Heatmaps" },
   ];
 
   const realTimeStats = [

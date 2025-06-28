@@ -316,7 +316,7 @@ const RolePackageTransaction = () => {
       <Title level={4}>Package Transactions</Title>
       <Tabs activeKey={activeTab} onChange={handleTabChange} type="card">
         <Tabs.TabPane tab="Role Package Transactions" key="role" />
-        <Tabs.TabPane tab="Boosting Package Transactions" key="boosting" />
+        {/* <Tabs.TabPane tab="Boosting Package Transactions" key="boosting" /> */}
       </Tabs>
 
       {error[activeTab] && (

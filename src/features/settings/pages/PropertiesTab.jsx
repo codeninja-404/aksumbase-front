@@ -90,7 +90,7 @@ const PropertiesTab = () => {
 
       render: (_, record) => (
         <Space wrap>
-          <Button icon={<Rocket size={16} />}>Boost</Button>
+          {/* <Button icon={<Rocket size={16} />}>Boost</Button> */}
           <Button icon={<CheckCircle size={16} />}>Sold</Button>
           <Button
             icon={<Edit size={16} />}

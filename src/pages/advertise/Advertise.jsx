@@ -218,7 +218,10 @@ const Advertise = () => {
               if (!currentUser.email) {
                 return message.error("Please log in to proceed.");
               }
-              if (currentUser.role === "admin") {
+              if (
+                currentUser.role === "admin" ||
+                currentUser.role === "super_admin"
+              ) {
                 return navigate("/admin/subscription_packages");
               }
               if (currentUser) navigate("/settings?active_tab=packages");
@@ -315,7 +318,7 @@ const Advertise = () => {
           </Col>
 
           {/* Advertisement Packages */}
-          <Col xs={24} style={{ marginTop: 48 }}>
+          {/* <Col xs={24} style={{ marginTop: 48 }}>
             <Title level={3} style={{ marginBottom: 20, fontWeight: 700 }}>
               Advertisement Packages
             </Title>
@@ -326,7 +329,7 @@ const Advertise = () => {
                 </Col>
               ))}
             </Row>
-          </Col>
+          </Col> */}
         </Row>
       </div>
     </>

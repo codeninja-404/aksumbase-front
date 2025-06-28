@@ -47,7 +47,8 @@ export const AuthContextProvider = ({ children }) => {
     fetchUser();
   }, []);
 
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin =
+    currentUser?.role === "admin" || currentUser?.role === "super_admin";
 
   // Register with dynamic endpoint based on role
   const register = async (

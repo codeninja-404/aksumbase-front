@@ -16,8 +16,8 @@ const Newsletter = () => {
   const tabs = [
     { id: "builder", name: "Newsletter Builder" },
     { id: "segments", name: "User Segments" },
-    { id: "analytics", name: "Campaign Analytics" },
-    { id: "notifications", name: "System Notifications" },
+    // { id: "analytics", name: "Campaign Analytics" },
+    // { id: "notifications", name: "System Notifications" },
   ];
 
   const filters = {
@@ -123,8 +123,8 @@ const Newsletter = () => {
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             {activeTab === "builder" && "Newsletter Builder"}
             {activeTab === "segments" && "User Segments"}
-            {activeTab === "analytics" && "Campaign Analytics"}
-            {activeTab === "notifications" && "System Notifications"}
+            {/* {activeTab === "analytics" && "Campaign Analytics"}
+            {activeTab === "notifications" && "System Notifications"} */}
           </h3>
         </div>
         <div className="border-t border-gray-200">

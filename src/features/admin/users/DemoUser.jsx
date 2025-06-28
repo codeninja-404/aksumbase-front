@@ -77,7 +77,11 @@ const DemoUserManagement = () => {
           setUsers(
             users.map((user) =>
               user.id === userId
-                ? { ...user, role: newRole, isAdmin: newRole === "admin" }
+                ? {
+                    ...user,
+                    role: newRole,
+                    isAdmin: newRole === "admin" || newRole === "super_admin",
+                  }
                 : user
             )
           );

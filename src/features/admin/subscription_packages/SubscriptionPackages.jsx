@@ -30,7 +30,8 @@ const SubscriptionPackages = () => {
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [form] = Form.useForm();
 
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin =
+    currentUser?.role === "admin" || currentUser?.role === "super_admin";
 
   useEffect(() => {
     fetchPackages();

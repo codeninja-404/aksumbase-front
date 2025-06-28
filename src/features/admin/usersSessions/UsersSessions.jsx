@@ -313,10 +313,6 @@ const UserSessions = () => {
           <h3 className="text-base font-medium text-[#416577]">
             User Sessions
           </h3>
-          <Space>
-            <User size={16} className="text-[#416577]" />
-            <span className="text-sm text-[#416577]/60">Active Sessions</span>
-          </Space>
         </div>
         <Table
           columns={sessionsColumns}

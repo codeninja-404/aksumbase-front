@@ -844,11 +844,11 @@ const AdminLayout = () => {
         <Link to="/admin/role-package-transaction">Package Transactions</Link>
       ),
     },
-    {
-      key: "/admin/advertising",
-      icon: <SoundOutlined />,
-      label: <Link to="/admin/advertising">Advertising</Link>,
-    },
+    // {
+    //   key: "/admin/advertising",
+    //   icon: <SoundOutlined />,
+    //   label: <Link to="/admin/advertising">Advertising</Link>,
+    // },
     {
       key: "/admin/newsletter",
       icon: <MailOutlined />,
@@ -879,11 +879,11 @@ const AdminLayout = () => {
       icon: <MdOutlineRateReview />,
       label: <Link to="/admin/user-reviews">Review Management</Link>,
     },
-    {
-      key: "/admin/security",
-      icon: <SafetyOutlined />,
-      label: <Link to="/admin/security">Security</Link>,
-    },
+    // {
+    //   key: "/admin/security",
+    //   icon: <SafetyOutlined />,
+    //   label: <Link to="/admin/security">Security</Link>,
+    // },
     // {
     //   key: "/admin/tools",
     //   icon: <ToolOutlined />,

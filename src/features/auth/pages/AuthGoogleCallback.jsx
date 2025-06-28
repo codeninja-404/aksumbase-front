@@ -16,7 +16,7 @@ const AuthGoogleCallback = () => {
       localStorage.setItem("role", role);
 
       // Redirect based on role
-      if (role === "admin") {
+      if (role === "admin" || role === "super_admin") {
         navigate("/admin/dashboard");
       } else {
         navigate("/dashboard");

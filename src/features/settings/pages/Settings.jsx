@@ -27,6 +27,7 @@ import {
   BarChart,
   Bell,
   CheckCircle,
+  ClockArrowUp,
   CreditCard,
   Home,
   Rocket,
@@ -395,6 +396,14 @@ const Settings = () => {
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={8}>
               <Statistic
+                title="Pending listings"
+                value={statistics.sellCounts.boostedProperties}
+                valueStyle={{ color: "#722ed1" }}
+                prefix={<ClockArrowUp size={20} />}
+              />
+            </Col>
+            <Col xs={24} sm={8}>
+              <Statistic
                 title="Total Sold"
                 value={statistics.sellCounts.totalSold}
                 valueStyle={{ color: "#52c41a" }}
@@ -407,14 +416,6 @@ const Settings = () => {
                 value={statistics.sellCounts.activeListings}
                 valueStyle={{ color: "#1890ff" }}
                 prefix={<Home size={20} />}
-              />
-            </Col>
-            <Col xs={24} sm={8}>
-              <Statistic
-                title="Boosted Properties"
-                value={statistics.sellCounts.boostedProperties}
-                valueStyle={{ color: "#722ed1" }}
-                prefix={<Rocket size={20} />}
               />
             </Col>
           </Row>
