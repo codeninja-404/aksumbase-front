@@ -51,6 +51,12 @@ import { useSearchParams } from "react-router-dom";
 import UserProfile from "./UserProfile";
 import Requests from "./Requests";
 import RecentPropertiesTab from "./RecentPropertiesTab";
+import useUserStatistics from "../../../shared/hooks/useUserStatistics";
+import {
+  ClockCircleOutlined,
+  CheckCircleOutlined,
+  HomeOutlined,
+} from "@ant-design/icons";
 
 const { Title, Text } = Typography;
 
@@ -392,112 +398,118 @@ const Settings = () => {
     );
   };
 
-  const renderStatisticsTab = () => (
-    <Row gutter={[24, 24]}>
-      <Col xs={24}>
-        <Card
-          title="Sale Counts"
-          style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
-        >
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={8}>
-              <Statistic
-                title="Pending listings"
-                value={statistics.sellCounts.boostedProperties}
-                valueStyle={{ color: "#722ed1" }}
-                prefix={<ClockArrowUp size={20} />}
-              />
-            </Col>
-            <Col xs={24} sm={8}>
-              <Statistic
-                title="Total Sold"
-                value={statistics.sellCounts.totalSold}
-                valueStyle={{ color: "#52c41a" }}
-                prefix={<CheckCircle size={20} />}
-              />
-            </Col>
-            <Col xs={24} sm={8}>
-              <Statistic
-                title="Active Listings"
-                value={statistics.sellCounts.activeListings}
-                valueStyle={{ color: "#1890ff" }}
-                prefix={<Home size={20} />}
-              />
-            </Col>
-          </Row>
-        </Card>
-      </Col>
+  const renderStatisticsTab = () => {
+    const { data, loading, error, refetch } = useUserStatistics();
 
-      <Col xs={24}>
-        <Card
-          title="Financial Statistics"
-          style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
-        >
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={8}>
-              <Statistic
-                title="Total Revenue"
-                value={statistics.financial.totalRevenue}
-                precision={0}
-                valueStyle={{ color: "#52c41a" }}
-                prefix="$"
-              />
-            </Col>
-            <Col xs={24} sm={8}>
-              <Statistic
-                title="Average Sale Price"
-                value={statistics.financial.averageSalePrice}
-                precision={0}
-                valueStyle={{ color: "#1890ff" }}
-                prefix="$"
-              />
-            </Col>
-            <Col xs={24} sm={8}>
-              <Statistic
-                title="Pending Payments"
-                value={statistics.financial.pendingPayments}
-                precision={0}
-                valueStyle={{ color: "#faad14" }}
-                prefix="$"
-              />
-            </Col>
-          </Row>
-        </Card>
-      </Col>
+    if (loading) {
+      return (
+        <Row gutter={[24, 24]}>
+          <Col xs={24}>
+            <Card>
+              <div className="space-y-4">
+                <div className="h-6 w-32 bg-gray-200 rounded animate-pulse"></div>
+                <div className="h-6 w-40 bg-gray-200 rounded animate-pulse"></div>
+                <div className="h-6 w-24 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      );
+    }
 
-      <Col xs={24}>
-        <Card
-          title="Recent Sales"
-          style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
-        >
-          <Table
-            columns={[
-              {
-                title: "Property",
-                dataIndex: "title",
-                key: "title",
-              },
-              {
-                title: "Sale Price",
-                dataIndex: "salePrice",
-                key: "salePrice",
-                render: (price) => `$${price.toLocaleString()}`,
-              },
-              {
-                title: "Date",
-                dataIndex: "date",
-                key: "date",
-              },
-            ]}
-            dataSource={statistics.sellDetails}
-            rowKey="id"
-            pagination={false}
-            scroll={{ x: 600 }}
-          />
-        </Card>
-      </Col>
-    </Row>
-  );
+    if (error) {
+      return <p className="text-red-500">Failed to load statistics.</p>;
+    }
+
+    return (
+      <Row gutter={[24, 24]}>
+        <Col xs={24}>
+          <Card
+            title="Sale Counts"
+            style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+          >
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={8}>
+                <Statistic
+                  title="Pending listings"
+                  value={data?.pendingCount || 0}
+                  valueStyle={{ color: "#722ed1" }}
+                  prefix={<ClockCircleOutlined />}
+                />
+              </Col>
+              <Col xs={24} sm={8}>
+                <Statistic
+                  title="Total Sold"
+                  value={data?.soldCount || 0}
+                  valueStyle={{ color: "#52c41a" }}
+                  prefix={<CheckCircleOutlined />}
+                />
+              </Col>
+              <Col xs={24} sm={8}>
+                <Statistic
+                  title="Active Listings"
+                  value={data?.activeCount || 0}
+                  valueStyle={{ color: "#1890ff" }}
+                  prefix={<HomeOutlined />}
+                />
+              </Col>
+            </Row>
+          </Card>
+        </Col>
+
+        <Col xs={24}>
+          <Card
+            title="Financial Statistics"
+            style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+          >
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={8}>
+                <Statistic
+                  title="Total Revenue"
+                  value={data?.totalRevenue || 0}
+                  precision={0}
+                  valueStyle={{ color: "#52c41a" }}
+                  prefix="$"
+                />
+              </Col>
+            </Row>
+          </Card>
+        </Col>
+
+        <Col xs={24}>
+          <Card
+            title="Recent Sales"
+            style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+          >
+            <Table
+              columns={[
+                {
+                  title: "Property",
+                  dataIndex: "title",
+                  key: "title",
+                },
+                {
+                  title: "Sale Price",
+                  dataIndex: "salePrice",
+                  key: "salePrice",
+                  render: (price) => `$${price?.toLocaleString() || "-"}`,
+                },
+                {
+                  title: "Date",
+                  dataIndex: "date",
+                  key: "date",
+                },
+              ]}
+              dataSource={data?.recentSales || []}
+              rowKey="id"
+              pagination={false}
+              scroll={{ x: 600 }}
+            />
+          </Card>
+        </Col>
+      </Row>
+    );
+  };
 
   const tabItems = [
     {
