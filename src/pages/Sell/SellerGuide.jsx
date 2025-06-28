@@ -1,30 +1,25 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
-import { 
-  ArrowLeft,
-  CheckCircle,
-  FileText,
-  Heart
-} from 'lucide-react';
-import apiRequest from '../../lib/apiRequest';
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { ArrowLeft, CheckCircle, FileText, Heart } from "lucide-react";
+import apiRequest from "../../lib/apiRequest";
 
 const SellerGuide = () => {
   const [isSaved, setIsSaved] = useState(false);
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
-  const pageId = 'seller-guide'; // Static ID for this page
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const pageId = "seller-guide"; // Static ID for this page
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
   const userId = user?.id;
 
   useEffect(() => {
-    const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+    const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
     setIsSaved(bookmarks.includes(pageId));
   }, []);
 
   const handleSave = async (e) => {
     e.preventDefault();
     if (!userId) {
-      toast.error('Please login or sign up');
+      toast.error("Please login or sign up");
       return;
     }
 
@@ -32,34 +27,34 @@ const SellerGuide = () => {
     try {
       const payload = { userId, propertyId: pageId };
       let response;
-      const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
 
       if (!isSaved) {
-        response = await apiRequest.post('/property/bookmark', payload);
+        response = await apiRequest.post("/property/bookmark", payload);
         if (response.data.success) {
           localStorage.setItem(
-            'bookmarks',
+            "bookmarks",
             JSON.stringify([...bookmarks, pageId])
           );
           setIsSaved(true);
         } else {
-          throw new Error('Failed to add bookmark');
+          throw new Error("Failed to add bookmark");
         }
       } else {
-        response = await apiRequest.put('/property/bookmark', payload);
+        response = await apiRequest.put("/property/bookmark", payload);
         if (response.data.success) {
           localStorage.setItem(
-            'bookmarks',
+            "bookmarks",
             JSON.stringify(bookmarks.filter((id) => id !== pageId))
           );
           setIsSaved(false);
         } else {
-          throw new Error('Failed to remove bookmark');
+          throw new Error("Failed to remove bookmark");
         }
       }
     } catch (err) {
-      console.error('Error handling bookmark:', err);
-      toast.error(`Failed to ${isSaved ? 'remove' : 'add'} bookmark`);
+      console.error("Error handling bookmark:", err);
+      toast.error(`Failed to ${isSaved ? "remove" : "add"} bookmark`);
     } finally {
       setBookmarkLoading(false);
     }
@@ -71,7 +66,10 @@ const SellerGuide = () => {
       <div className="bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="relative">
-            <Link to="/sell" className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4">
+            <Link
+              to="/sell"
+              className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4"
+            >
               <ArrowLeft className="h-5 w-5 mr-2" />
               Back to Sell
             </Link>
@@ -118,16 +116,23 @@ const SellerGuide = () => {
                   <p className="mt-2">
                     Use an AbStimate™ or consult an agent for market analysis.
                   </p>
-                  <Link to="/sell#estimate" className="text-[#4C924D] hover:text-blue-700">
+                  <Link
+                    to="/sell#estimate"
+                    className="text-[#1677ff] hover:text-blue-700"
+                  >
                     Get your AbStimate →
                   </Link>
                 </li>
                 <li className="text-gray-600">
                   <span className="font-semibold">List Your Property</span>
                   <p className="mt-2">
-                    Choose to sell by owner or with an agent for maximum exposure.
+                    Choose to sell by owner or with an agent for maximum
+                    exposure.
                   </p>
-                  <Link to="/sell#list" className="text-[#4C924D] hover:text-blue-700">
+                  <Link
+                    to="/sell#list"
+                    className="text-[#1677ff] hover:text-blue-700"
+                  >
                     Explore listing options →
                   </Link>
                 </li>
@@ -146,7 +151,8 @@ const SellerGuide = () => {
                 <li className="text-gray-600">
                   <span className="font-semibold">Close the Sale</span>
                   <p className="mt-2">
-                    Complete inspections, appraisals, and sign closing documents.
+                    Complete inspections, appraisals, and sign closing
+                    documents.
                   </p>
                 </li>
               </ol>
@@ -155,22 +161,29 @@ const SellerGuide = () => {
             {/* Additional Resources */}
             <div className="mt-8 grid md:grid-cols-2 gap-8">
               <div className="bg-white rounded-lg shadow-lg p-6">
-                <FileText className="h-8 w-8 text-[#4C924D]" />
-                <h3 className="mt-4 text-lg font-semibold text-gray-900">Seller Checklist</h3>
+                <FileText className="h-8 w-8 text-[#1677ff]" />
+                <h3 className="mt-4 text-lg font-semibold text-gray-900">
+                  Seller Checklist
+                </h3>
                 <p className="mt-2 text-gray-600">
                   Download our comprehensive checklist to stay organized.
                 </p>
-                <a href="#" className="mt-4 text-[#4C924D] hover:text-blue-700">
+                <a href="#" className="mt-4 text-[#1677ff] hover:text-blue-700">
                   Download now →
                 </a>
               </div>
               <div className="bg-white rounded-lg shadow-lg p-6">
-                <CheckCircle className="h-8 w-8 text-[#4C924D]" />
-                <h3 className="mt-4 text-lg font-semibold text-gray-900">Agent Support</h3>
+                <CheckCircle className="h-8 w-8 text-[#1677ff]" />
+                <h3 className="mt-4 text-lg font-semibold text-gray-900">
+                  Agent Support
+                </h3>
                 <p className="mt-2 text-gray-600">
                   Connect with a local expert for personalized guidance.
                 </p>
-                <Link to="/find-agent" className="mt-4 text-[#4C924D] hover:text-blue-700">
+                <Link
+                  to="/find-agent"
+                  className="mt-4 text-[#1677ff] hover:text-blue-700"
+                >
                   Find an agent →
                 </Link>
               </div>

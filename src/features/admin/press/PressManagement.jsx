@@ -61,7 +61,7 @@ const PressManagement = () => {
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Yes, save",
-      confirmButtonColor: "#4C924D",
+      confirmButtonColor: "#1677ff",
       cancelButtonColor: "#d9d9d9",
     });
     if (confirm.isConfirmed) {
@@ -97,8 +97,8 @@ const PressManagement = () => {
               <Button
                 type="primary"
                 onClick={handleSave}
-                style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
-                className="hover:bg-[#4C924D]/90"
+                style={{ backgroundColor: "#1677ff", borderColor: "#1677ff" }}
+                className="hover:bg-[#1677ff]/90"
               >
                 <CheckIcon className="h-5 w-5 mr-1" />
                 Save Changes
@@ -109,7 +109,7 @@ const PressManagement = () => {
         <div className="mt-6 space-y-6">
           {isDataLoading ? (
             <Card className="flex justify-center items-center h-64">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
             </Card>
           ) : !article ? (
             <div className="text-center py-12 text-[#416577]/60 text-lg">

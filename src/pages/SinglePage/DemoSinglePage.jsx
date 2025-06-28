@@ -61,7 +61,7 @@ function DemoSinglePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
       </div>
     );
   }
@@ -74,7 +74,7 @@ function DemoSinglePage() {
           <p className="text-gray-600">{error || "Property not found"}</p>
           <button
             onClick={() => navigate(-1)}
-            className="mt-4 px-4 py-2 bg-[#4C924D] text-white rounded-md hover:bg-[#3d7a3e]"
+            className="mt-4 px-4 py-2 bg-[#1677ff] text-white rounded-md hover:bg-[#3d7a3e]"
           >
             Go Back
           </button>
@@ -195,7 +195,7 @@ function DemoSinglePage() {
               onClick={() => setSelectedImage(index)}
               className={`relative h-[156px] rounded-lg overflow-hidden cursor-pointer transition-all ${
                 selectedImage === index
-                  ? "ring-2 ring-[#4C924D]"
+                  ? "ring-2 ring-[#1677ff]"
                   : "hover:opacity-90"
               }`}
             >
@@ -224,7 +224,7 @@ function DemoSinglePage() {
                   <div className="flex items-center mt-2 space-x-1 text-gray-600">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 mr-1 text-[#4C924D]"
+                      className="h-5 w-5 mr-1 text-[#1677ff]"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -255,12 +255,12 @@ function DemoSinglePage() {
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <div className="text-2xl font-bold text-[#4C924D]">
+                  <div className="text-2xl font-bold text-[#1677ff]">
                     ${post.price.toLocaleString()}
                   </div>
 
                   <button
-                    className="flex items-center px-3 py-1 rounded-md border border-[#4C924D] text-[#4C924D] hover:bg-[#4C924D]/10"
+                    className="flex items-center px-3 py-1 rounded-md border border-[#1677ff] text-[#1677ff] hover:bg-[#1677ff]/10"
                     onClick={() =>
                       toast.success("Tour scheduling coming soon!")
                     }
@@ -365,7 +365,7 @@ function DemoSinglePage() {
                     <label className="block text-xs text-gray-500">
                       Total Est. Payment
                     </label>
-                    <div className="font-bold text-[#4C924D]">$2,970</div>
+                    <div className="font-bold text-[#1677ff]">$2,970</div>
                   </div>
                 </div>
                 <div className="text-xs text-gray-400 mt-2">
@@ -550,7 +550,7 @@ function DemoSinglePage() {
                   <img
                     src={post.user.avatar || "https://via.placeholder.com/40"}
                     alt={post.user.username}
-                    className="h-10 w-10 rounded-full object-cover border-2 border-[#4C924D]"
+                    className="h-10 w-10 rounded-full object-cover border-2 border-[#1677ff]"
                   />
                   <div className="ml-2">
                     <div className="font-medium text-gray-700">
@@ -586,7 +586,7 @@ function DemoSinglePage() {
                   ></textarea>
                   <button
                     type="submit"
-                    className="w-full bg-[#4C924D] text-white py-2 rounded font-semibold"
+                    className="w-full bg-[#1677ff] text-white py-2 rounded font-semibold"
                   >
                     Request Info
                   </button>
@@ -603,7 +603,7 @@ function DemoSinglePage() {
                 <div className="space-y-4">
                   {/* Utilities */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -632,7 +632,7 @@ function DemoSinglePage() {
                   </div>
                   {/* Pet Policy */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -661,7 +661,7 @@ function DemoSinglePage() {
                   </div>
                   {/* Income Policy */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -699,7 +699,7 @@ function DemoSinglePage() {
                 <div className="space-y-4">
                   {/* School */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -731,7 +731,7 @@ function DemoSinglePage() {
                   </div>
                   {/* Bus Stop */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -758,7 +758,7 @@ function DemoSinglePage() {
                   </div>
                   {/* Restaurant */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"

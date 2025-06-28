@@ -348,7 +348,7 @@ function SinglePageDetails() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
       </div>
     );
   }
@@ -361,7 +361,7 @@ function SinglePageDetails() {
           <p className="text-gray-600">{error || "Property not found"}</p>
           <button
             onClick={() => navigate(-1)}
-            className="mt-4 px-4 py-2 bg-[#4C924D] text-white rounded-md hover:bg-[#3d7a3e]"
+            className="mt-4 px-4 py-2 bg-[#1677ff] text-white rounded-md hover:bg-[#3d7a3e]"
           >
             Go Back
           </button>
@@ -506,7 +506,7 @@ function SinglePageDetails() {
                 onClick={() => setSelectedImage(index)}
                 className={`relative h-[120px] lg:h-[156px] rounded-lg overflow-hidden cursor-pointer transition-all ${
                   selectedImage === index
-                    ? "ring-2 ring-[#4C924D]"
+                    ? "ring-2 ring-[#1677ff]"
                     : "hover:opacity-90"
                 }`}
               >
@@ -535,7 +535,7 @@ function SinglePageDetails() {
                     <div className="flex items-center text-gray-600 mb-3">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 mr-2 text-[#4C924D]"
+                        className="h-5 w-5 mr-2 text-[#1677ff]"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -565,13 +565,13 @@ function SinglePageDetails() {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-3">
-                    <div className="text-2xl lg:text-3xl font-bold text-[#4C924D]">
+                    <div className="text-2xl lg:text-3xl font-bold text-[#1677ff]">
                       ${post.price?.toLocaleString()}
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
                       <button
                         onClick={() => setIsTourModalOpen(true)}
-                        className="flex items-center justify-center px-4 py-2 bg-[#4C924D] text-white rounded-md hover:bg-[#3d7a3e] transition-colors"
+                        className="flex items-center justify-center px-4 py-2 bg-[#1677ff] text-white rounded-md hover:bg-[#3d7a3e] transition-colors"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -594,7 +594,7 @@ function SinglePageDetails() {
                       {post.type === "buy" && (
                         <button
                           onClick={() => setIsContactModalOpen(true)}
-                          className="flex items-center justify-center px-4 py-2 border border-[#4C924D] text-[#4C924D] rounded-md hover:bg-[#4C924D]/10 transition-colors"
+                          className="flex items-center justify-center px-4 py-2 border border-[#1677ff] text-[#1677ff] rounded-md hover:bg-[#1677ff]/10 transition-colors"
                         >
                           Contact Agent
                         </button>
@@ -686,7 +686,7 @@ function SinglePageDetails() {
                     <label className="block text-xs text-gray-500 mb-1">
                       Total Est. Payment
                     </label>
-                    <div className="font-bold text-[#4C924D]">$2,970</div>
+                    <div className="font-bold text-[#1677ff]">$2,970</div>
                   </div>
                 </div>
                 <div className="text-xs text-gray-400 mt-3">
@@ -866,7 +866,7 @@ function SinglePageDetails() {
                           post.userAvatar || "https://via.placeholder.com/40"
                         }
                         alt={post.userName}
-                        className="h-10 w-10 rounded-full object-cover border-2 border-[#4C924D]"
+                        className="h-10 w-10 rounded-full object-cover border-2 border-[#1677ff]"
                       />
                       <div className="ml-3">
                         <div className="font-medium text-gray-700">
@@ -882,26 +882,26 @@ function SinglePageDetails() {
                         type="text"
                         name="name"
                         placeholder="Your Name"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#4C924D] focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1677ff] focus:border-transparent"
                         required
                       />
                       <input
                         type="tel"
                         name="phone"
                         placeholder="Your Phone"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#4C924D] focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1677ff] focus:border-transparent"
                       />
                       <textarea
                         name="message"
                         placeholder="Message"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#4C924D] focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1677ff] focus:border-transparent"
                         rows={3}
                         required
                         defaultValue={`I'm interested in ${post.title} at ${post.address}`}
                       />
                       <button
                         type="submit"
-                        className="w-full bg-[#4C924D] text-white py-2 rounded-md font-semibold hover:bg-[#3d7a3e] transition-colors"
+                        className="w-full bg-[#1677ff] text-white py-2 rounded-md font-semibold hover:bg-[#3d7a3e] transition-colors"
                       >
                         Request Info
                       </button>
@@ -923,7 +923,7 @@ function SinglePageDetails() {
                           post.userAvatar || "https://via.placeholder.com/40"
                         }
                         alt={post.userName}
-                        className="h-10 w-10 rounded-full object-cover border-2 border-[#4C924D]"
+                        className="h-10 w-10 rounded-full object-cover border-2 border-[#1677ff]"
                       />
                       <div className="ml-3">
                         <div className="font-medium text-gray-700">
@@ -936,7 +936,7 @@ function SinglePageDetails() {
                     </div>
                     <button
                       onClick={() => setIsTourModalOpen(true)}
-                      className="w-full bg-[#4C924D] text-white py-2 rounded-md font-semibold hover:bg-[#3d7a3e] transition-colors"
+                      className="w-full bg-[#1677ff] text-white py-2 rounded-md font-semibold hover:bg-[#3d7a3e] transition-colors"
                     >
                       Request a Tour
                     </button>
@@ -955,7 +955,7 @@ function SinglePageDetails() {
                   </h2>
                   <div className="space-y-4">
                     <div className="flex items-start">
-                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-5 w-5"
@@ -981,7 +981,7 @@ function SinglePageDetails() {
                       </div>
                     </div>
                     <div className="flex items-start">
-                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-5 w-5"
@@ -1007,7 +1007,7 @@ function SinglePageDetails() {
                       </div>
                     </div>
                     <div className="flex items-start">
-                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-5 w-5"
@@ -1044,7 +1044,7 @@ function SinglePageDetails() {
                   </h2>
                   <div className="space-y-4">
                     <div className="flex items-start">
-                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-5 w-5"
@@ -1072,7 +1072,7 @@ function SinglePageDetails() {
                       </div>
                     </div>
                     <div className="flex items-start">
-                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-5 w-5"
@@ -1098,7 +1098,7 @@ function SinglePageDetails() {
                       </div>
                     </div>
                     <div className="flex items-start">
-                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                      <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-5 w-5"

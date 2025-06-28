@@ -50,7 +50,7 @@
 //               onClick={() => setSelectedTab("calculator")}
 //               className={`px-4 py-2 rounded-md ${
 //                 selectedTab === "calculator"
-//                   ? "bg-[#4C924D] text-white"
+//                   ? "bg-[#1677ff] text-white"
 //                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
 //               }`}
 //             >
@@ -60,7 +60,7 @@
 //               onClick={() => setSelectedTab("rates")}
 //               className={`px-4 py-2 rounded-md ${
 //                 selectedTab === "rates"
-//                   ? "bg-[#4C924D] text-white"
+//                   ? "bg-[#1677ff] text-white"
 //                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
 //               }`}
 //             >
@@ -70,7 +70,7 @@
 //               onClick={() => setSelectedTab("lenders")}
 //               className={`px-4 py-2 rounded-md ${
 //                 selectedTab === "lenders"
-//                   ? "bg-[#4C924D] text-white"
+//                   ? "bg-[#1677ff] text-white"
 //                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
 //               }`}
 //             >
@@ -80,7 +80,7 @@
 //               onClick={() => setSelectedTab("education")}
 //               className={`px-4 py-2 rounded-md ${
 //                 selectedTab === "education"
-//                   ? "bg-[#4C924D] text-white"
+//                   ? "bg-[#1677ff] text-white"
 //                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
 //               }`}
 //             >
@@ -172,11 +172,11 @@
 //                 <h3 className="text-lg font-medium text-gray-900">
 //                   Monthly Payment
 //                 </h3>
-//                 <p className="mt-2 text-3xl font-bold text-[#4C924D]">
+//                 <p className="mt-2 text-3xl font-bold text-[#1677ff]">
 //                   ${calculateMonthlyPayment()}
 //                 </p>
 //                 <div className="mt-4">
-//                   <button className="w-full bg-[#4C924D] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
+//                   <button className="w-full bg-[#1677ff] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
 //                     Get Pre-Qualified
 //                   </button>
 //                 </div>
@@ -276,7 +276,7 @@
 //                   </div>
 //                 </div>
 //                 <div className="mt-6">
-//                   <button className="w-full bg-[#4C924D] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
+//                   <button className="w-full bg-[#1677ff] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
 //                     Get Personalized Rates
 //                   </button>
 //                 </div>
@@ -302,7 +302,7 @@
 //                         4.8/5 (1,234 reviews)
 //                       </p>
 //                     </div>
-//                     <button className="text-[#4C924D] hover:text-[#3d7a3e]">
+//                     <button className="text-[#1677ff] hover:text-[#3d7a3e]">
 //                       Contact
 //                     </button>
 //                   </div>
@@ -313,7 +313,7 @@
 //                         4.7/5 (987 reviews)
 //                       </p>
 //                     </div>
-//                     <button className="text-[#4C924D] hover:text-[#3d7a3e]">
+//                     <button className="text-[#1677ff] hover:text-[#3d7a3e]">
 //                       Contact
 //                     </button>
 //                   </div>
@@ -324,7 +324,7 @@
 //                         4.6/5 (756 reviews)
 //                       </p>
 //                     </div>
-//                     <button className="text-[#4C924D] hover:text-[#3d7a3e]">
+//                     <button className="text-[#1677ff] hover:text-[#3d7a3e]">
 //                       Contact
 //                     </button>
 //                   </div>
@@ -339,7 +339,7 @@
 //                   Get matched with lenders based on your loan preferences and
 //                   needs.
 //                 </p>
-//                 <button className="mt-4 w-full bg-[#4C924D] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
+//                 <button className="mt-4 w-full bg-[#1677ff] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
 //                   Find My Match
 //                 </button>
 //               </div>
@@ -352,7 +352,7 @@
 //                   Get pre-qualified in minutes and receive offers from multiple
 //                   lenders.
 //                 </p>
-//                 <button className="mt-4 w-full bg-[#4C924D] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
+//                 <button className="mt-4 w-full bg-[#1677ff] text-white rounded-md py-2 px-4 hover:bg-blue-700 transition duration-150">
 //                   Get Pre-Qualified
 //                 </button>
 //               </div>
@@ -368,7 +368,7 @@
 //             </h2>
 //             <div className="mt-8 grid md:grid-cols-3 gap-8">
 //               <div className="bg-gray-50 rounded-lg p-6">
-//                 <DocumentTextIcon className="h-8 w-8 text-[#4C924D]" />
+//                 <DocumentTextIcon className="h-8 w-8 text-[#1677ff]" />
 //                 <h3 className="mt-4 text-lg font-medium text-gray-900">
 //                   Getting Started
 //                 </h3>
@@ -380,7 +380,7 @@
 //               </div>
 
 //               <div className="bg-gray-50 rounded-lg p-6">
-//                 <CalculatorIcon className="h-8 w-8 text-[#4C924D]" />
+//                 <CalculatorIcon className="h-8 w-8 text-[#1677ff]" />
 //                 <h3 className="mt-4 text-lg font-medium text-gray-900">
 //                   Calculators
 //                 </h3>
@@ -392,7 +392,7 @@
 //               </div>
 
 //               <div className="bg-gray-50 rounded-lg p-6">
-//                 <ClipboardDocumentCheckIcon className="h-8 w-8 text-[#4C924D]" />
+//                 <ClipboardDocumentCheckIcon className="h-8 w-8 text-[#1677ff]" />
 //                 <h3 className="mt-4 text-lg font-medium text-gray-900">
 //                   Guides
 //                 </h3>
@@ -427,7 +427,7 @@
 //               </p>
 //               <Link
 //                 to="/first-time-buyer"
-//                 className="mt-4 text-[#4C924D] hover:text-[#3d7a3e]"
+//                 className="mt-4 text-[#1677ff] hover:text-[#3d7a3e]"
 //               >
 //                 Learn more →
 //               </Link>
@@ -441,7 +441,7 @@
 //               </p>
 //               <Link
 //                 to="/refinancing"
-//                 className="mt-4 text-[#4C924D] hover:text-[#3d7a3e]"
+//                 className="mt-4 text-[#1677ff] hover:text-[#3d7a3e]"
 //               >
 //                 View options →
 //               </Link>
@@ -455,7 +455,7 @@
 //               </p>
 //               <Link
 //                 to="/loan-types"
-//                 className="mt-4 text-[#4C924D] hover:text-[#3d7a3e]"
+//                 className="mt-4 text-[#1677ff] hover:text-[#3d7a3e]"
 //               >
 //                 Compare →
 //               </Link>

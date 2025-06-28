@@ -1,43 +1,44 @@
-import { useState, useEffect, useMemo } from 'react';
-import { apiRequest } from '../../../lib/apiRequest';
-import { toast } from 'react-hot-toast';
-import Swal from 'sweetalert2';
-import { 
-  UserIcon, 
-  ShieldCheckIcon, 
+import { useState, useEffect, useMemo } from "react";
+import { apiRequest } from "../../../lib/apiRequest";
+import { toast } from "react-hot-toast";
+import Swal from "sweetalert2";
+import {
+  UserIcon,
+  ShieldCheckIcon,
   UserGroupIcon,
   PencilIcon,
   TrashIcon,
   MagnifyingGlassIcon,
   FunnelIcon,
-  ChevronDownIcon
-} from '@heroicons/react/24/outline';
+  ChevronDownIcon,
+} from "@heroicons/react/24/outline";
 
 const ROLE_TABS = [
-  { key: 'all', label: 'All' },
-  { key: 'admin', label: 'Admin' },
-  { key: 'agent', label: 'Agent' },
-  { key: 'user', label: 'User' },
+  { key: "all", label: "All" },
+  { key: "admin", label: "Admin" },
+  { key: "agent", label: "Agent" },
+  { key: "user", label: "User" },
 ];
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 const getRoleBadgeColor = (role) => {
   switch (role) {
-    case 'admin': return 'bg-green-100 text-green-800';
-    case 'agent': return 'bg-blue-100 text-blue-800';
-    default: return 'bg-gray-100 text-gray-800';
+    case "admin":
+      return "bg-green-100 text-green-800";
+    case "agent":
+      return "bg-blue-100 text-blue-800";
+    default:
+      return "bg-gray-100 text-gray-800";
   }
 };
-
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
-  const [activeTab, setActiveTab] = useState('all');
-  const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState("all");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  
 
   // Pagination state
   const [page, setPage] = useState(1);
@@ -49,12 +50,12 @@ const UserManagement = () => {
       setLoading(true);
       try {
         const params = new URLSearchParams();
-        if (activeTab !== 'all') params.append('role', activeTab);
-        if (search) params.append('search', search);  
+        if (activeTab !== "all") params.append("role", activeTab);
+        if (search) params.append("search", search);
         const res = await apiRequest.get(`/users?${params.toString()}`);
         setUsers(res.data.data || []);
       } catch (err) {
-        toast.error('Failed to load users');
+        toast.error("Failed to load users");
       } finally {
         setLoading(false);
       }
@@ -71,24 +72,27 @@ const UserManagement = () => {
   // Filtering by role tab AND search (sort exact matches to top)
   const filteredUsers = useMemo(() => {
     let filtered = users;
-    if (activeTab !== 'all') {
-      filtered = filtered.filter(u => u.role === activeTab);
+    if (activeTab !== "all") {
+      filtered = filtered.filter((u) => u.role === activeTab);
     }
     if (search) {
       const s = search.toLowerCase();
       filtered = filtered
-        .filter(u =>
-          u.username?.toLowerCase().includes(s) ||
-          u.email?.toLowerCase().includes(s)
+        .filter(
+          (u) =>
+            u.username?.toLowerCase().includes(s) ||
+            u.email?.toLowerCase().includes(s)
         )
         .sort((a, b) => {
-          if (a.username?.toLowerCase() === s || a.email?.toLowerCase() === s) return -1;
-          if (b.username?.toLowerCase() === s || b.email?.toLowerCase() === s) return 1;
+          if (a.username?.toLowerCase() === s || a.email?.toLowerCase() === s)
+            return -1;
+          if (b.username?.toLowerCase() === s || b.email?.toLowerCase() === s)
+            return 1;
           return 0;
         });
     }
     return filtered;
-  }, [users, activeTab, search]);  
+  }, [users, activeTab, search]);
 
   // Pagination logic (on filtered users)
   const totalPages = Math.ceil(filteredUsers.length / pageSize);
@@ -97,33 +101,33 @@ const UserManagement = () => {
     return filteredUsers.slice(start, start + pageSize);
   }, [filteredUsers, page, pageSize]);
 
-
-
   // Bulk actions
   const handleBulkRole = async (role) => {
     if (!selectedUsers.length) return;
     const confirm = await Swal.fire({
       title: `Change role to ${role}?`,
       text: `Are you sure you want to change the role of ${selectedUsers.length} users?`,
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonText: 'Yes, change',
+      confirmButtonText: "Yes, change",
     });
     if (confirm.isConfirmed) {
       try {
-        await Promise.all(selectedUsers.map(id =>
-          apiRequest.put(`/users/${id}/role`, { role })
-        ));
-        toast.success('Roles updated');
+        await Promise.all(
+          selectedUsers.map((id) =>
+            apiRequest.put(`/users/${id}/role`, { role })
+          )
+        );
+        toast.success("Roles updated");
         setSelectedUsers([]);
         // Refresh users
         const params = new URLSearchParams();
-        if (activeTab !== 'all') params.append('role', activeTab);
-        if (search) params.append('search', search);
+        if (activeTab !== "all") params.append("role", activeTab);
+        if (search) params.append("search", search);
         const res = await apiRequest.get(`/users?${params.toString()}`);
         setUsers(res.data.data || []);
       } catch {
-        toast.error('Failed to update roles');
+        toast.error("Failed to update roles");
       }
     }
   };
@@ -131,39 +135,40 @@ const UserManagement = () => {
   const handleBulkDelete = async () => {
     if (!selectedUsers.length) return;
     const confirm = await Swal.fire({
-      title: 'Delete users?',
+      title: "Delete users?",
       text: `Are you sure you want to delete ${selectedUsers.length} users?`,
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonText: 'Yes, delete',
+      confirmButtonText: "Yes, delete",
     });
     if (confirm.isConfirmed) {
       try {
-        await Promise.all(selectedUsers.map(id =>
-          apiRequest.delete(`/users/${id}`)
-        ));
-        toast.success('Users deleted');
+        await Promise.all(
+          selectedUsers.map((id) => apiRequest.delete(`/users/${id}`))
+        );
+        toast.success("Users deleted");
         setSelectedUsers([]);
         // Refresh users
         const params = new URLSearchParams();
-        if (activeTab !== 'all') params.append('role', activeTab);
-        if (search) params.append('search', search);
+        if (activeTab !== "all") params.append("role", activeTab);
+        if (search) params.append("search", search);
         const res = await apiRequest.get(`/users?${params.toString()}`);
         setUsers(res.data.data || []);
       } catch {
-        toast.error('Failed to delete users');
+        toast.error("Failed to delete users");
       }
     }
   };
 
   // Row selection
   const handleSelectAll = (checked) => {
-    setSelectedUsers(checked ? paginatedUsers.map(u => u.id) : []);
+    setSelectedUsers(checked ? paginatedUsers.map((u) => u.id) : []);
   };
   const handleSelectOne = (id, checked) => {
-    setSelectedUsers(checked
-      ? [...selectedUsers, id]
-      : selectedUsers.filter(uid => uid !== id)
+    setSelectedUsers(
+      checked
+        ? [...selectedUsers, id]
+        : selectedUsers.filter((uid) => uid !== id)
     );
   };
 
@@ -174,12 +179,14 @@ const UserManagement = () => {
         <input
           type="checkbox"
           checked={selectedUsers.includes(user.id)}
-          onChange={e => handleSelectOne(user.id, e.target.checked)}
+          onChange={(e) => handleSelectOne(user.id, e.target.checked)}
         />
       </td>
       <td className="px-4 py-2 flex items-center gap-2">
         <img
-          src={user.avatar || `https://ui-avatars.com/api/?name=${user.username}`}
+          src={
+            user.avatar || `https://ui-avatars.com/api/?name=${user.username}`
+          }
           alt=""
           className="h-8 w-8 rounded-full border"
         />
@@ -187,11 +194,17 @@ const UserManagement = () => {
       </td>
       <td className="px-4 py-2">{user.email}</td>
       <td className="px-4 py-2">
-        <span className={`px-2 py-1 rounded text-xs font-semibold ${getRoleBadgeColor(user.role)}`}>
+        <span
+          className={`px-2 py-1 rounded text-xs font-semibold ${getRoleBadgeColor(
+            user.role
+          )}`}
+        >
           {user.role}
         </span>
       </td>
-      <td className="px-4 py-2">{new Date(user.createdAt).toLocaleDateString()}</td>
+      <td className="px-4 py-2">
+        {new Date(user.createdAt).toLocaleDateString()}
+      </td>
     </tr>
   );
 
@@ -205,7 +218,7 @@ const UserManagement = () => {
             <input
               type="text"
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or email"
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-full"
             />
@@ -213,7 +226,10 @@ const UserManagement = () => {
         </div>
         <button
           className="ml-auto px-4 py-2 bg-gray-100 rounded hover:bg-gray-200"
-          onClick={() => { setSearch(''); setActiveTab('all'); }}
+          onClick={() => {
+            setSearch("");
+            setActiveTab("all");
+          }}
         >
           Reset Filters
         </button>
@@ -221,15 +237,18 @@ const UserManagement = () => {
 
       {/* Tabs */}
       <div className="flex border-b mb-4">
-        {ROLE_TABS.map(tab => (
+        {ROLE_TABS.map((tab) => (
           <button
             key={tab.key}
             className={`px-4 py-2 -mb-px border-b-2 font-medium focus:outline-none ${
               activeTab === tab.key
-                ? 'border-[#4C924D] text-[#4C924D] bg-white'
-                : 'border-transparent text-gray-500 bg-gray-50'
+                ? "border-[#1677ff] text-[#1677ff] bg-white"
+                : "border-transparent text-gray-500 bg-gray-50"
             }`}
-            onClick={() => { setActiveTab(tab.key); setSelectedUsers([]); }}
+            onClick={() => {
+              setActiveTab(tab.key);
+              setSelectedUsers([]);
+            }}
           >
             {tab.label}
           </button>
@@ -241,7 +260,7 @@ const UserManagement = () => {
         <button
           className="flex items-center px-4 py-2 bg-green-500 text-white rounded disabled:opacity-50"
           disabled={!selectedUsers.length}
-          onClick={() => handleBulkRole('admin')}
+          onClick={() => handleBulkRole("admin")}
           title="Make Admin"
         >
           <ShieldCheckIcon className="h-5 w-5 mr-1" /> Admin
@@ -249,7 +268,7 @@ const UserManagement = () => {
         <button
           className="flex items-center px-4 py-2 bg-blue-500 text-white rounded disabled:opacity-50"
           disabled={!selectedUsers.length}
-          onClick={() => handleBulkRole('agent')}
+          onClick={() => handleBulkRole("agent")}
           title="Make Agent"
         >
           <UserGroupIcon className="h-5 w-5 mr-1" /> Agent
@@ -257,7 +276,7 @@ const UserManagement = () => {
         <button
           className="flex items-center px-4 py-2 bg-gray-500 text-white rounded disabled:opacity-50"
           disabled={!selectedUsers.length}
-          onClick={() => handleBulkRole('user')}
+          onClick={() => handleBulkRole("user")}
           title="Make User"
         >
           <UserIcon className="h-5 w-5 mr-1" /> User
@@ -284,11 +303,13 @@ const UserManagement = () => {
             <span className="text-sm text-gray-600">Rows per page:</span>
             <select
               value={pageSize}
-              onChange={e => setPageSize(Number(e.target.value))}
+              onChange={(e) => setPageSize(Number(e.target.value))}
               className="border border-gray-300 rounded px-2 py-1 text-sm"
             >
-              {PAGE_SIZE_OPTIONS.map(size => (
-                <option key={size} value={size}>{size}</option>
+              {PAGE_SIZE_OPTIONS.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
               ))}
             </select>
           </div>
@@ -299,9 +320,15 @@ const UserManagement = () => {
               <th className="px-4 py-2 text-center">
                 <input
                   type="checkbox"
-                  checked={selectedUsers.length === paginatedUsers.length && paginatedUsers.length > 0}
-                  onChange={e => handleSelectAll(e.target.checked)}
-                  indeterminate={selectedUsers.length > 0 && selectedUsers.length < paginatedUsers.length}
+                  checked={
+                    selectedUsers.length === paginatedUsers.length &&
+                    paginatedUsers.length > 0
+                  }
+                  onChange={(e) => handleSelectAll(e.target.checked)}
+                  indeterminate={
+                    selectedUsers.length > 0 &&
+                    selectedUsers.length < paginatedUsers.length
+                  }
                 />
               </th>
               <th className="px-4 py-2 text-left">User</th>
@@ -313,11 +340,15 @@ const UserManagement = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={5} className="text-center py-8">Loading...</td>
+                <td colSpan={5} className="text-center py-8">
+                  Loading...
+                </td>
               </tr>
             ) : paginatedUsers.length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-center py-8">No users found.</td>
+                <td colSpan={5} className="text-center py-8">
+                  No users found.
+                </td>
               </tr>
             ) : (
               paginatedUsers.map(renderRow)
@@ -336,22 +367,30 @@ const UserManagement = () => {
               className="px-2 py-1 rounded border text-sm"
               disabled={page === 1}
               onClick={() => setPage(1)}
-            >First</button>
+            >
+              First
+            </button>
             <button
               className="px-2 py-1 rounded border text-sm"
               disabled={page === 1}
               onClick={() => setPage(page - 1)}
-            >Prev</button>
+            >
+              Prev
+            </button>
             <button
               className="px-2 py-1 rounded border text-sm"
               disabled={page === totalPages}
               onClick={() => setPage(page + 1)}
-            >Next</button>
+            >
+              Next
+            </button>
             <button
               className="px-2 py-1 rounded border text-sm"
               disabled={page === totalPages}
               onClick={() => setPage(totalPages)}
-            >Last</button>
+            >
+              Last
+            </button>
           </div>
         </div>
       </div>

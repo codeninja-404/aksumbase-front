@@ -465,7 +465,7 @@ const Analytics = () => {
         <span
           className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
             status === "Generated"
-              ? "bg-green-100 text-[#4C924D]"
+              ? "bg-green-100 text-[#1677ff]"
               : "bg-yellow-100 text-yellow-800"
           }`}
         >
@@ -564,7 +564,7 @@ const Analytics = () => {
                           <div
                             className={`ml-2 flex items-baseline text-sm font-semibold ${
                               stat.changeType === "positive"
-                                ? "text-[#4C924D]"
+                                ? "text-[#1677ff]"
                                 : "text-red-600"
                             }`}
                           >

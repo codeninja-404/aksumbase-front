@@ -229,7 +229,7 @@ const RolePackageTransaction = () => {
         <span
           className={`px-2 py-1 text-xs font-semibold rounded-full ${
             transaction?.transactions[0]?.status === "paid"
-              ? "bg-[#4C924D]/10 text-[#4C924D]"
+              ? "bg-[#1677ff]/10 text-[#1677ff]"
               : transaction?.transactions[0]?.status === "failed"
               ? "bg-[#E91D24]/10 text-[#E91D24]"
               : "bg-[#E1C521]/10 text-[#416577]"
@@ -289,7 +289,7 @@ const RolePackageTransaction = () => {
           ) : (
             <Button
               type="text"
-              icon={<CheckCircleFilled className="text-[#4C924D]" />}
+              icon={<CheckCircleFilled className="text-[#1677ff]" />}
               onClick={() => handleApprove(record, type)}
               title="Approve"
               disabled={loading[type] || record?.transaction?.status === "paid"}

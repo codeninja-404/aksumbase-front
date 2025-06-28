@@ -807,7 +807,7 @@
 //         <span
 //           className={`px-2 py-1 text-xs font-semibold rounded-full ${
 //             type === "buy"
-//               ? "bg-[#4C924D]/10 text-[#4C924D]"
+//               ? "bg-[#1677ff]/10 text-[#1677ff]"
 //               : "bg-[#E1C521]/10 text-black"
 //           }`}
 //         >
@@ -841,7 +841,7 @@
 //         <span
 //           className={`px-2 py-1 text-xs font-semibold rounded-full ${
 //             status === "approved"
-//               ? "bg-[#4C924D]/10 text-[#4C924D]"
+//               ? "bg-[#1677ff]/10 text-[#1677ff]"
 //               : status === "suspended"
 //               ? "bg-[#E91D56]/10 text-[#E91D24]"
 //               : status === "archived"
@@ -889,8 +889,8 @@
 //               className="flex items-center"
 //             >
 //               <Button className="w-full" size="small">
-//                 <Check size={16} className="text-[#4C924D] mr-2" />
-//                 <span className="text-[#4C924D]">Approve</span>
+//                 <Check size={16} className="text-[#1677ff] mr-2" />
+//                 <span className="text-[#1677ff]">Approve</span>
 //               </Button>
 //             </Menu.Item>
 //             <Menu.Item
@@ -1069,7 +1069,7 @@
 //     return (
 //       <div className="flex justify-center items-center min-h-[calc(100vh-4rem)]">
 //         <span className="flex items-center">
-//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
 //         </span>
 //       </div>
 //     );
@@ -1113,7 +1113,7 @@
 //         <div className="flex justify-end mb-4">
 //           <Button
 //             size="small"
-//             style={{ backgroundColor: "#4C924D", color: "white" }}
+//             style={{ backgroundColor: "#1677ff", color: "white" }}
 //             icon={<Plus size={16} className="mr-1" />}
 //             onClick={() => showAddDrawer(true)}
 //           >
@@ -1133,7 +1133,7 @@
 //             <Space size="small" wrap>
 //               <Button
 //                 size="small"
-//                 style={{ backgroundColor: "#4C924D", color: "white" }}
+//                 style={{ backgroundColor: "#1677ff", color: "white" }}
 //                 icon={<Check size={16} className="mr-1" />}
 //                 disabled={selectedPosts.length === 0 || loading}
 //                 onClick={handleBulkApprove}
@@ -1836,7 +1836,7 @@ const Moderation = () => {
         <span
           className={`px-2 py-1 text-xs font-semibold rounded-full ${
             type === "buy"
-              ? "bg-[#4C924D]/10 text-[#4C924D]"
+              ? "bg-[#1677ff]/10 text-[#1677ff]"
               : "bg-[#E1C521]/10 text-black"
           }`}
         >
@@ -1870,7 +1870,7 @@ const Moderation = () => {
         <span
           className={`px-2 py-1 text-xs font-semibold rounded-full ${
             status === "approved"
-              ? "bg-[#4C924D]/10 text-[#4C924D]"
+              ? "bg-[#1677ff]/10 text-[#1677ff]"
               : status === "suspended"
               ? "bg-[#E91D56]/10 text-[#E91D24]"
               : status === "archived"
@@ -1918,8 +1918,8 @@ const Moderation = () => {
               className="flex items-center"
             >
               <Button className="w-full" size="small">
-                <Check size={16} className="text-[#4C924D] mr-2" />
-                <span className="text-[#4C924D]">Approve</span>
+                <Check size={16} className="text-[#1677ff] mr-2" />
+                <span className="text-[#1677ff]">Approve</span>
               </Button>
             </Menu.Item>
             <Menu.Item
@@ -1980,7 +1980,7 @@ const Moderation = () => {
     return (
       <div className="flex justify-center items-center min-h-[calc(100vh-4rem)]">
         <span className="flex items-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
         </span>
       </div>
     );
@@ -1997,7 +1997,7 @@ const Moderation = () => {
         <div className="flex justify-end mb-4">
           <Button
             size="small"
-            style={{ backgroundColor: "#4C924D", color: "white" }}
+            style={{ backgroundColor: "#1677ff", color: "white" }}
             icon={<Plus size={16} className="mr-1" />}
             onClick={showAddDrawer}
           >
@@ -2016,7 +2016,7 @@ const Moderation = () => {
           <Space size="small" wrap>
             <Button
               size="small"
-              style={{ backgroundColor: "#4C924D", color: "white" }}
+              style={{ backgroundColor: "#1677ff", color: "white" }}
               icon={<Check size={16} className="mr-1" />}
               disabled={selectedPosts.length === 0 || loading}
               onClick={handleBulkApprove}

@@ -97,7 +97,7 @@ const DemoDashboard = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
       </div>
     );
   }
@@ -127,7 +127,7 @@ const DemoDashboard = () => {
             className="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6 sm:py-6"
           >
             <dt>
-              <div className="absolute rounded-md bg-[#4C924D] p-3">
+              <div className="absolute rounded-md bg-[#1677ff] p-3">
                 <stat.icon className="h-6 w-6 text-white" aria-hidden="true" />
               </div>
               <p className="ml-16 truncate text-sm font-medium text-[#416577]">
@@ -141,7 +141,7 @@ const DemoDashboard = () => {
               <p
                 className={`ml-2 flex items-baseline text-sm font-semibold ${
                   stat.changeType === "increase"
-                    ? "text-[#4C924D]"
+                    ? "text-[#1677ff]"
                     : "text-[#E91D24]"
                 }`}
               >
@@ -169,7 +169,7 @@ const DemoDashboard = () => {
                     ) : null}
                     <div className="relative flex space-x-3">
                       <div>
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4C924D]/10 ring-8 ring-white">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1677ff]/10 ring-8 ring-white">
                           {user.avatar ? (
                             <img
                               src={user.avatar}
@@ -177,7 +177,7 @@ const DemoDashboard = () => {
                               className="h-8 w-8 rounded-full"
                             />
                           ) : (
-                            <UserCircleIcon className="h-5 w-5 text-[#4C924D]" />
+                            <UserCircleIcon className="h-5 w-5 text-[#1677ff]" />
                           )}
                         </span>
                       </div>
@@ -224,8 +224,8 @@ const DemoDashboard = () => {
                     ) : null}
                     <div className="relative flex space-x-3">
                       <div>
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4C924D]/10 ring-8 ring-white">
-                          <HomeIcon className="h-5 w-5 text-[#4C924D]" />
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1677ff]/10 ring-8 ring-white">
+                          <HomeIcon className="h-5 w-5 text-[#1677ff]" />
                         </span>
                       </div>
                       <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
@@ -259,7 +259,7 @@ const DemoDashboard = () => {
             <Link to="/admin/moderation">
               <button
                 type="button"
-                className="inline-flex items-center justify-center rounded-md border border-transparent bg-[#4C924D] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#4C924D]/90 focus:outline-none focus:ring-2 focus:ring-[#4C924D] focus:ring-offset-2"
+                className="inline-flex items-center justify-center rounded-md border border-transparent bg-[#1677ff] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#1677ff]/90 focus:outline-none focus:ring-2 focus:ring-[#1677ff] focus:ring-offset-2"
               >
                 <ShieldCheckIcon className="mr-2 h-5 w-5" />
                 Moderate Content
@@ -287,7 +287,7 @@ const DemoDashboard = () => {
             <Link to="/admin/newsletter">
               <button
                 type="button"
-                className="inline-flex items-center justify-center rounded-md border border-transparent bg-[#4C924D] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#4C924D]/90 focus:outline-none focus:ring-2 focus:ring-[#4C924D] focus:ring-offset-2"
+                className="inline-flex items-center justify-center rounded-md border border-transparent bg-[#1677ff] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#1677ff]/90 focus:outline-none focus:ring-2 focus:ring-[#1677ff] focus:ring-offset-2"
               >
                 <EnvelopeIcon className="mr-2 h-5 w-5" />
                 Create Newsletter
