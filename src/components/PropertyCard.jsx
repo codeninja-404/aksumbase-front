@@ -258,7 +258,7 @@ const PropertyCard = ({ property }) => {
     <Card
       hoverable
       className="rounded-lg overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl"
-      style={{ width: "100%", maxWidth: "350px", margin: "auto" }}
+      // style={{ width: "100%", maxWidth: "350px", margin: "auto" }}
       cover={
         <div className="relative !w-full">
           <Carousel
@@ -272,21 +272,21 @@ const PropertyCard = ({ property }) => {
             {property?.images?.length > 0 ? (
               property.images.map((image, index) => (
                 <div key={index}>
-                  <div style={{ width: "100%", height: "200px" }}>
-                    <Image
-                      src={image?.url}
-                      alt={`Property Image ${index + 1}`}
-                      preview={false}
-                      fallback="https://via.placeholder.com/300x200?text=Fallback+Image"
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                        borderTopLeftRadius: "8px",
-                        borderTopRightRadius: "8px",
-                      }}
-                    />
-                  </div>
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "200px",
+                      backgroundImage: `url(${
+                        image?.url ||
+                        "https://via.placeholder.com/300x200?text=No+Image"
+                      })`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                      backgroundRepeat: "no-repeat",
+
+                      borderRadius: "8px 8px 0 0",
+                    }}
+                  />
                 </div>
               ))
             ) : (
