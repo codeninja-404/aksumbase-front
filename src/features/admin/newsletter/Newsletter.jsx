@@ -304,8 +304,8 @@ const Newsletter = () => {
   const tabs = [
     { id: "builder", name: "Newsletter Builder" },
     { id: "segments", name: "User Segments" },
-    { id: "analytics", name: "Campaign Analytics" },
-    { id: "notifications", name: "System Notifications" },
+    // { id: "analytics", name: "Campaign Analytics" },
+    // { id: "notifications", name: "System Notifications" },
   ];
 
   const filters = {
