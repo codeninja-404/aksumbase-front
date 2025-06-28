@@ -30,6 +30,8 @@ import {
   ClockArrowUp,
   CreditCard,
   Home,
+  LogOut,
+  Outdent,
   Rocket,
   Shield,
   User,
@@ -314,10 +316,15 @@ const Settings = () => {
               ) : (
                 <Button
                   danger
-                  type="link"
+                  variant="outlined"
+                  // type="link"
+                  size="small"
                   onClick={() => handleLogout(record.id)}
                 >
-                  Logout
+                  <span className="flex justify-between items-center gap-2">
+                    Log out
+                    <LogOut size={16} />
+                  </span>
                 </Button>
               )}
             </>
