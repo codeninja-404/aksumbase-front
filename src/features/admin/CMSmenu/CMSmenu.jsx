@@ -931,15 +931,17 @@ const CMSmenu = () => {
               {section === "trends" ? "Market Trends" : "Mortgage Tools"}
             </h3>
           </div>
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            pagination={false}
-            size="small"
-            bordered
-            className="border-[#416577]/20"
-          />
+          <div style={{ overflowX: "auto" }}>
+            <Table
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              pagination={false}
+              size="small"
+              bordered
+              className="border-[#416577]/20"
+            />
+          </div>
         </Card>
         <Card bordered={false} className="shadow-sm">
           <div className="flex justify-between items-center">
