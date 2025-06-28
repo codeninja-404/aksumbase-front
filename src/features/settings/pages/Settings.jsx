@@ -352,11 +352,10 @@ const Settings = () => {
     }
 
     return (
-      <div className="w-full overflow-x-auto">
+      <div className="w-full ">
         <Card
           title="Connected Devices"
           style={{
-            minWidth: 700,
             borderRadius: "6px",
             border: "1px solid #E0E0E0",
           }}
