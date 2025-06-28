@@ -11,8 +11,6 @@ function useGetRolePack() {
     const fetchPackages = async () => {
       try {
         const response = await apiRequest.get("/user/role-package-purchase");
-        console.log(response.data, "response");
-
         const transformed = response?.data?.allPackages?.map((pkg) => ({
           id: pkg.id,
           name: pkg.name,
@@ -20,6 +18,7 @@ function useGetRolePack() {
           duration: `${pkg.durationDays} days`,
           features: pkg.features,
           role: pkg.roleName,
+          image: pkg.image,
           type: "subscription",
         }));
 
