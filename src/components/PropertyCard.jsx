@@ -109,7 +109,7 @@
 //             <HeartIcon className="h-5 w-5 text-gray-400" />
 //           )}
 //         </button>
-//         <div className="absolute bottom-0 left-0 bg-[#4C924D] text-white px-2 py-1 text-xs font-medium">
+//         <div className="absolute bottom-0 left-0 bg-[#1677ff] text-white px-2 py-1 text-xs font-medium">
 //           {propertyType}
 //         </div>
 //       </div>
@@ -117,7 +117,7 @@
 //         <h3 className="text-lg font-semibold text-[#416577] mb-1">
 //           {property.title}
 //         </h3>
-//         <p className="text-xl font-bold text-[#4C924D] mb-2">{priceDisplay}</p>
+//         <p className="text-xl font-bold text-[#1677ff] mb-2">{priceDisplay}</p>
 //         <p className="text-sm text-gray-600 mb-2">{property.address}</p>
 //         <div className="flex items-center text-sm text-gray-500">
 //           <span className="mr-3">{property.bedrooms} bd</span>
@@ -362,7 +362,7 @@ const PropertyCard = ({ property }) => {
         <Text
           strong
           style={{
-            color: "#4C924D",
+            color: "#1677ff",
             display: "block",
             marginBottom: "8px",
             fontSize: "18px",

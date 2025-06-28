@@ -378,7 +378,7 @@ const Newsletter = () => {
         <span
           className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
             status === "Scheduled"
-              ? "bg-green-100 text-[#4C924D]"
+              ? "bg-green-100 text-[#1677ff]"
               : status === "Draft"
               ? "bg-yellow-100 text-yellow-800"
               : "bg-gray-100 text-[#416577]/60"
@@ -538,7 +538,7 @@ const Newsletter = () => {
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
                 12,500
               </div>
-              <div className="text-sm text-[#4C924D]">+15% from last month</div>
+              <div className="text-sm text-[#1677ff]">+15% from last month</div>
             </div>
           </Card>
           <Card className="shadow-sm">
@@ -549,7 +549,7 @@ const Newsletter = () => {
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
                 45%
               </div>
-              <div className="text-sm text-[#4C924D]">+5% from last month</div>
+              <div className="text-sm text-[#1677ff]">+5% from last month</div>
             </div>
           </Card>
           <Card className="shadow-sm">
@@ -571,7 +571,7 @@ const Newsletter = () => {
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
                 0.8%
               </div>
-              <div className="text-sm text-[#4C924D]">
+              <div className="text-sm text-[#1677ff]">
                 -0.2% from last month
               </div>
             </div>

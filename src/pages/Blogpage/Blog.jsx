@@ -117,7 +117,7 @@ const Blog = () => {
                       />
                     </button>
                     {readPosts[post.slug] && (
-                      <span className="absolute bottom-2 right-2 text-xs text-[#4C924D] font-medium flex items-center gap-1">
+                      <span className="absolute bottom-2 right-2 text-xs text-[#1677ff] font-medium flex items-center gap-1">
                         <CheckCircleIcon className="h-4 w-4" />
                         Read
                       </span>

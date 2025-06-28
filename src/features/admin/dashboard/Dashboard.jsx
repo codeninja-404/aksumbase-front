@@ -78,7 +78,7 @@ const Dashboard = () => {
           height: "100vh",
         }}
       >
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
       </div>
     );
   }
@@ -126,7 +126,7 @@ const Dashboard = () => {
               <div style={{ display: "flex", alignItems: "center" }}>
                 <div
                   style={{
-                    backgroundColor: "#4C924D",
+                    backgroundColor: "#1677ff",
                     padding: 12,
                     borderRadius: 8,
                     marginRight: 16,
@@ -165,7 +165,7 @@ const Dashboard = () => {
               <Avatar
                 src={user.image}
                 icon={!user.image && <User size={16} />}
-                style={{ backgroundColor: "#4C924D1A", color: "#4C924D" }}
+                style={{ backgroundColor: "#1677ff1A", color: "#1677ff" }}
               />
             ),
             children: (
@@ -210,7 +210,7 @@ const Dashboard = () => {
             dot: (
               <Avatar
                 icon={<Home size={16} />}
-                style={{ backgroundColor: "#4C924D1A", color: "#4C924D" }}
+                style={{ backgroundColor: "#1677ff1A", color: "#1677ff" }}
               />
             ),
             children: (
@@ -255,7 +255,7 @@ const Dashboard = () => {
               <Button
                 size="small"
                 block
-                style={{ backgroundColor: "#4C924D", color: "white" }}
+                style={{ backgroundColor: "#1677ff", color: "white" }}
                 icon={<Shield size={16} />}
               >
                 Moderate Content
@@ -291,7 +291,7 @@ const Dashboard = () => {
               <Button
                 size="small"
                 block
-                style={{ backgroundColor: "#4C924D", color: "white" }}
+                style={{ backgroundColor: "#1677ff", color: "white" }}
                 icon={<Mail size={16} />}
               >
                 Create Newsletter

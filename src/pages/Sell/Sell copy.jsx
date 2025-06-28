@@ -162,17 +162,17 @@
 //   const getResourceIcon = (title) => {
 //     switch (title) {
 //       case "Selling Guide":
-//         return <DocumentTextIcon className="h-8 w-8 text-[#4C924D]" />;
+//         return <DocumentTextIcon className="h-8 w-8 text-[#1677ff]" />;
 //       case "Market Trends":
-//         return <ChartBarIcon className="h-8 w-8 text-[#4C924D]" />;
+//         return <ChartBarIcon className="h-8 w-8 text-[#1677ff]" />;
 //       case "Home Improvement":
-//         return <HomeModernIcon className="h-8 w-8 text-[#4C924D]" />;
+//         return <HomeModernIcon className="h-8 w-8 text-[#1677ff]" />;
 //       case "Downloadable Resources":
 //         return <></>;
 //       case "Professional Services":
 //         return <></>;
 //       default:
-//         return <DocumentTextIcon className="h-8 w-8 text-[#4C924D]" />;
+//         return <DocumentTextIcon className="h-8 w-8 text-[#1677ff]" />;
 //     }
 //   };
 
@@ -196,7 +196,7 @@
 //               onClick={() => setSelectedTab("estimate")}
 //               className={`px-4 py-2 rounded-md ${
 //                 selectedTab === "estimate"
-//                   ? "bg-[#4C924D] text-white"
+//                   ? "bg-[#1677ff] text-white"
 //                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
 //               }`}
 //             >
@@ -206,7 +206,7 @@
 //               onClick={() => setSelectedTab("list")}
 //               className={`px-4 py-2 rounded-md ${
 //                 selectedTab === "list"
-//                   ? "bg-[#4C924D] text-white"
+//                   ? "bg-[#1677ff] text-white"
 //                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
 //               }`}
 //             >
@@ -216,7 +216,7 @@
 //               onClick={() => setSelectedTab("resources")}
 //               className={`px-4 py-2 rounded-md ${
 //                 selectedTab === "resources"
-//                   ? "bg-[#4C924D] text-white"
+//                   ? "bg-[#1677ff] text-white"
 //                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
 //               }`}
 //             >
@@ -243,7 +243,7 @@
 //                 </div>
 //                 <button
 //                   type="submit"
-//                   className="w-full bg-[#4C924D] text-white rounded-md py-4 text-lg font-semibold hover:bg-blue-700 transition duration-150"
+//                   className="w-full bg-[#1677ff] text-white rounded-md py-4 text-lg font-semibold hover:bg-blue-700 transition duration-150"
 //                 >
 //                   Get your AbStimate™
 //                 </button>
@@ -256,7 +256,7 @@
 //                     Your Home's Value
 //                   </h3>
 //                   <div className="mt-4">
-//                     <p className="text-4xl font-bold text-[#4C924D]">
+//                     <p className="text-4xl font-bold text-[#1677ff]">
 //                       {estimateValue.value}
 //                     </p>
 //                     <p className="mt-2 text-gray-600">
@@ -303,7 +303,7 @@
 //                       {estimateValue.comparables.map((home, index) => (
 //                         <div key={index} className="bg-gray-50 p-3 rounded-md">
 //                           <p className="font-medium">{home.address}</p>
-//                           <p className="text-[#4C924D] font-semibold">
+//                           <p className="text-[#1677ff] font-semibold">
 //                             {home.price}
 //                           </p>
 //                           <p className="text-sm text-gray-600">
@@ -318,13 +318,13 @@
 //                   <div className="mt-6 space-y-4">
 //                     <Link
 //                       to="/list-property"
-//                       className="block w-full text-center bg-[#4C924D] text-white rounded-md py-3 font-semibold hover:bg-blue-700 transition duration-150"
+//                       className="block w-full text-center bg-[#1677ff] text-white rounded-md py-3 font-semibold hover:bg-blue-700 transition duration-150"
 //                     >
 //                       List Your Property
 //                     </Link>
 //                     <Link
 //                       to="/find-agent"
-//                       className="block w-full text-center border border-[#4C924D] text-[#4C924D] rounded-md py-3 font-semibold hover:bg-gray-50 transition duration-150"
+//                       className="block w-full text-center border border-[#1677ff] text-[#1677ff] rounded-md py-3 font-semibold hover:bg-gray-50 transition duration-150"
 //                     >
 //                       Connect with an Agent
 //                     </Link>
@@ -363,7 +363,7 @@
 //                   </ul>
 //                   <Link
 //                     to="/list-property"
-//                     className="mt-6 block w-full text-center bg-[#4C924D] text-white rounded-md py-3 font-semibold hover:bg-blue-700 transition duration-150"
+//                     className="mt-6 block w-full text-center bg-[#1677ff] text-white rounded-md py-3 font-semibold hover:bg-blue-700 transition duration-150"
 //                   >
 //                     List For Sale By Owner
 //                   </Link>
@@ -394,7 +394,7 @@
 //                   </ul>
 //                   <Link
 //                     to="/find-agent"
-//                     className="mt-6 block w-full text-center border border-[#4C924D] text-[#4C924D] rounded-md py-3 font-semibold hover:bg-gray-50 transition duration-150"
+//                     className="mt-6 block w-full text-center border border-[#1677ff] text-[#1677ff] rounded-md py-3 font-semibold hover:bg-gray-50 transition duration-150"
 //                   >
 //                     Find an Agent
 //                   </Link>
@@ -455,7 +455,7 @@
 //                         </p>
 //                         <Link
 //                           to={getResourceLink(index)}
-//                           className="mt-4 text-[#4C924D] hover:text-blue-700"
+//                           className="mt-4 text-[#1677ff] hover:text-blue-700"
 //                         >
 //                           Learn more →
 //                         </Link>

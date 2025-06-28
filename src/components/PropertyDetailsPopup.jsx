@@ -1,8 +1,13 @@
-import { XMarkIcon, HeartIcon, ShareIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import DOMPurify from 'dompurify';
+import {
+  XMarkIcon,
+  HeartIcon,
+  ShareIcon,
+  ArrowLeftIcon,
+} from "@heroicons/react/24/outline";
+import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import DOMPurify from "dompurify";
 
 const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
   const [isSaved, setIsSaved] = useState(false);
@@ -24,7 +29,9 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
             >
               <ArrowLeftIcon className="h-5 w-5" />
             </button>
-            <h2 className="text-xl font-semibold text-[#416577]">{property.title}</h2>
+            <h2 className="text-xl font-semibold text-[#416577]">
+              {property.title}
+            </h2>
           </div>
           <button
             onClick={onClose}
@@ -37,9 +44,11 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
         <div className="flex-grow overflow-auto">
           <div className="relative h-64 bg-gray-200">
             <img
-              src={property.images && property.images.length > 0
-                ? property.images[0]
-                : 'https://via.placeholder.com/800x400?text=No+Image'}
+              src={
+                property.images && property.images.length > 0
+                  ? property.images[0]
+                  : "https://via.placeholder.com/800x400?text=No+Image"
+              }
               alt={property.title}
               className="w-full h-full object-cover"
             />
@@ -63,12 +72,14 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
           <div className="p-6">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <h1 className="text-2xl font-bold text-[#416577]">{property.title}</h1>
+                <h1 className="text-2xl font-bold text-[#416577]">
+                  {property.title}
+                </h1>
                 <p className="text-gray-600">{property.address}</p>
               </div>
-              <div className="text-2xl font-bold text-[#4C924D]">
+              <div className="text-2xl font-bold text-[#1677ff]">
                 ${property.price?.toLocaleString()}
-                {property.type === 'rent' && '/mo'}
+                {property.type === "rent" && "/mo"}
               </div>
             </div>
 
@@ -82,7 +93,9 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
                 <span className="text-sm">Baths</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="font-semibold">{property.post?.size || property.size || 0}</span>
+                <span className="font-semibold">
+                  {property.post?.size || property.size || 0}
+                </span>
                 <span className="text-sm">Sq Ft</span>
               </div>
             </div>
@@ -92,7 +105,11 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
               <div
                 className="prose max-w-none text-gray-700"
                 dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(property.description || property.postDetail?.desc || 'No description available'),
+                  __html: DOMPurify.sanitize(
+                    property.description ||
+                      property.postDetail?.desc ||
+                      "No description available"
+                  ),
                 }}
               ></div>
             </div>
@@ -101,20 +118,20 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
               <h2 className="text-lg font-semibold mb-2">Features</h2>
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex items-center text-gray-700">
-                  <span className="w-3 h-3 bg-[#4C924D] rounded-full mr-2"></span>
+                  <span className="w-3 h-3 bg-[#1677ff] rounded-full mr-2"></span>
                   <span>Property Type: {property.property}</span>
                 </div>
                 <div className="flex items-center text-gray-700">
-                  <span className="w-3 h-3 bg-[#4C924D] rounded-full mr-2"></span>
-                  <span>Year Built: {property.post?.yearBuilt || 'N/A'}</span>
+                  <span className="w-3 h-3 bg-[#1677ff] rounded-full mr-2"></span>
+                  <span>Year Built: {property.post?.yearBuilt || "N/A"}</span>
                 </div>
                 <div className="flex items-center text-gray-700">
-                  <span className="w-3 h-3 bg-[#4C924D] rounded-full mr-2"></span>
-                  <span>Parking: {property.post?.parking || 'N/A'}</span>
+                  <span className="w-3 h-3 bg-[#1677ff] rounded-full mr-2"></span>
+                  <span>Parking: {property.post?.parking || "N/A"}</span>
                 </div>
                 <div className="flex items-center text-gray-700">
-                  <span className="w-3 h-3 bg-[#4C924D] rounded-full mr-2"></span>
-                  <span>Heating: {property.post?.heating || 'N/A'}</span>
+                  <span className="w-3 h-3 bg-[#1677ff] rounded-full mr-2"></span>
+                  <span>Heating: {property.post?.heating || "N/A"}</span>
                 </div>
               </div>
             </div>
@@ -130,7 +147,7 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
           </button>
           <Link
             to={`/property/${property.id}`}
-            className="px-4 py-2 bg-[#4C924D] text-white rounded-md hover:bg-[#3d7a3e]"
+            className="px-4 py-2 bg-[#1677ff] text-white rounded-md hover:bg-[#3d7a3e]"
           >
             View Full Details
           </Link>
@@ -140,4 +157,4 @@ const PropertyDetailsPopup = ({ property, onClose, onBack }) => {
   );
 };
 
-export default PropertyDetailsPopup; 
+export default PropertyDetailsPopup;

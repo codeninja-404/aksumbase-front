@@ -313,7 +313,7 @@
 //     if (isDataLoading) {
 //       return (
 //         <Card className="flex justify-center items-center h-64">
-//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
 //         </Card>
 //       );
 //     }
@@ -381,7 +381,7 @@
 //             type="primary"
 //             onClick={fetchData}
 //             loading={isDataLoading}
-//             style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+//             style={{ backgroundColor: "#1677ff", borderColor: "#1677ff" }}
 //           >
 //             Refresh Blog Posts
 //           </Button>
@@ -401,7 +401,7 @@
 //               setPagination((prev) => ({ ...prev, page: 1 }));
 //             }}
 //             placeholder="Search posts..."
-//             className="w-2/3 border-[#41657733] rounded-md focus:ring-[#4C924D] focus:border-[#4C924D]"
+//             className="w-2/3 border-[#41657733] rounded-md focus:ring-[#1677ff] focus:border-[#1677ff]"
 //             prefix={
 //               <MagnifyingGlassIcon size={16} className="text-[#416577]/60" />
 //             }
@@ -521,7 +521,7 @@
 //               <Button
 //                 type="primary"
 //                 htmlType="submit"
-//                 style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+//                 style={{ backgroundColor: "#1677ff", borderColor: "#1677ff" }}
 //               >
 //                 {form.getFieldValue("id") ? "Update" : "Create"}
 //               </Button>
@@ -594,7 +594,7 @@
 //         okText="Yes"
 //         cancelText="No"
 //         okButtonProps={{
-//           style: { backgroundColor: "#4C924D", borderColor: "#4C924D" },
+//           style: { backgroundColor: "#1677ff", borderColor: "#1677ff" },
 //         }}
 //         cancelButtonProps={{
 //           style: { backgroundColor: "#fff", borderColor: "#d9d9d9" },
@@ -976,7 +976,7 @@ const BlogManagement = () => {
     if (isDataLoading) {
       return (
         <Card className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
         </Card>
       );
     }
@@ -1073,7 +1073,7 @@ const BlogManagement = () => {
             type="primary"
             onClick={fetchData}
             loading={isDataLoading}
-            style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+            style={{ backgroundColor: "#1677ff", borderColor: "#1677ff" }}
           >
             Refresh Blog Posts
           </Button>
@@ -1093,7 +1093,7 @@ const BlogManagement = () => {
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
             placeholder="Search posts..."
-            className="w-2/3 border-[#41657733] rounded-md focus:ring-[#4C924D] focus:border-[#4C924D]"
+            className="w-2/3 border-[#41657733] rounded-md focus:ring-[#1677ff] focus:border-[#1677ff]"
             prefix={
               <MagnifyingGlassIcon size={16} className="text-[#416577]/60" />
             }
@@ -1247,7 +1247,7 @@ const BlogManagement = () => {
                   type="primary"
                   htmlType="submit"
                   loading={updateLoading}
-                  style={{ backgroundColor: "#4C924D", borderColor: "#4C924D" }}
+                  style={{ backgroundColor: "#1677ff", borderColor: "#1677ff" }}
                 >
                   {form.getFieldValue("id") ? "Update" : "Create"}
                 </Button>
@@ -1321,7 +1321,7 @@ const BlogManagement = () => {
         okText="Yes"
         cancelText="No"
         okButtonProps={{
-          style: { backgroundColor: "#4C924D", borderColor: "#4C924D" },
+          style: { backgroundColor: "#1677ff", borderColor: "#1677ff" },
         }}
         cancelButtonProps={{
           style: { backgroundColor: "#fff", borderColor: "#d9d9d9" },

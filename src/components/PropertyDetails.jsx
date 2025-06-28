@@ -38,7 +38,7 @@ const PropertyDetails = () => {
         <p className="text-gray-600">
           {property.address}, {property.city}
         </p>
-        <p className="text-[#4C924D] text-2xl font-bold mt-2">
+        <p className="text-[#1677ff] text-2xl font-bold mt-2">
           ${property.price.toLocaleString()}
         </p>
       </div>
@@ -58,7 +58,7 @@ const PropertyDetails = () => {
               key={index}
               onClick={() => setActiveImage(index)}
               className={`h-48 relative rounded-lg overflow-hidden ${
-                activeImage === index ? "ring-2 ring-[#4C924D]" : ""
+                activeImage === index ? "ring-2 ring-[#1677ff]" : ""
               }`}
             >
               <img
@@ -119,7 +119,7 @@ const PropertyDetails = () => {
               </label>
               <input
                 type="text"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#1677ff] focus:border-[#1677ff]"
               />
             </div>
             <div>
@@ -128,7 +128,7 @@ const PropertyDetails = () => {
               </label>
               <input
                 type="email"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#1677ff] focus:border-[#1677ff]"
               />
             </div>
             <div>
@@ -137,7 +137,7 @@ const PropertyDetails = () => {
               </label>
               <input
                 type="tel"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#1677ff] focus:border-[#1677ff]"
               />
             </div>
             <div>
@@ -146,13 +146,13 @@ const PropertyDetails = () => {
               </label>
               <textarea
                 rows={4}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#4C924D] focus:border-[#4C924D]"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-[#1677ff] focus:border-[#1677ff]"
                 defaultValue={`I am interested in ${property.address}, ${property.city}`}
               />
             </div>
             <button
               type="submit"
-              className="w-full bg-[#4C924D] text-white py-2 px-4 rounded-md hover:bg-[#3d7a3e] transition-colors"
+              className="w-full bg-[#1677ff] text-white py-2 px-4 rounded-md hover:bg-[#3d7a3e] transition-colors"
             >
               Send Message
             </button>

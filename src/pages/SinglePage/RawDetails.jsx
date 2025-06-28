@@ -61,7 +61,7 @@ function RawDetails() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
       </div>
     );
   }
@@ -74,7 +74,7 @@ function RawDetails() {
           <p className="text-gray-600">{error || "Property not found"}</p>
           <button
             onClick={() => navigate(-1)}
-            className="mt-4 px-4 py-2 bg-[#4C924D] text-white rounded-md hover:bg-[#3d7a3e]"
+            className="mt-4 px-4 py-2 bg-[#1677ff] text-white rounded-md hover:bg-[#3d7a3e]"
           >
             Go Back
           </button>
@@ -107,7 +107,7 @@ function RawDetails() {
               onClick={() => setSelectedImage(index)}
               className={`relative h-[156px] rounded-lg overflow-hidden cursor-pointer transition-all ${
                 selectedImage === index
-                  ? "ring-2 ring-[#4C924D]"
+                  ? "ring-2 ring-[#1677ff]"
                   : "hover:opacity-90"
               }`}
             >
@@ -137,7 +137,7 @@ function RawDetails() {
                     <div className="flex items-center mt-2 text-gray-600">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 mr-1 text-[#4C924D]"
+                        className="h-5 w-5 mr-1 text-[#1677ff]"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -158,7 +158,7 @@ function RawDetails() {
                       <span>{post.address}</span>
                     </div>
                   </div>
-                  <div className="text-2xl font-bold text-[#4C924D]">
+                  <div className="text-2xl font-bold text-[#1677ff]">
                     ${post.price.toLocaleString()}
                   </div>
                 </div>
@@ -168,7 +168,7 @@ function RawDetails() {
                   <img
                     src={post.user.avatar || "https://via.placeholder.com/40"}
                     alt={post.user.username}
-                    className="h-10 w-10 rounded-full object-cover border-2 border-[#4C924D]"
+                    className="h-10 w-10 rounded-full object-cover border-2 border-[#1677ff]"
                   />
                   <span className="ml-2 text-sm font-medium text-gray-700">
                     {post.user.username}
@@ -202,7 +202,7 @@ function RawDetails() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {/* Size */}
                   <div className="flex items-center p-4 bg-white rounded-lg shadow-sm">
-                    <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-6 w-6"
@@ -228,7 +228,7 @@ function RawDetails() {
 
                   {/* Total Bedrooms */}
                   <div className="flex items-center p-4 bg-white rounded-lg shadow-sm">
-                    <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-6 w-6"
@@ -256,7 +256,7 @@ function RawDetails() {
 
                   {/* Total Bathrooms */}
                   <div className="flex items-center p-4 bg-white rounded-lg shadow-sm">
-                    <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-6 w-6"
@@ -302,7 +302,7 @@ function RawDetails() {
             <div className="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
               <div className="p-6">
                 <div className="space-y-3">
-                  <button className="w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#4C924D] hover:bg-[#3d7a3e] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4C924D]">
+                  <button className="w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#1677ff] hover:bg-[#3d7a3e] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1677ff]">
                     <EnvelopeIcon className="h-5 w-5 mr-2" />
                     Contact Agent
                   </button>
@@ -345,7 +345,7 @@ function RawDetails() {
                 <div className="space-y-4">
                   {/* Utilities */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -375,7 +375,7 @@ function RawDetails() {
 
                   {/* Pet Policy */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -405,7 +405,7 @@ function RawDetails() {
 
                   {/* Income Policy */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -442,7 +442,7 @@ function RawDetails() {
                 <div className="space-y-4">
                   {/* School */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -475,7 +475,7 @@ function RawDetails() {
 
                   {/* Bus Stop */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
@@ -501,7 +501,7 @@ function RawDetails() {
 
                   {/* Restaurant */}
                   <div className="flex items-start">
-                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#4C924D]/10 text-[#4C924D]">
+                    <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-md bg-[#1677ff]/10 text-[#1677ff]">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-5 w-5"
