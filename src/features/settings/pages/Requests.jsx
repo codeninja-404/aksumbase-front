@@ -267,7 +267,7 @@ const Requests = () => {
                       dataSource={tourData}
                       rowKey="id"
                       pagination={false}
-                      // scroll={{ x: 1100 }}
+                      scroll={{ x: "max-content" }}
                       locale={{ emptyText: "No tour requests found" }}
                     />
                     <div className="flex justify-end mt-4">
@@ -300,7 +300,7 @@ const Requests = () => {
                       dataSource={contactData}
                       rowKey="id"
                       pagination={false}
-                      // scroll={{ x: 1000 }}
+                      scroll={{ x: "max-content" }}
                       locale={{ emptyText: "No contact requests found" }}
                     />
                     <div className="flex justify-end mt-4">

@@ -20,7 +20,6 @@ import EditProperty from "./EditProperty";
 import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
 import apiRequest from "../../../lib/apiRequest";
 
-// cspell:ignore Popconfirm
 const PropertiesTab = () => {
   const itemsPerPage = 5;
   const [addDrawerVisible, setAddDrawerVisible] = useState(false);
@@ -35,7 +34,7 @@ const PropertiesTab = () => {
     properties: activeProperties,
     pagination: activePagination,
     isLoading: isActiveLoading,
-    refetch: refetchActive, // Added refetch for active properties
+    refetch: refetchActive,
   } = useGetUserProperty({
     statusFilter: "active",
     search: activeSearch,
@@ -51,7 +50,7 @@ const PropertiesTab = () => {
     properties: soldProperties,
     pagination: soldPagination,
     isLoading: isSoldLoading,
-    refetch: refetchSold, // Added refetch for sold properties
+    refetch: refetchSold,
   } = useGetUserProperty({
     statusFilter: "sold",
     search: soldSearch,
@@ -59,25 +58,27 @@ const PropertiesTab = () => {
     limit: itemsPerPage,
   });
 
-  // Shared Columns
+  // Shared Columns for Active Listings
   const getColumns = () => [
     {
       title: "Title",
       dataIndex: "name",
       key: "name",
+      width: 200, // Explicit width to ensure visibility
+      ellipsis: true, // Truncate long titles
     },
     {
       title: "Price",
       dataIndex: "price",
       key: "price",
-
+      width: 120,
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-
+      width: 100,
       render: (status) => (
         <Tag color={status === "approved" ? "green" : "red"}>
           {status?.toUpperCase()}
@@ -87,7 +88,7 @@ const PropertiesTab = () => {
     {
       title: "Actions",
       key: "actions",
-
+      width: 200, // Wider to accommodate buttons
       render: (_, record) => (
         <Space wrap>
           {/* <Button icon={<Rocket size={16} />}>Boost</Button> */}
@@ -113,7 +114,7 @@ const PropertiesTab = () => {
                   );
                   if (response.data.success) {
                     message.success("Property deleted successfully.");
-                    refetchActive(); // Refresh active properties
+                    refetchActive();
                   } else {
                     message.error("Failed to delete property.");
                   }
@@ -131,24 +132,27 @@ const PropertiesTab = () => {
     },
   ];
 
+  // Columns for Sold Listings
   const getColumns2 = () => [
     {
       title: "Title",
       dataIndex: "name",
       key: "name",
+      width: 200,
+      ellipsis: true,
     },
     {
       title: "Price",
       dataIndex: "price",
       key: "price",
-
+      width: 120,
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
       title: "Sale Date",
       dataIndex: "updatedAt",
       key: "updatedAt",
-
+      width: 120,
       render: (date) => new Date(date).toLocaleDateString(),
     },
   ];
@@ -194,22 +198,26 @@ const PropertiesTab = () => {
               </Space>
             }
             style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+            bodyStyle={{ padding: 0 }} // Remove padding to maximize table space
           >
             {isActiveLoading ? (
-              <Skeleton active />
+              <Skeleton active style={{ padding: 24 }} />
             ) : (
-              <Table
-                columns={getColumns()}
-                dataSource={activeProperties}
-                rowKey="id"
-                pagination={{
-                  current: activePage,
-                  pageSize: itemsPerPage,
-                  total: activePagination.total,
-                  onChange: setActivePage,
-                  showSizeChanger: false,
-                }}
-              />
+              <div style={{ overflowX: "auto" }}>
+                <Table
+                  columns={getColumns()}
+                  dataSource={activeProperties}
+                  rowKey="id"
+                  pagination={{
+                    current: activePage,
+                    pageSize: itemsPerPage,
+                    total: activePagination.total,
+                    onChange: setActivePage,
+                    showSizeChanger: false,
+                  }}
+                  scroll={{ x: 800 }} // Fixed scroll width for better control
+                />
+              </div>
             )}
           </Card>
         </Col>
@@ -230,23 +238,26 @@ const PropertiesTab = () => {
               />
             }
             style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+            bodyStyle={{ padding: 0 }}
           >
             {isSoldLoading ? (
-              <Skeleton active />
+              <Skeleton active style={{ padding: 24 }} />
             ) : (
-              <Table
-                columns={getColumns2()}
-                dataSource={soldProperties}
-                rowKey="id"
-                pagination={{
-                  current: soldPage,
-                  pageSize: itemsPerPage,
-                  total: soldPagination.total,
-                  onChange: setSoldPage,
-                  showSizeChanger: false,
-                }}
-                scroll={{ x: 800 }}
-              />
+              <div style={{ overflowX: "auto" }}>
+                <Table
+                  columns={getColumns2()}
+                  dataSource={soldProperties}
+                  rowKey="id"
+                  pagination={{
+                    current: soldPage,
+                    pageSize: itemsPerPage,
+                    total: soldPagination.total,
+                    onChange: setSoldPage,
+                    showSizeChanger: false,
+                  }}
+                  scroll={{ x: 600 }} // Smaller scroll width for fewer columns
+                />
+              </div>
             )}
           </Card>
         </Col>
