@@ -633,7 +633,7 @@ const DemoModeration = () => {
             id="region"
             value={filters.region}
             onChange={(e) => setFilters({ ...filters, region: e.target.value })}
-            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
           >
             <option value="">All Regions</option>
             {filterOptions.city.map((city) => (
@@ -660,7 +660,7 @@ const DemoModeration = () => {
               setFilters({ ...filters, agentId: e.target.value })
             }
             placeholder="Agent/User ID"
-            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
           />
         </div>
         {/* Post Type Filter */}
@@ -678,7 +678,7 @@ const DemoModeration = () => {
             onChange={(e) =>
               setFilters({ ...filters, postType: e.target.value })
             }
-            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
           >
             <option value="">All Types</option>
             {filterOptions.type.map((type) => (
@@ -703,7 +703,7 @@ const DemoModeration = () => {
             onChange={(e) =>
               setFilters({ ...filters, flagged: e.target.value })
             }
-            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+            className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
           >
             <option value="">All</option>
             <option value="true">Flagged</option>
@@ -757,7 +757,7 @@ const DemoModeration = () => {
         inputLabel: "Reason for reporting",
         inputPlaceholder: "Enter your reason...",
         showCancelButton: true,
-        confirmButtonColor: "#4C924D",
+        confirmButtonColor: "#1677ff",
         cancelButtonColor: "#d33",
         confirmButtonText: "Submit Report",
       });
@@ -882,7 +882,7 @@ const DemoModeration = () => {
   if (loading && posts.length === 0) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
       </div>
     );
   }
@@ -903,7 +903,7 @@ const DemoModeration = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`${
                 activeTab === tab.id
-                  ? "border-[#4C924D] text-[#4C924D]"
+                  ? "border-[#1677ff] text-[#1677ff]"
                   : "border-transparent text-[#416577]/60 hover:text-[#416577] hover:border-[#416577]/30"
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}
             >
@@ -919,7 +919,7 @@ const DemoModeration = () => {
         <Link to="/new-post">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#4C924D] hover:bg-[#4C924D]/90"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#1677ff] hover:bg-[#1677ff]/90"
           >
             <PlusIcon className="h-5 w-5 mr-2" />
             Add New Property
@@ -1068,7 +1068,7 @@ const DemoModeration = () => {
                           <span
                             className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                               post.type === "buy"
-                                ? "bg-[#4C924D]/10 text-[#4C924D]"
+                                ? "bg-[#1677ff]/10 text-[#1677ff]"
                                 : "bg-[#E1C521]/10 text-black "
                             }`}
                           >
@@ -1085,7 +1085,7 @@ const DemoModeration = () => {
                           <span
                             className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                               post.status === "approved"
-                                ? "bg-[#4C924D]/10 text-[#4C924D]"
+                                ? "bg-[#1677ff]/10 text-[#1677ff]"
                                 : post.status === "suspended"
                                 ? "bg-[#E91D24]/10 text-[#E91D24]"
                                 : post.status === "archived"
@@ -1109,7 +1109,7 @@ const DemoModeration = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <div className="flex space-x-2">
                             <button
-                              className="text-[#4C924D] hover:text-[#4C924D]/80"
+                              className="text-[#1677ff] hover:text-[#1677ff]/80"
                               onClick={() => handleApprovePost(post.id)}
                               title="Approve"
                             >
@@ -1424,7 +1424,7 @@ const DemoModeration = () => {
                     value={formData.title}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1441,7 +1441,7 @@ const DemoModeration = () => {
                     value={formData.price}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1458,7 +1458,7 @@ const DemoModeration = () => {
                     value={formData.address}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1475,7 +1475,7 @@ const DemoModeration = () => {
                     value={formData.city}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1491,7 +1491,7 @@ const DemoModeration = () => {
                     value={formData.type}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   >
                     <option value="buy">Buy</option>
                     <option value="rent">Rent</option>
@@ -1510,7 +1510,7 @@ const DemoModeration = () => {
                     value={formData.property}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   >
                     <option value="single">Single Family</option>
                     <option value="apartment">Apartment</option>
@@ -1531,7 +1531,7 @@ const DemoModeration = () => {
                     value={formData.bedrooms}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1548,7 +1548,7 @@ const DemoModeration = () => {
                     value={formData.bathrooms}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1565,7 +1565,7 @@ const DemoModeration = () => {
                     value={formData.size}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1582,7 +1582,7 @@ const DemoModeration = () => {
                     value={formData.latitude}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1599,7 +1599,7 @@ const DemoModeration = () => {
                     value={formData.longitude}
                     onChange={handleInputChange}
                     required
-                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#4C924D] focus:outline-none focus:ring-[#4C924D] sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-[#416577]/20 py-2 px-3 text-base focus:border-[#1677ff] focus:outline-none focus:ring-[#1677ff] sm:text-sm"
                   />
                 </div>
               </div>
@@ -1610,14 +1610,14 @@ const DemoModeration = () => {
                     setIsEditing(false);
                     setCurrentPost(null);
                   }}
-                  className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4C924D]"
+                  className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1677ff]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#4C924D] hover:bg-[#4C924D]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4C924D] disabled:opacity-50"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#1677ff] hover:bg-[#1677ff]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1677ff] disabled:opacity-50"
                 >
                   {loading ? "Saving..." : "Save Changes"}
                 </button>
@@ -1655,7 +1655,7 @@ const DemoModeration = () => {
               <button
                 type="button"
                 onClick={handleDeletePost}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#4C924D] hover:bg-[#4C924D]/90"
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#1677ff] hover:bg-[#1677ff]/90"
               >
                 Delete
               </button>
@@ -1719,7 +1719,7 @@ const DemoModeration = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1 bg-[#4C924D] text-white rounded"
+                  className="px-3 py-1 bg-[#1677ff] text-white rounded"
                 >
                   Save
                 </button>

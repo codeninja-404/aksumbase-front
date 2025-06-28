@@ -308,7 +308,7 @@ const Home = () => {
               icon: BuildingOfficeIcon,
               color: "#416577",
             },
-            { title: "Open Houses", icon: KeyIcon, color: "#4C924D" },
+            { title: "Open Houses", icon: KeyIcon, color: "#1677ff" },
             { title: "Apartments", icon: BuildingOfficeIcon, color: "#416577" },
             {
               title: "By School Zone",

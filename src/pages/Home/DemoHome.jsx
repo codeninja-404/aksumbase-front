@@ -177,12 +177,12 @@ const DemoHome = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email address"
-                  className="flex-1 px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#4C924D] focus:outline-none"
+                  className="flex-1 px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#1677ff] focus:outline-none"
                 />
                 <button
                   onClick={handleEstimateRequest}
                   disabled={isLoading}
-                  className={`bg-[#4C924D] text-white px-4 py-2 rounded-lg font-semibold 
+                  className={`bg-[#1677ff] text-white px-4 py-2 rounded-lg font-semibold 
           ${
             isLoading ? "opacity-50 cursor-not-allowed" : "hover:bg-[#3d7a3e]"
           }`}
@@ -215,7 +215,7 @@ const DemoHome = () => {
               icon: BuildingOfficeIcon,
               color: "#416577",
             },
-            { title: "Open Houses", icon: KeyIcon, color: "#4C924D" },
+            { title: "Open Houses", icon: KeyIcon, color: "#1677ff" },
             { title: "Apartments", icon: BuildingOfficeIcon, color: "#416577" },
             {
               title: "By School Zone",
@@ -278,7 +278,7 @@ const DemoHome = () => {
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">Market Status</p>
-                    <p className="text-lg font-semibold text-[#4C924D]">
+                    <p className="text-lg font-semibold text-[#1677ff]">
                       {trend.status}
                     </p>
                   </div>
@@ -328,7 +328,7 @@ const DemoHome = () => {
       </div>
 
       {/* App & Account Promotion */}
-      <div className="bg-[#4C924D] py-16">
+      <div className="bg-[#1677ff] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="md:w-1/2 mb-8 md:mb-0">

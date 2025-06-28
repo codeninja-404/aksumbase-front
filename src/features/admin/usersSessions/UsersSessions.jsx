@@ -215,7 +215,7 @@ const UserSessions = () => {
         <span
           className={`px-2 py-1 text-xs font-semibold rounded-full ${
             isActive
-              ? "bg-[#4C924D]/10 text-[#4C924D]"
+              ? "bg-[#1677ff]/10 text-[#1677ff]"
               : "bg-[#E91D24]/10 text-[#E91D24]"
           }`}
         >

@@ -78,6 +78,18 @@ const SubscriptionPackages = () => {
       status: pkg.status,
       image: pkg.image,
     });
+    if (pkg.image) {
+      setFileList([
+        {
+          uid: "-1",
+          name: "existing-image.jpg",
+          status: "done",
+          url: pkg.image,
+        },
+      ]);
+    } else {
+      setFileList([]);
+    }
     setModalVisible(true);
   };
 
@@ -235,7 +247,7 @@ const SubscriptionPackages = () => {
           </Button>
         </div>
         <div className="flex justify-center items-center h-[calc(100vh-12rem)]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
         </div>
       </div>
     );
@@ -433,19 +445,23 @@ const SubscriptionPackages = () => {
           bodyStyle={{ flexGrow: 1 }}
         >
           <img
-            src="https://via.placeholder.com/150"
+            src={selectedPackage?.image}
             alt={selectedPackage?.name}
             className="w-full h-40 object-cover rounded mb-4"
           />
+
           <Title level={4} className="mb-1 text-indigo-700 capitalize">
             {selectedPackage?.name}
           </Title>
+
           <Text type="secondary" className="mb-3 font-medium">
             {selectedPackage?.durationDays} days access
           </Text>
+
           <Title level={2} className="mb-4 text-indigo-600">
-            ${selectedPackage?.price.toFixed(2)}
+            ${selectedPackage?.price?.toFixed(2)}
           </Title>
+
           <List
             size="small"
             dataSource={selectedPackage?.features}
@@ -460,15 +476,28 @@ const SubscriptionPackages = () => {
             )}
             className="mb-4"
           />
-          {selectedPackage?.roleName && (
-            <Tag
-              color="purple"
-              className="uppercase tracking-wider font-semibold mb-4"
-              style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
-            >
-              {selectedPackage?.roleName.replace(/_/g, " ")}
-            </Tag>
-          )}
+
+          <div className="flex gap-2 flex-wrap">
+            {selectedPackage?.roleName && (
+              <Tag
+                color="purple"
+                className="uppercase tracking-wider font-semibold mb-2"
+                style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
+              >
+                {selectedPackage?.roleName.replace(/_/g, " ")}
+              </Tag>
+            )}
+
+            {selectedPackage?.status && (
+              <Tag
+                color={selectedPackage.status === "active" ? "green" : "red"}
+                className="uppercase tracking-wider font-semibold mb-2"
+                style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
+              >
+                {selectedPackage.status}
+              </Tag>
+            )}
+          </div>
         </Card>
       </Modal>
     </div>

@@ -78,7 +78,7 @@ const SearchBar = () => {
             placeholder="Enter an address, city, or ZIP code"
             value={location}
             onChange={handleInputChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#4C924D] focus:border-transparent"
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1677ff] focus:border-transparent"
           />
 
           {/* Suggestions */}

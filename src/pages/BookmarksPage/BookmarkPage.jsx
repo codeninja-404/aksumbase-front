@@ -461,7 +461,7 @@
 //                     )}
 //                     {loading.properties && (
 //                       <div style={{ textAlign: "center", padding: "24px" }}>
-//                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+//                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
 //                         <Text
 //                           style={{
 //                             display: "block",
@@ -602,7 +602,7 @@
 //                   <Card style={{ padding: 16 }}>
 //                     {loading.blogs && (
 //                       <div style={{ textAlign: "center", padding: "24px" }}>
-//                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+//                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
 //                         <Text
 //                           style={{
 //                             display: "block",
@@ -923,7 +923,7 @@ const BookmarkPage = () => {
                     )}
                     {loading.properties && (
                       <div className="text-center p-4 flex flex-col items-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
                         <Text className="block mt-1 text-[#595959]">
                           Loading property bookmarks...
                         </Text>
@@ -1046,7 +1046,7 @@ const BookmarkPage = () => {
                   <Card style={{ padding: 2 }}>
                     {loading.blogs && (
                       <div className="text-center p-4 flex flex-col items-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
                         <Text className="block mt-1 text-[#595959]">
                           Loading blog bookmarks...
                         </Text>

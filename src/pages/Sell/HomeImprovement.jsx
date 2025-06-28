@@ -1,31 +1,25 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
-import { 
-  ArrowLeft,
-  Home,
-  CheckCircle,
-  Heart,
-  Hammer
-} from 'lucide-react';
-import apiRequest from '../../lib/apiRequest';
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { ArrowLeft, Home, CheckCircle, Heart, Hammer } from "lucide-react";
+import apiRequest from "../../lib/apiRequest";
 
 const HomeImprovement = () => {
   const [isSaved, setIsSaved] = useState(false);
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
-  const pageId = 'home-improvement'; // Static ID for this page
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const pageId = "home-improvement"; // Static ID for this page
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
   const userId = user?.id;
 
   useEffect(() => {
-    const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+    const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
     setIsSaved(bookmarks.includes(pageId));
   }, []);
 
   const handleSave = async (e) => {
     e.preventDefault();
     if (!userId) {
-      toast.error('Please login or sign up');
+      toast.error("Please login or sign up");
       return;
     }
 
@@ -33,34 +27,34 @@ const HomeImprovement = () => {
     try {
       const payload = { userId, propertyId: pageId };
       let response;
-      const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
 
       if (!isSaved) {
-        response = await apiRequest.post('/property/bookmark', payload);
+        response = await apiRequest.post("/property/bookmark", payload);
         if (response.data.success) {
           localStorage.setItem(
-            'bookmarks',
+            "bookmarks",
             JSON.stringify([...bookmarks, pageId])
           );
           setIsSaved(true);
         } else {
-          throw new Error('Failed to add bookmark');
+          throw new Error("Failed to add bookmark");
         }
       } else {
-        response = await apiRequest.put('/property/bookmark', payload);
+        response = await apiRequest.put("/property/bookmark", payload);
         if (response.data.success) {
           localStorage.setItem(
-            'bookmarks',
+            "bookmarks",
             JSON.stringify(bookmarks.filter((id) => id !== pageId))
           );
           setIsSaved(false);
         } else {
-          throw new Error('Failed to remove bookmark');
+          throw new Error("Failed to remove bookmark");
         }
       }
     } catch (err) {
-      console.error('Error handling bookmark:', err);
-      toast.error(`Failed to ${isSaved ? 'remove' : 'add'} bookmark`);
+      console.error("Error handling bookmark:", err);
+      toast.error(`Failed to ${isSaved ? "remove" : "add"} bookmark`);
     } finally {
       setBookmarkLoading(false);
     }
@@ -72,7 +66,10 @@ const HomeImprovement = () => {
       <div className="bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="relative">
-            <Link to="/sell" className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition duration-200">
+            <Link
+              to="/sell"
+              className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition duration-200"
+            >
               <ArrowLeft className="h-5 w-5 mr-2" />
               Back to Sell
             </Link>
@@ -105,24 +102,30 @@ const HomeImprovement = () => {
               </h2>
               <ul className="space-y-4">
                 <li className="flex items-start text-gray-600">
-                  <CheckCircle className="h-5 w-5 text-[#4C924D] mr-2 mt-1" />
+                  <CheckCircle className="h-5 w-5 text-[#1677ff] mr-2 mt-1" />
                   <div>
                     <span className="font-semibold">Kitchen Remodel</span>
-                    <p className="text-sm">Update appliances and countertops for a modern look.</p>
+                    <p className="text-sm">
+                      Update appliances and countertops for a modern look.
+                    </p>
                   </div>
                 </li>
                 <li className="flex items-start text-gray-600">
-                  <CheckCircle className="h-5 w-5 text-[#4C924D] mr-2 mt-1" />
+                  <CheckCircle className="h-5 w-5 text-[#1677ff] mr-2 mt-1" />
                   <div>
                     <span className="font-semibold">Curb Appeal</span>
-                    <p className="text-sm">Enhance landscaping and exterior paint.</p>
+                    <p className="text-sm">
+                      Enhance landscaping and exterior paint.
+                    </p>
                   </div>
                 </li>
                 <li className="flex items-start text-gray-600">
-                  <CheckCircle className="h-5 w-5 text-[#4C924D] mr-2 mt-1" />
+                  <CheckCircle className="h-5 w-5 text-[#1677ff] mr-2 mt-1" />
                   <div>
                     <span className="font-semibold">Bathroom Upgrade</span>
-                    <p className="text-sm">Replace fixtures and add new lighting.</p>
+                    <p className="text-sm">
+                      Replace fixtures and add new lighting.
+                    </p>
                   </div>
                 </li>
               </ul>
@@ -134,15 +137,15 @@ const HomeImprovement = () => {
               </h2>
               <ul className="space-y-4">
                 <li className="flex items-center text-gray-600">
-                  <CheckCircle className="h-5 w-5 text-[#4C924D] mr-2" />
+                  <CheckCircle className="h-5 w-5 text-[#1677ff] mr-2" />
                   <span>Repaint walls in neutral colors</span>
                 </li>
                 <li className="flex items-center text-gray-600">
-                  <CheckCircle className="h-5 w-5 text-[#4C924D] mr-2" />
+                  <CheckCircle className="h-5 w-5 text-[#1677ff] mr-2" />
                   <span>Update light fixtures for energy efficiency</span>
                 </li>
                 <li className="flex items-center text-gray-600">
-                  <CheckCircle className="h-5 w-5 text-[#4C924D] mr-2" />
+                  <CheckCircle className="h-5 w-5 text-[#1677ff] mr-2" />
                   <span>Declutter and organize storage spaces</span>
                 </li>
               </ul>
@@ -151,26 +154,32 @@ const HomeImprovement = () => {
             {/* Additional Resources */}
             <div className="grid md:grid-cols-2 gap-8">
               <div className="bg-white rounded-lg shadow-lg p-6">
-                <Hammer className="h-8 w-8 text-[#4C924D]" />
+                <Hammer className="h-8 w-8 text-[#1677ff]" />
                 <h3 className="mt-4 text-lg font-semibold text-gray-900">
                   Improvement Guide
                 </h3>
                 <p className="mt-2 text-gray-600">
                   Download our guide to high-value home upgrades.
                 </p>
-                <a href="#" className="mt-4 text-[#4C924D] hover:text-[#3d7a3e] transition duration-200">
+                <a
+                  href="#"
+                  className="mt-4 text-[#1677ff] hover:text-[#3d7a3e] transition duration-200"
+                >
                   Download now →
                 </a>
               </div>
               <div className="bg-white rounded-lg shadow-lg p-6">
-                <Home className="h-8 w-8 text-[#4C924D]" />
+                <Home className="h-8 w-8 text-[#1677ff]" />
                 <h3 className="mt-4 text-lg font-semibold text-gray-900">
                   Professional Services
                 </h3>
                 <p className="mt-2 text-gray-600">
                   Find contractors for your home improvement projects.
                 </p>
-                <Link to="/find-contractor" className="mt-4 text-[#4C924D] hover:text-[#3d7a3e] transition duration-200">
+                <Link
+                  to="/find-contractor"
+                  className="mt-4 text-[#1677ff] hover:text-[#3d7a3e] transition duration-200"
+                >
                   Find a contractor →
                 </Link>
               </div>

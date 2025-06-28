@@ -61,7 +61,7 @@ const DemoUserManagement = () => {
       text: `Are you sure you want to change this user's role to ${newRole}?`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#4C924D",
+      confirmButtonColor: "#1677ff",
       cancelButtonColor: "#d33",
       confirmButtonText: "Yes, update it!",
     });
@@ -176,7 +176,7 @@ const DemoUserManagement = () => {
   if (loading && users.length === 0) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4C924D]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1677ff]"></div>
       </div>
     );
   }
@@ -250,7 +250,7 @@ const DemoUserManagement = () => {
                 onChange={(e) =>
                   setFilters((f) => ({ ...f, search: e.target.value }))
                 }
-                className="focus:ring-[#4C924D] focus:border-[#4C924D] block w-full pl-10 sm:text-sm border-gray-300 rounded-md"
+                className="focus:ring-[#1677ff] focus:border-[#1677ff] block w-full pl-10 sm:text-sm border-gray-300 rounded-md"
                 placeholder="Search users..."
               />
             </div>
@@ -261,7 +261,7 @@ const DemoUserManagement = () => {
               onChange={(e) =>
                 setFilters((f) => ({ ...f, role: e.target.value }))
               }
-              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#4C924D] focus:border-[#4C924D] sm:text-sm rounded-md"
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#1677ff] focus:border-[#1677ff] sm:text-sm rounded-md"
             >
               <option value="">All Roles</option>
               <option value="user">User</option>
@@ -275,7 +275,7 @@ const DemoUserManagement = () => {
               onChange={(e) =>
                 setFilters((f) => ({ ...f, sortBy: e.target.value }))
               }
-              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#4C924D] focus:border-[#4C924D] sm:text-sm rounded-md"
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#1677ff] focus:border-[#1677ff] sm:text-sm rounded-md"
             >
               <option value="createdAt">Date Created</option>
               <option value="username">Username</option>
@@ -289,7 +289,7 @@ const DemoUserManagement = () => {
               onChange={(e) =>
                 setFilters((f) => ({ ...f, sortOrder: e.target.value }))
               }
-              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#4C924D] focus:border-[#4C924D] sm:text-sm rounded-md"
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#1677ff] focus:border-[#1677ff] sm:text-sm rounded-md"
             >
               <option value="desc">Descending</option>
               <option value="asc">Ascending</option>
@@ -317,7 +317,7 @@ const DemoUserManagement = () => {
                       setSelectedUsers([]);
                     }
                   }}
-                  className="h-4 w-4 text-[#4C924D] focus:ring-[#4C924D] border-gray-300 rounded"
+                  className="h-4 w-4 text-[#1677ff] focus:ring-[#1677ff] border-gray-300 rounded"
                 />
               </th>
               <th
@@ -368,7 +368,7 @@ const DemoUserManagement = () => {
                         );
                       }
                     }}
-                    className="h-4 w-4 text-[#4C924D] focus:ring-[#4C924D] border-gray-300 rounded"
+                    className="h-4 w-4 text-[#1677ff] focus:ring-[#1677ff] border-gray-300 rounded"
                   />
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
@@ -410,7 +410,7 @@ const DemoUserManagement = () => {
                       onChange={(e) =>
                         handleUpdateRole(user.id, e.target.value)
                       }
-                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#4C924D] focus:border-[#4C924D] sm:text-sm rounded-md"
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#1677ff] focus:border-[#1677ff] sm:text-sm rounded-md"
                     >
                       <option value="user">User</option>
                       <option value="admin">Admin</option>

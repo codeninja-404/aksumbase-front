@@ -452,14 +452,7 @@ const Settings = () => {
     <div className="sm:p-6 p-2">
       <Title level={2}>Settings</Title>
 
-      <Tabs
-        activeKey={activeTab}
-        onChange={setActiveTab}
-        tabBarStyle={{
-          borderBottom: "2px solid #e8e8e8",
-          marginBottom: "24px",
-        }}
-      >
+      <Tabs activeKey={activeTab} onChange={setActiveTab}>
         {tabs.map((tab) => (
           <TabPane
             key={tab.id}
@@ -594,37 +587,6 @@ const Settings = () => {
           )}
         </Card>
       )}
-
-      {/* {activeTab === "account" && (
-        <Card>
-          <Title level={4}>Account Settings</Title>
-          <Form layout="vertical">
-            <Form.Item label="Language">
-              <Select defaultValue="English">
-                <Option value="English">English</Option>
-                <Option value="Spanish">Spanish</Option>
-                <Option value="French">French</Option>
-                <Option value="Italian">Italian</Option>
-                <Option value="German">German</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item label="Timezone">
-              <Select defaultValue="UTC">
-                <Option value="UTC">UTC</Option>
-                <Option value="EST">EST</Option>
-                <Option value="PST">PST</Option>
-              </Select>
-            </Form.Item>
-            <Form.Item label="Date Format">
-              <Select defaultValue="MM/DD/YYYY">
-                <Option value="MM/DD/YYYY">MM/DD/YYYY</Option>
-                <Option value="DD/MM/YYYY">DD/MM/YYYY</Option>
-                <Option value="YYYY-MM-DD">YYYY-MM-DD</Option>
-              </Select>
-            </Form.Item>
-          </Form>
-        </Card>
-      )} */}
 
       {activeTab === "notifications" && (
         <Card>

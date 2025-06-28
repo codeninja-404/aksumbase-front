@@ -45,49 +45,10 @@ const Advertise = () => {
   const { packages, isLoading, error } = useGetRolePack();
   const { config } = useSiteConfiguration();
 
-  const adPackages = [
-    {
-      id: "listing_boost",
-      name: "Listing Boost",
-      price: 9.99,
-      duration: "7 days",
-      features: [
-        "Top placement in search results and maps",
-        "Premium sponsored badge",
-        "Enhanced listing visibility",
-      ],
-      type: "advertisement",
-    },
-    {
-      id: "profile_boost",
-      name: "Profile Boost",
-      price: 14.99,
-      duration: "7 days",
-      features: [
-        "Highlighted in Agent Finder",
-        "Premium sponsored badge",
-        "Priority profile placement",
-      ],
-      type: "advertisement",
-    },
-    {
-      id: "combo_boost",
-      name: "Combo Boost",
-      price: 19.99,
-      duration: "7 days",
-      features: [
-        "Combined listing and profile boost",
-        "Premium sponsored badge",
-        "Maximum visibility package",
-      ],
-      type: "advertisement",
-    },
-  ];
-
   const renderPackageCard = (pkg, isAd = false, isActive = false) => {
     // Optional: assign different images based on package name or type
     const imageUrl = isAd
-      ? "https://img.freepik.com/free-vector/flat-design-digital-marketing-agency-banner_23-2149151610.jpg"
+      ? pkg?.image
       : "https://img.freepik.com/free-vector/subscription-concept-illustration_114360-4941.jpg";
 
     return (
@@ -114,7 +75,7 @@ const Advertise = () => {
         {/* Card Image */}
         <div style={{ height: 160, overflow: "hidden" }}>
           <img
-            src={imageUrl}
+            src={pkg.image || imageUrl}
             alt="Package"
             style={{
               width: "100%",
