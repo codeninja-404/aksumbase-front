@@ -6,7 +6,9 @@ import {
   Button,
   message as antdMessage,
   Select,
+  Upload,
 } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
 import apiRequest from "../../../lib/apiRequest";
 
 const { Option } = Select;
@@ -14,6 +16,7 @@ const { Option } = Select;
 const CreatePackageModal = ({ fetchPackages }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [fileList, setFileList] = useState([]);
   const [form] = Form.useForm();
 
   const handleOpen = () => setIsModalOpen(true);
@@ -21,21 +24,36 @@ const CreatePackageModal = ({ fetchPackages }) => {
   const handleCancel = () => {
     setIsModalOpen(false);
     form.resetFields();
+    setFileList([]); // reset uploaded file
   };
 
   const handleCreate = async () => {
     try {
       const values = await form.validateFields();
-      const payload = {
-        name: values.name,
-        price: parseFloat(values.price),
-        durationDays: parseInt(values.durationDays),
-        features: values.features.split(",").map((f) => f.trim()),
-        roleName: values.roleName || "user",
-      };
+
+      // Prepare FormData
+      const formData = new FormData();
+      formData.append("name", values.name);
+      formData.append("price", parseFloat(values.price));
+      formData.append("durationDays", parseInt(values.durationDays));
+      formData.append(
+        "features",
+        JSON.stringify(values.features.split(",").map((f) => f.trim()))
+      );
+      formData.append("roleName", values.roleName || "user");
+
+      // append image if uploaded
+      if (fileList.length > 0) {
+        formData.append("image", fileList[0].originFileObj);
+      }
 
       setIsCreating(true);
-      const res = await apiRequest.post("/role-package", payload);
+      const res = await apiRequest.post("/role-package", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
       if (res.data?.data) {
         antdMessage.success("Package created successfully!");
         handleCancel();
@@ -71,6 +89,7 @@ const CreatePackageModal = ({ fetchPackages }) => {
           >
             <Input />
           </Form.Item>
+
           <Form.Item
             name="price"
             label="Price"
@@ -78,6 +97,7 @@ const CreatePackageModal = ({ fetchPackages }) => {
           >
             <Input type="number" />
           </Form.Item>
+
           <Form.Item
             name="durationDays"
             label="Duration Days"
@@ -85,6 +105,7 @@ const CreatePackageModal = ({ fetchPackages }) => {
           >
             <Input type="number" />
           </Form.Item>
+
           <Form.Item
             name="features"
             label="Features (comma separated)"
@@ -101,14 +122,23 @@ const CreatePackageModal = ({ fetchPackages }) => {
             rules={[{ required: true, message: "Please select a role" }]}
           >
             <Select placeholder="Select a role">
-              <Select.Option value="agent_broker">Agent Broker</Select.Option>
-              <Select.Option value="property_manager">
-                Property Manager
-              </Select.Option>
-              <Select.Option value="homeowner_landlord">
-                Homeowner / Landlord
-              </Select.Option>
+              <Option value="agent_broker">Agent Broker</Option>
+              <Option value="property_manager">Property Manager</Option>
+              <Option value="homeowner_landlord">Homeowner / Landlord</Option>
             </Select>
+          </Form.Item>
+
+          {/* Single Image Upload Field */}
+          <Form.Item name="image" label="Image">
+            <Upload
+              listType="picture"
+              maxCount={1}
+              beforeUpload={() => false} // prevent automatic upload
+              fileList={fileList}
+              onChange={({ fileList }) => setFileList(fileList)}
+            >
+              <Button icon={<UploadOutlined />}>Select Image</Button>
+            </Upload>
           </Form.Item>
         </Form>
       </Modal>

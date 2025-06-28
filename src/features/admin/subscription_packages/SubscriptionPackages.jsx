@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Form,
+  Image,
   Input,
   List,
   Modal,
@@ -12,8 +13,10 @@ import {
   Table,
   Tag,
   Typography,
+  Upload,
 } from "antd";
 import { CheckCircle, Eye, Edit } from "lucide-react";
+import { UploadOutlined } from "@ant-design/icons";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
 import apiRequest from "../../../lib/apiRequest";
@@ -30,6 +33,7 @@ const SubscriptionPackages = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [viewModalVisible, setViewModalVisible] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState(null);
+  const [fileList, setFileList] = useState([]);
   const [form] = Form.useForm();
   const [pagination, setPagination] = useState({
     total: 0,
@@ -48,12 +52,12 @@ const SubscriptionPackages = () => {
   const fetchPackages = async () => {
     setIsLoading(true);
     try {
-      const res = await apiRequest.get("/user/role-package-purchase");
-      if (res.data?.allPackages) {
-        setApiPackages(res.data.allPackages);
+      const res = await apiRequest.get("/admin/role-package");
+      if (res.data.data) {
+        setApiPackages(res.data.data);
         setPagination((prev) => ({
           ...prev,
-          total: res.data.allPackages.length, // Client-side pagination
+          total: res.data.data.length, // Client-side pagination
         }));
       }
     } catch (err) {
@@ -71,7 +75,21 @@ const SubscriptionPackages = () => {
       durationDays: pkg.durationDays,
       features: pkg.features?.join(", "),
       roleName: pkg.roleName,
+      status: pkg.status,
+      image: pkg.image,
     });
+    if (pkg.image) {
+      setFileList([
+        {
+          uid: "-1",
+          name: "existing-image.jpg",
+          status: "done",
+          url: pkg.image,
+        },
+      ]);
+    } else {
+      setFileList([]);
+    }
     setModalVisible(true);
   };
 
@@ -86,23 +104,36 @@ const SubscriptionPackages = () => {
       setIsUpdating(true);
 
       const values = form.getFieldsValue();
-      const payload = {
-        name: values.name,
-        price: parseFloat(values.price),
-        durationDays: parseInt(values.durationDays),
-        features: values.features.split(",").map((f) => f.trim()),
-        roleName: values.roleName,
-      };
 
-      const res = await apiRequest.put(
-        `/role-package/${selectedPackage.id}`,
-        payload
+      // Prepare FormData
+      const formData = new FormData();
+      formData.append("name", values.name);
+      formData.append("price", parseFloat(values.price));
+      formData.append("durationDays", parseInt(values.durationDays));
+      formData.append(
+        "features",
+        JSON.stringify(values.features.split(",").map((f) => f.trim()))
       );
-      if (res.data.data) {
+      formData.append("roleName", values.roleName);
+      formData.append("status", values.status);
+      formData.append("id", selectedPackage.id);
+
+      // Attach image if selected
+      if (fileList.length > 0) {
+        formData.append("image", fileList[0].originFileObj);
+      }
+
+      // Make API call
+      const res = await apiRequest.put(`/role-package`, formData);
+
+      console.log(res.data);
+
+      if (res.data?.data) {
         antdMessage.success("Package updated successfully");
         setModalVisible(false);
         setSelectedPackage(null);
         form.resetFields();
+        setFileList([]);
         fetchPackages();
       }
     } catch (err) {
@@ -117,11 +148,12 @@ const SubscriptionPackages = () => {
       title: "Image",
       dataIndex: "image",
       key: "image",
-      render: () => (
-        <img
-          src="https://via.placeholder.com/50"
+      render: (text) => (
+        <Image
+          preview
+          src={text || "https://via.placeholder.com/50"}
           alt="Package"
-          className="w-12 h-12 rounded object-cover"
+          className="w-12 !h-12 rounded object-cover"
         />
       ),
       width: 80,
@@ -305,11 +337,11 @@ const SubscriptionPackages = () => {
       <Modal
         title={`Update Package: ${selectedPackage?.name || ""}`}
         open={modalVisible}
-        onOk={handleModalOk}
+        onOk={() => handleModalOk(fileList)}
         onCancel={() => {
           setModalVisible(false);
-          setSelectedPackage(null);
           form.resetFields();
+          setFileList([]);
         }}
         okText="Update"
         cancelText="Cancel"
@@ -357,6 +389,31 @@ const SubscriptionPackages = () => {
           <Form.Item name="roleName" label="Role Name">
             <Input readOnly disabled />
           </Form.Item>
+
+          {/* Status field */}
+          <Form.Item
+            name="status"
+            label="Status"
+            rules={[{ required: true, message: "Please select a status" }]}
+          >
+            <Select placeholder="Select status">
+              <Option value="active">Active</Option>
+              <Option value="inactive">Inactive</Option>
+            </Select>
+          </Form.Item>
+
+          {/* Single Image Upload Field */}
+          <Form.Item name="image" label="Image">
+            <Upload
+              listType="picture"
+              maxCount={1}
+              beforeUpload={() => false}
+              fileList={fileList}
+              onChange={({ fileList }) => setFileList(fileList)}
+            >
+              <Button icon={<UploadOutlined />}>Select Image</Button>
+            </Upload>
+          </Form.Item>
         </Form>
       </Modal>
 
@@ -388,19 +445,23 @@ const SubscriptionPackages = () => {
           bodyStyle={{ flexGrow: 1 }}
         >
           <img
-            src="https://via.placeholder.com/150"
+            src={selectedPackage?.image}
             alt={selectedPackage?.name}
             className="w-full h-40 object-cover rounded mb-4"
           />
+
           <Title level={4} className="mb-1 text-indigo-700 capitalize">
             {selectedPackage?.name}
           </Title>
+
           <Text type="secondary" className="mb-3 font-medium">
             {selectedPackage?.durationDays} days access
           </Text>
+
           <Title level={2} className="mb-4 text-indigo-600">
-            ${selectedPackage?.price.toFixed(2)}
+            ${selectedPackage?.price?.toFixed(2)}
           </Title>
+
           <List
             size="small"
             dataSource={selectedPackage?.features}
@@ -415,15 +476,28 @@ const SubscriptionPackages = () => {
             )}
             className="mb-4"
           />
-          {selectedPackage?.roleName && (
-            <Tag
-              color="purple"
-              className="uppercase tracking-wider font-semibold mb-4"
-              style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
-            >
-              {selectedPackage?.roleName.replace(/_/g, " ")}
-            </Tag>
-          )}
+
+          <div className="flex gap-2 flex-wrap">
+            {selectedPackage?.roleName && (
+              <Tag
+                color="purple"
+                className="uppercase tracking-wider font-semibold mb-2"
+                style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
+              >
+                {selectedPackage?.roleName.replace(/_/g, " ")}
+              </Tag>
+            )}
+
+            {selectedPackage?.status && (
+              <Tag
+                color={selectedPackage.status === "active" ? "green" : "red"}
+                className="uppercase tracking-wider font-semibold mb-2"
+                style={{ borderRadius: 6, padding: "4px 10px", fontSize: 12 }}
+              >
+                {selectedPackage.status}
+              </Tag>
+            )}
+          </div>
         </Card>
       </Modal>
     </div>
