@@ -8,6 +8,8 @@ import Map from "../../components/map/Map";
 import { toast } from "react-hot-toast";
 import { Button, Modal, Form, Input } from "antd";
 import PropertyCard from "../../components/PropertyCard";
+import useSiteConfiguration from "../../shared/hooks/useSiteConfiguration";
+import useSocialNetwork from "../../shared/hooks/useSocialNetwork";
 const { TextArea } = Input;
 
 function SinglePageDetails() {
@@ -21,6 +23,8 @@ function SinglePageDetails() {
   const { currentUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState(0);
+  const { config } = useSiteConfiguration();
+  const { socialLinks } = useSocialNetwork();
 
   // Modal states
   const [isTourModalOpen, setIsTourModalOpen] = useState(false);
@@ -45,6 +49,23 @@ function SinglePageDetails() {
     phone: "",
     message: "I am interested in this property",
   });
+
+  useEffect(() => {
+    const trackPropertyView = async () => {
+      if (!post?.id || currentUser?.id) return;
+
+      try {
+        await apiRequest.post("/property/track-view", {
+          propertyId: post?.id,
+          userId: currentUser?.id || null,
+        });
+      } catch (error) {
+        console.error("Failed to track property view", error);
+      }
+    };
+
+    trackPropertyView();
+  }, [post?.id, currentUser?.id]);
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -422,9 +443,7 @@ function SinglePageDetails() {
                 </svg>
               </a>
               <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                  window.location.href
-                )}`}
+                href={socialLinks.facebookLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-white rounded-full p-2 shadow hover:bg-gray-100 transition-colors"
@@ -596,7 +615,7 @@ function SinglePageDetails() {
                       ${post.price?.toLocaleString()}
                     </div>
                     <div className="text-gray-500 text-sm mb-2">
-                      AksumBase Estimate
+                      {config?.name} Estimate
                     </div>
                     <div className="text-xs text-gray-400">
                       Confidence: High
@@ -854,7 +873,7 @@ function SinglePageDetails() {
                           {post.userName}
                         </div>
                         <div className="text-xs text-gray-500">
-                          AksumBase Agent
+                          {config?.name} Agent
                         </div>
                       </div>
                     </div>

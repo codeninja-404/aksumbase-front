@@ -1,6 +1,6 @@
 import React from "react";
 import { useState, useEffect, useContext } from "react";
-import { User, Bell, Lock, CreditCard, Mail } from "lucide-react";
+import { User, Bell, Lock, CreditCard, Mail, Contact } from "lucide-react";
 import { AuthContext } from "../../../context/AuthContext";
 import { toast } from "react-hot-toast";
 import { apiRequest } from "../../../lib/apiRequest";
@@ -23,6 +23,9 @@ import {
 } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import StripeConfig from "./StripeConfig";
+import ContactInfo from "./ContactInfo";
+import SiteConfiguration from "./SiteConfiguration";
+import SocialNetworkManagement from "./SocialNetworkManagement";
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -84,6 +87,9 @@ const Settings = () => {
     // { id: "preferences", name: "Preferences", icon: Globe },
     { id: "stripe", name: "Stripe Config", icon: CreditCard },
     { id: "email", name: "Email Config", icon: Mail },
+    { id: "contact_info", name: "Contact Info", icon: Contact },
+    { id: "site_config", name: "Site Configuration", icon: Contact },
+    { id: "social_net", name: "Social Network", icon: Contact },
   ];
 
   const fetchProfileData = async () => {
@@ -443,7 +449,7 @@ const Settings = () => {
   };
 
   return (
-    <div style={{ padding: "24px" }}>
+    <div className="sm:p-6 p-2">
       <Title level={2}>Settings</Title>
 
       <Tabs
@@ -877,6 +883,9 @@ const Settings = () => {
           )}
         </Card>
       )}
+      {activeTab === "contact_info" && <ContactInfo />}
+      {activeTab === "site_config" && <SiteConfiguration />}
+      {activeTab === "social_net" && <SocialNetworkManagement />}
     </div>
   );
 };

@@ -8,12 +8,14 @@ import {
 import SearchAgents from "./SearchAgents";
 import FindMyMatch from "./FindMyMatch";
 import OtherProfessionals from "./OtherProfessionals";
+import useSiteConfiguration from "../../shared/hooks/useSiteConfiguration";
 
 const { Title, Paragraph } = Typography;
 const { TabPane } = Tabs;
 
 const FindAgent = () => {
   const [selectedTab, setSelectedTab] = useState("search");
+  const { config } = useSiteConfiguration();
 
   return (
     <div className="min-h-screen container mx-auto px-4 sm:px-6 lg:px-8">
@@ -68,7 +70,7 @@ const FindAgent = () => {
               marginBottom: 24,
             }}
           >
-            Why Choose an AksumBase Agent?
+            Why Choose an {config?.name} Agent?
           </Title>
           <Row gutter={[12, 12]} justify="center">
             <Col xs={24} md={8}>

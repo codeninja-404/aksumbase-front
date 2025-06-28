@@ -43,6 +43,8 @@ import ProtectedRoute from "./ProtectedRoute";
 import UserContactData from "../features/admin/contact_user_management/UserContactData";
 import EstimateManagement from "../features/admin/estimateManagement/EstimateManagement";
 import AdminManagement from "../features/admin/admin-management/AdminManagement";
+import AboutUs from "../pages/about-us/AboutUs";
+import ReviewManagement from "../features/admin/user-review-management/ReviewManagement";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -316,6 +318,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/about-us",
+        element: (
+          <SuspenseWrapper>
+            <AboutUs />
+          </SuspenseWrapper>
+        ),
+      },
+      {
         path: "/faq",
         element: (
           <SuspenseWrapper>
@@ -503,6 +513,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <AdminManagement />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "user-reviews",
+        element: (
+          <SuspenseWrapper>
+            <ReviewManagement />
           </SuspenseWrapper>
         ),
       },
