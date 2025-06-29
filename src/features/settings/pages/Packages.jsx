@@ -641,7 +641,7 @@ const Packages = () => {
           </Col>
         )}
 
-        {/* Advertisement Packages Section */}
+        {/* Advertisement Packages Section
         <Col xs={24} style={{ marginTop: 32 }}>
           <Title
             level={2}
@@ -656,7 +656,7 @@ const Packages = () => {
               </Col>
             ))}
           </Row>
-        </Col>
+        </Col> */}
       </Row>
 
       {/* Purchase Modal */}
