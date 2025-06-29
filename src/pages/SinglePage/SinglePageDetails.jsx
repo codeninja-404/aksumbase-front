@@ -1586,7 +1586,7 @@ import {
   Statistic,
   Tag,
 } from "antd";
-import { UserCircleIcon } from "lucide-react";
+import { Box, Camera, UserCircleIcon } from "lucide-react";
 import {
   HeartOutlined,
   HeartFilled,
@@ -1959,7 +1959,7 @@ function SinglePageDetails() {
         <div className="relative ">
           <Slider images={propertyImages} />
           <div className="absolute top-4 left-4 flex gap-2 z-10">
-            <Button
+            {/* <Button
               shape="circle"
               icon={<ShareAltOutlined />}
               onClick={() =>
@@ -1980,24 +1980,26 @@ function SinglePageDetails() {
               target="_blank"
               rel="noopener noreferrer"
               title="Share on Facebook"
-            />
-            <Button shape="circle" title="3D Tour (Coming Soon)">
-              3D
-            </Button>
+            /> */}
             <Button
               shape="circle"
-              icon={<ShareAltOutlined />}
+              icon={<Box size={16} />}
+              title="3D Tour (Coming Soon)"
+            />
+            <Button
+              shape="circle"
+              icon={<Camera size={16} />}
               title="Video Tour (Coming Soon)"
             />
             <Button
               shape="circle"
               icon={<EnvironmentOutlined />}
-              onClick={() =>
-                window.scrollTo({
-                  top: document.body.scrollHeight,
-                  behavior: "smooth",
-                })
-              }
+              onClick={() => {
+                const mapSection = document.getElementById("map");
+                if (mapSection) {
+                  mapSection.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
               title="View Map"
             />
           </div>
@@ -2074,14 +2076,26 @@ function SinglePageDetails() {
                     </Col>
                   )}
                   <Col xs={24} sm={12}>
-                    <Space direction="vertical">
-                      <Text strong>Additional Features:</Text>
-                      <Text>Garage: {post.garage ? "Yes" : "No"}</Text>
-                      <Text>Basement: {post.basement ? "Yes" : "No"}</Text>
-                      <Text>Fireplace: {post.fireplace ? "Yes" : "No"}</Text>
-                      <Text>Pool: {post.pool ? "Yes" : "No"}</Text>
-                      <Text>Furnished: {post.furnished ? "Yes" : "No"}</Text>
-                    </Space>
+                    <Text strong>Additional Features:</Text>
+                    <Row gutter={16}>
+                      <Col span={12}>
+                        <Space direction="vertical">
+                          <Text>Garage: {post.garage ? "Yes" : "No"}</Text>
+                          <Text>Basement: {post.basement ? "Yes" : "No"}</Text>
+                          <Text>
+                            Fireplace: {post.fireplace ? "Yes" : "No"}
+                          </Text>
+                        </Space>
+                      </Col>
+                      <Col span={12}>
+                        <Space direction="vertical">
+                          <Text>Pool: {post.pool ? "Yes" : "No"}</Text>
+                          <Text>
+                            Furnished: {post.furnished ? "Yes" : "No"}
+                          </Text>
+                        </Space>
+                      </Col>
+                    </Row>
                   </Col>
                 </Row>
               </div>
@@ -2114,7 +2128,7 @@ function SinglePageDetails() {
                       renderItem={(item) => <List.Item>{item}</List.Item>}
                     />
                   </Col>
-                  <Col xs={24} sm={8}>
+                  {/* <Col xs={24} sm={8}>
                     <Text strong>Nearby Comps</Text>
                     <List
                       dataSource={[
@@ -2123,12 +2137,12 @@ function SinglePageDetails() {
                       ]}
                       renderItem={(item) => <List.Item>{item}</List.Item>}
                     />
-                  </Col>
+                  </Col> */}
                 </Row>
               </div>
 
               {/* Monthly Cost Breakdown */}
-              {post.type === "buy" && (
+              {/* {post.type === "buy" && (
                 <div className="p-6 border-b">
                   <Title level={4}>Monthly Cost Breakdown</Title>
                   <Row gutter={[16, 16]}>
@@ -2176,7 +2190,7 @@ function SinglePageDetails() {
                     Adjustable calculator coming soon.
                   </Text>
                 </div>
-              )}
+              )} */}
 
               {/* Description */}
               <div className="p-6 border-b">
@@ -2191,15 +2205,12 @@ function SinglePageDetails() {
               </div>
 
               {/* Location & Neighborhood */}
-              <div className="p-6 border-b">
+              <div className="p-6 border-b " id="map">
                 <Title level={4}>Location & Neighborhood</Title>
-                <div
-                  id="map"
-                  className="h-64 lg:h-80 rounded-lg overflow-hidden mb-4 bg-gray-200 z-0 relative"
-                >
+                <div className="h-64 lg:h-80 rounded-lg overflow-hidden mb-4 bg-gray-200 z-0 relative">
                   <Map items={[post]} />
                 </div>
-                <Row gutter={[16, 16]}>
+                {/* <Row gutter={[16, 16]}>
                   <Col xs={24} sm={8}>
                     <Card title="Nearby Listings">
                       <Text type="secondary">Coming soon</Text>
@@ -2215,7 +2226,7 @@ function SinglePageDetails() {
                       <Text type="secondary">Coming soon</Text>
                     </Card>
                   </Col>
-                </Row>
+                </Row> */}
               </div>
 
               {/* Schools */}
@@ -2227,16 +2238,16 @@ function SinglePageDetails() {
               </div>
 
               {/* Comparable Homes */}
-              <div className="p-6 border-b">
+              {/* <div className="p-6 border-b">
                 <Title level={4}>Comparable Homes</Title>
                 <Text type="secondary">Auto-generated comps coming soon.</Text>
-              </div>
+              </div> */}
 
               {/* Market Trends */}
-              <div className="p-6">
+              {/* <div className="p-6">
                 <Title level={4}>Market Trends</Title>
                 <Text type="secondary">Area market trends coming soon.</Text>
-              </div>
+              </div> */}
 
               {/* Relevant Properties */}
               <div className="p-6">

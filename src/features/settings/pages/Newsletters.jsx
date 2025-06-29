@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
 import apiRequest from "../../../lib/apiRequest";
-import { List, Typography, Button, message, Modal } from "antd";
+import { List, Typography, Button, message, Modal, Card } from "antd";
 
 const { Title, Paragraph } = Typography;
 
@@ -133,11 +133,7 @@ function Newsletters() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow">
-      <Title level={2} className="mb-8 text-center">
-        Your Newsletters
-      </Title>
-
+    <Card title="   Your Newsletters">
       <List
         itemLayout="vertical"
         size="large"
@@ -170,7 +166,7 @@ function Newsletters() {
           </List.Item>
         )}
       />
-    </div>
+    </Card>
   );
 }
 
