@@ -69,15 +69,15 @@ const Navbar = () => {
       {isAdmin && (
         <Menu.Item
           key="admin"
-          className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
+          className={`flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150 w-full ${
+            location.pathname === "/admin"
+              ? "!text-blue-600 font-semibold  !bg-[#8cb4d4]/10"
+              : ""
+          }`}
         >
           <Link
             to="/admin"
-            className={`flex items-center w-full ${
-              location.pathname === "/admin"
-                ? "!text-blue-600 font-semibold "
-                : ""
-            }`}
+            className={`flex items-center w-full `}
             onClick={() => setIsProfileOpen(false)}
           >
             <ChartBarIcon className="h-5 w-5 mr-2 text-[#1e498c]" />
@@ -88,15 +88,15 @@ const Navbar = () => {
       {!isAdmin && (
         <Menu.Item
           key="settings"
-          className="flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150"
+          className={`flex items-center px-4 py-2 text-sm text-[#2e261d] hover:bg-[#8cb4d4]/10 transition-colors duration-150 w-full ${
+            location.pathname === "/settings"
+              ? "!text-blue-600 font-semibold  !bg-[#8cb4d4]/10"
+              : ""
+          }`}
         >
           <Link
             to="/settings"
-            className={`flex items-center w-full ${
-              location.pathname === "/settings"
-                ? "!text-blue-600 font-semibold  !bg-[#8cb4d4]/10"
-                : ""
-            }`}
+            className={`flex items-center w-full `}
             onClick={() => setIsProfileOpen(false)}
           >
             <Cog6ToothIcon className="h-5 w-5 mr-2 text-[#1e498c]" />

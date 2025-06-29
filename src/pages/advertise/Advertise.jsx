@@ -257,7 +257,7 @@ const Advertise = () => {
         </Text>
       </div>
 
-      <div className="sm:p-8 p-4 max-w-[1400px] mx-auto bg-gray-50">
+      <div className="sm:p-8 p-4 max-w-[1400px] mx-auto ">
         <Row gutter={[16, 16]}>
           {/* Subscription Packages */}
           <Col xs={24} style={{ marginTop: 48 }}>
