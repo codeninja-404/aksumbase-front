@@ -57,6 +57,8 @@ import {
   CheckCircleOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
+import Newsletters from "./Newsletters";
+import { IoNewspaperOutline } from "react-icons/io5";
 
 const { Title, Text } = Typography;
 
@@ -609,6 +611,16 @@ const Settings = () => {
         </span>
       ),
       children: <Requests />,
+    },
+    {
+      key: "newsletter",
+      label: (
+        <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <IoNewspaperOutline size={18} />
+          Newsletter
+        </span>
+      ),
+      children: <Newsletters />,
     },
     {
       key: "statistics",
