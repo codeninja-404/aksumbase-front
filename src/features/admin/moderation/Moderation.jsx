@@ -1366,7 +1366,7 @@ const Moderation = () => {
   });
   const [addDrawerVisible, setAddDrawerVisible] = useState(false);
   const [editDrawerVisible, setEditDrawerVisible] = useState(false);
-  const [selectedPropertySlug, setSelectedPropertySlug] = useState(null);
+  const [selectedPropertyId, setSelectedPropertyId] = useState(null);
   const currentUser = { id: "user-123", username: "Moderator" };
 
   const filterOptions = {
@@ -1725,7 +1725,7 @@ const Moderation = () => {
 
   const closeEditDrawer = () => {
     setEditDrawerVisible(false);
-    setSelectedPropertySlug(null);
+    setSelectedPropertyId(null);
   };
 
   const renderFilters = () => (
@@ -1925,7 +1925,7 @@ const Moderation = () => {
             <Menu.Item
               key="edit"
               onClick={() => {
-                setSelectedPropertySlug(record.slug);
+                setSelectedPropertyId(record.id);
                 setEditDrawerVisible(true);
               }}
               className="flex items-center"
@@ -2130,9 +2130,9 @@ const Moderation = () => {
           },
         }}
       >
-        {selectedPropertySlug && (
+        {selectedPropertyId && (
           <EditProperty
-            slug={selectedPropertySlug}
+            proId={selectedPropertyId}
             onCloseDrawer={closeEditDrawer}
           />
         )}
