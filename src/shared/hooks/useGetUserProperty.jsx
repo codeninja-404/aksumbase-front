@@ -4,6 +4,7 @@ import apiRequest from "../../lib/apiRequest";
 
 function useGetUserProperty({
   statusFilter = "",
+  isSold = "",
   search = "",
   page = 1,
   limit = 10,
@@ -26,6 +27,7 @@ function useGetUserProperty({
           limit: limit.toString(),
           ...(statusFilter && { status: statusFilter }),
           ...(search && { search }),
+          ...(isSold && { isSold: isSold }),
         }).toString();
 
         const response = await apiRequest.get(`/user/property?${query}`);
@@ -40,6 +42,7 @@ function useGetUserProperty({
           slug: item.slug,
           price: item.price,
           status: item.status,
+          isSold: item.isSold,
           createdAt: item.createdAt,
           updatedAt: item.updatedAt,
         }));
@@ -55,7 +58,7 @@ function useGetUserProperty({
     };
 
     fetchProperties();
-  }, [statusFilter, search, page, limit]);
+  }, [statusFilter, search, page, limit, isSold]);
 
   return { properties, pagination, isLoading };
 }

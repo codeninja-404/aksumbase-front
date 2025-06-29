@@ -169,7 +169,7 @@ export const InputLocation = ({
   );
 };
 
-const EditProperty = ({ onCloseDrawer, slug }) => {
+const EditProperty = ({ onCloseDrawer, proId }) => {
   const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(0);
   const [description, setDescription] = useState("");
@@ -204,7 +204,7 @@ const EditProperty = ({ onCloseDrawer, slug }) => {
     const fetchProperty = async () => {
       try {
         setLoading(true);
-        const response = await apiRequest.get(`/property-details/${slug}`);
+        const response = await apiRequest.get(`/property-details-id/${proId}`);
         if (response.data && response.data.success) {
           const property = response.data.data.property;
           setPropertyId(property.id); // Store the property ID for update
@@ -283,13 +283,13 @@ const EditProperty = ({ onCloseDrawer, slug }) => {
       }
     };
 
-    if (slug) {
+    if (proId) {
       fetchProperty();
     } else {
-      setFetchError("Invalid property slug");
+      setFetchError("Invalid property proId");
       setLoading(false);
     }
-  }, [slug, form]);
+  }, [proId, form]);
 
   // Convert file to base64 - keeping original functionality
   const getBase64 = (file) =>

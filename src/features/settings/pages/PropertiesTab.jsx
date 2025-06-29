@@ -19,13 +19,14 @@ import AddProperty from "./AddProperty";
 import EditProperty from "./EditProperty";
 import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
 import apiRequest from "../../../lib/apiRequest";
+import SoldModal from "./SoldModal";
 
 const PropertiesTab = () => {
   const itemsPerPage = 5;
   const [addDrawerVisible, setAddDrawerVisible] = useState(false);
   const [editDrawerVisible, setEditDrawerVisible] = useState(false);
-  const [selectedPropertySlug, setSelectedPropertySlug] = useState(null);
-
+  const [selectedPropertyId, setSelectedPropertyId] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   // Active Properties
   const [activeSearch, setActiveSearch] = useState("");
   const [activePage, setActivePage] = useState(1);
@@ -36,7 +37,7 @@ const PropertiesTab = () => {
     isLoading: isActiveLoading,
     refetch: refetchActive,
   } = useGetUserProperty({
-    statusFilter: "active",
+    isSold: "false",
     search: activeSearch,
     page: activePage,
     limit: itemsPerPage,
@@ -52,12 +53,13 @@ const PropertiesTab = () => {
     isLoading: isSoldLoading,
     refetch: refetchSold,
   } = useGetUserProperty({
-    statusFilter: "sold",
+    isSold: "true",
     search: soldSearch,
     page: soldPage,
     limit: itemsPerPage,
   });
 
+  console.log(activeProperties);
   // Shared Columns for Active Listings
   const getColumns = () => [
     {
@@ -75,16 +77,28 @@ const PropertiesTab = () => {
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
-      title: "Status",
+      title: "Approval",
       dataIndex: "status",
       key: "status",
       width: 100,
       render: (status) => (
-        <Tag color={status === "approved" ? "green" : "red"}>
+        <Tag color={status === "approved" ? "green" : "orange"}>
           {status?.toUpperCase()}
         </Tag>
       ),
     },
+    {
+      title: "Sold",
+      dataIndex: "isSold",
+      key: "isSold",
+      width: 100,
+      render: (isSold) => (
+        <Tag color={isSold ? "blue" : "default"}>
+          {isSold ? "SOLD" : "AVAILABLE"}
+        </Tag>
+      ),
+    },
+
     {
       title: "Actions",
       key: "actions",
@@ -92,11 +106,21 @@ const PropertiesTab = () => {
       render: (_, record) => (
         <Space wrap>
           {/* <Button icon={<Rocket size={16} />}>Boost</Button> */}
-          <Button icon={<CheckCircle size={16} />}>Sold</Button>
+          <Button
+            icon={<CheckCircle size={16} />}
+            disabled={record.isSold || record.status === "pending"}
+            onClick={() => {
+              setSelectedPropertyId(record.id); // set the ID of the current property
+              setIsModalOpen(true); // open the modal
+            }}
+          >
+            Sold
+          </Button>
+
           <Button
             icon={<Edit size={16} />}
             onClick={() => {
-              setSelectedPropertySlug(record.slug);
+              setSelectedPropertyId(record.id);
               setEditDrawerVisible(true);
             }}
           />
@@ -167,8 +191,17 @@ const PropertiesTab = () => {
 
   const closeEditDrawer = () => {
     setEditDrawerVisible(false);
-    setSelectedPropertySlug(null);
+    setSelectedPropertyId(null);
   };
+  // const openSoldModal = (propertyId) => {
+  //   setSelectedPropertyId(propertyId);
+  //   setIsModalOpen(true);
+  // };
+
+  // const closeSoldModal = () => {
+  //   setIsModalOpen(false);
+  //   setSelectedPropertyId(null);
+  // };
 
   return (
     <>
@@ -294,13 +327,19 @@ const PropertiesTab = () => {
           },
         }}
       >
-        {selectedPropertySlug && (
+        {selectedPropertyId && (
           <EditProperty
-            slug={selectedPropertySlug}
+            proId={selectedPropertyId}
             onCloseDrawer={closeEditDrawer}
           />
         )}
       </Drawer>
+
+      <SoldModal
+        id={selectedPropertyId}
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </>
   );
 };
