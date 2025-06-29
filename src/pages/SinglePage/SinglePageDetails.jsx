@@ -2513,6 +2513,7 @@ function SinglePageDetails() {
                         <div className="flex gap-2 overflow-x-auto py-2">
                           {availableDays.map((day) => (
                             <Button
+                              className="!py-6"
                               key={day.date}
                               type={
                                 timeSlot.date === day.date
