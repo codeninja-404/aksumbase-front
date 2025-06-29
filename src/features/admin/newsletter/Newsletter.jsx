@@ -286,30 +286,29 @@
 
 // export default Newsletter;
 import React, { useState } from "react";
-import {
-  EnvelopeIcon,
-  UserGroupIcon,
-  ChartBarIcon,
-  BellIcon,
-} from "@heroicons/react/24/outline";
-import { Archive, Pencil, Plus, Trash } from "lucide-react";
-import { Card, Tabs, Table, Select, Space, Button } from "antd";
+import { Trash } from "lucide-react";
+import { Card, Table, Select, Space, Button, message, Modal } from "antd";
+import useNewsletters from "../../../hooks/useNewsletters";
+import CreateNewsletterModal from "./CreateNewsletterModal";
+import UpdateNewsletterModal from "./UpdateNewsletterModal";
+import apiRequest from "../../../lib/apiRequest";
 
-const { TabPane } = Tabs;
 const { Option } = Select;
 
 const Newsletter = () => {
-  const [activeTab, setActiveTab] = useState("builder");
+  const [filter, setFilters] = useState({
+    status: "All Status",
+    segment: "All Segments",
+    type: "All Types",
+    page: 1,
+    limit: 10,
+  });
 
-  const tabs = [
-    { id: "builder", name: "Newsletter Builder" },
-    { id: "segments", name: "User Segments" },
-    // { id: "analytics", name: "Campaign Analytics" },
-    // { id: "notifications", name: "System Notifications" },
-  ];
+  const { newsletters, pagination, loading, summary, refetch } =
+    useNewsletters(filter);
 
   const filters = {
-    status: ["All Status", "Draft", "Scheduled", "Sent", "Archived"],
+    status: ["All Status", "Draft", "Sent", "Archived"],
     type: [
       "All Types",
       "Weekly Listings",
@@ -317,33 +316,25 @@ const Newsletter = () => {
       "New Agents",
       "Promo Offers",
     ],
-    segment: ["All Segments", "Buyers", "Sellers", "Agents", "Landlords"],
+    segment: [
+      "All Segments",
+      "homeowner_landlord",
+      "agent_broker",
+      "property_manager",
+      "user",
+    ],
   };
 
-  const sampleNewsletters = [
-    {
-      id: 1,
-      title: "Weekly Property Digest",
-      type: "Weekly Listings",
-      segment: "Buyers",
-      status: "Scheduled",
-      date: "2024-04-15",
-      recipients: 1250,
-      openRate: "45%",
-      clickRate: "12%",
-    },
-    {
-      id: 2,
-      title: "Market Trends Report",
-      type: "Market Trends",
-      segment: "Agents",
-      status: "Draft",
-      date: "2024-04-16",
-      recipients: 0,
-      openRate: "0%",
-      clickRate: "0%",
-    },
-  ];
+  const displaySegment = (segment) =>
+    segment.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+      page: 1, // reset page on filter change
+    }));
+  };
 
   const columns = [
     {
@@ -367,63 +358,110 @@ const Newsletter = () => {
       dataIndex: "segment",
       key: "segment",
       render: (segment) => (
-        <span className="text-sm text-[#416577]/60">{segment}</span>
+        <span className="text-sm text-[#416577]/60">
+          {displaySegment(segment)}
+        </span>
       ),
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      render: (status) => (
-        <span
-          className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-            status === "Scheduled"
-              ? "bg-green-100 text-[#1677ff]"
-              : status === "Draft"
-              ? "bg-yellow-100 text-yellow-800"
-              : "bg-gray-100 text-[#416577]/60"
-          }`}
-        >
-          {status}
-        </span>
-      ),
+      render: (status) => {
+        const statusValue = status?.toLowerCase();
+
+        let colorClass = "bg-gray-100 text-[#416577]/60";
+        let label = status;
+
+        if (statusValue === "sent") {
+          colorClass = "bg-green-100 text-[#1677ff]";
+          label = "Sent";
+        } else if (statusValue === "draft") {
+          colorClass = "bg-yellow-100 text-yellow-800";
+          label = "Draft";
+        } else if (statusValue === "archived") {
+          colorClass = "bg-gray-300 text-gray-700";
+          label = "Archived";
+        }
+
+        return (
+          <span
+            className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${colorClass}`}
+          >
+            {label}
+          </span>
+        );
+      },
     },
     {
       title: "Date",
       dataIndex: "date",
       key: "date",
       render: (date) => (
-        <span className="text-sm text-[#416577]/60">{date}</span>
+        <span className="text-sm text-[#416577]/60">
+          {new Date(date).toLocaleDateString()}
+        </span>
       ),
     },
     {
       title: "Performance",
-      dataIndex: "",
       key: "performance",
-      render: (_, record) => (
-        <div className="text-sm text-[#416577]/60">
-          <div>Recipients: {record.recipients}</div>
-          <div>Open Rate: {record.openRate}</div>
-          <div>Click Rate: {record.clickRate}</div>
-        </div>
-      ),
+      render: (_, record) => {
+        const recipients = record.recipients || 0;
+
+        const openRate =
+          recipients > 0 ? ((record.openRate || 0) / recipients) * 100 : 0;
+
+        const clickRate =
+          recipients > 0 ? ((record.clickRate || 0) / recipients) * 100 : 0;
+
+        return (
+          <div className="text-sm text-[#416577]/60">
+            <div>Recipients: {recipients}</div>
+            <div>Open Rate: {openRate}%</div>
+            <div>Click Rate: {clickRate}%</div>
+          </div>
+        );
+      },
     },
     {
       title: "Actions",
       key: "actions",
-      render: () => (
-        <Space>
-          <Button type="link" size="small" className="text-[#416577]">
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button type="link" size="small" className="text-red-600">
-            <Trash className="h-4 w-4" />
-          </Button>
-          <Button type="link" size="small" className="text-[#416577]/60">
-            <Archive className="h-4 w-4" />
-          </Button>
-        </Space>
-      ),
+      render: (_, record) => {
+        const handleDelete = () => {
+          Modal.confirm({
+            title: "Are you sure you want to delete this newsletter?",
+            content: `Title: ${record.title}`,
+            okText: "Yes, Delete",
+            okType: "danger",
+            cancelText: "Cancel",
+            onOk: async () => {
+              try {
+                await apiRequest.delete(`/admin/newsletters/${record.id}`);
+                message.success("Newsletter deleted successfully");
+                refetch();
+              } catch (error) {
+                console.error(error);
+                message.error("Failed to delete newsletter");
+              }
+            },
+          });
+        };
+
+        return (
+          <Space>
+            <UpdateNewsletterModal onUpdated={refetch} newsletter={record} />
+            <Button
+              type="link"
+              size="small"
+              className="!text-red-600"
+              onClick={handleDelete}
+            >
+              <Trash className="h-4 w-4" />
+            </Button>
+          </Space>
+        );
+      },
     },
   ];
 
@@ -433,34 +471,9 @@ const Newsletter = () => {
       <Card className="shadow-sm">
         <div className="px-3 py-3">
           <h3 className="text-base font-medium text-[#416577]">
-            Newsletter & Communications
+            Newsletter Management
           </h3>
         </div>
-      </Card>
-
-      {/* Tabs */}
-      <Card
-        bordered={false}
-        className="shadow-sm"
-        style={{ borderBottom: "2px solid #41657733" }}
-      >
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          tabBarStyle={{
-            marginBottom: "-2px",
-            borderBottom: "none",
-          }}
-        >
-          {tabs.map((tab) => (
-            <TabPane
-              tab={
-                <span className="flex items-center text-sm">{tab.name}</span>
-              }
-              key={tab.id}
-            />
-          ))}
-        </Tabs>
       </Card>
 
       {/* Filters */}
@@ -472,13 +485,20 @@ const Newsletter = () => {
                 {key.charAt(0).toUpperCase() + key.slice(1)}
               </label>
               <Select
-                defaultValue={options[0]}
+                value={filter[key]}
                 size="small"
                 style={{ width: "100%", borderColor: "#41657733" }}
+                onChange={(val) => handleFilterChange(key, val)}
               >
                 {options.map((option) => (
                   <Option key={option} value={option}>
-                    {option}
+                    {option === "All Segments" ||
+                    option === "All Status" ||
+                    option === "All Types"
+                      ? option
+                      : key === "segment"
+                      ? displaySegment(option)
+                      : option}
                   </Option>
                 ))}
               </Select>
@@ -486,38 +506,30 @@ const Newsletter = () => {
           ))}
           <div>
             <label className="block text-sm font-medium text-[#416577] mb-1">
-               
+              &nbsp;
             </label>
-            <Button
-              type="primary"
-              size="small"
-              icon={<Plus className="h-3 w-3" />}
-            >
-              Create New Newsletter
-            </Button>
+            <CreateNewsletterModal refetch={refetch} />
           </div>
         </div>
       </Card>
 
-      {/* Content Area */}
+      {/* Table */}
       <Card className="shadow-sm">
-        <div className="px-3 py-3">
-          <h3 className="text-base font-medium text-[#416577]">
-            {activeTab === "builder" && "Newsletter Builder"}
-            {activeTab === "segments" && "User Segments"}
-            {activeTab === "analytics" && "Campaign Analytics"}
-            {activeTab === "notifications" && "System Notifications"}
-          </h3>
-        </div>
         <Table
           columns={columns}
-          dataSource={sampleNewsletters}
+          dataSource={newsletters}
           rowKey="id"
-          pagination={false}
+          pagination={{
+            current: filter.page,
+            pageSize: filter.limit,
+            total: pagination?.total,
+            onChange: (page, pageSize) =>
+              setFilters((prev) => ({ ...prev, page, limit: pageSize })),
+          }}
+          loading={loading}
           size="small"
           bordered
           className="border-[#416577]/20"
-          headerStyle={{ backgroundColor: "#4165770d" }}
           scroll={{ x: "max-content" }}
         />
       </Card>
@@ -536,9 +548,8 @@ const Newsletter = () => {
                 Total Recipients
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                12,500
+                {summary?.totalRecipients?.toLocaleString() ?? 0}
               </div>
-              <div className="text-sm text-[#1677ff]">+15% from last month</div>
             </div>
           </Card>
           <Card className="shadow-sm">
@@ -547,9 +558,8 @@ const Newsletter = () => {
                 Average Open Rate
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                45%
+                {summary?.averageOpenRate ?? 0}%
               </div>
-              <div className="text-sm text-[#1677ff]">+5% from last month</div>
             </div>
           </Card>
           <Card className="shadow-sm">
@@ -558,9 +568,8 @@ const Newsletter = () => {
                 Average Click Rate
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                12%
+                {summary?.averageClickRate ?? 0}%
               </div>
-              <div className="text-sm text-red-600">-2% from last month</div>
             </div>
           </Card>
           <Card className="shadow-sm">
@@ -569,10 +578,7 @@ const Newsletter = () => {
                 Unsubscribe Rate
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                0.8%
-              </div>
-              <div className="text-sm text-[#1677ff]">
-                -0.2% from last month
+                {summary?.averageUnsubscribeRate ?? 0}%
               </div>
             </div>
           </Card>
