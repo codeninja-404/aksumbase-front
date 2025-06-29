@@ -548,7 +548,7 @@ const Newsletter = () => {
                 Total Recipients
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                {summary?.totalRecipients?.toLocaleString() ?? 0}
+                {summary?.totalRecipients?.toFixed(2)?.toLocaleString() ?? 0}
               </div>
             </div>
           </Card>
@@ -558,7 +558,7 @@ const Newsletter = () => {
                 Average Open Rate
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                {summary?.averageOpenRate ?? 0}%
+                {summary?.averageOpenRate?.toFixed(2) ?? 0}%
               </div>
             </div>
           </Card>
@@ -568,7 +568,7 @@ const Newsletter = () => {
                 Average Click Rate
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                {summary?.averageClickRate ?? 0}%
+                {summary?.averageClickRate?.toFixed(2) ?? 0}%
               </div>
             </div>
           </Card>
@@ -578,7 +578,7 @@ const Newsletter = () => {
                 Unsubscribe Rate
               </div>
               <div className="mt-1 text-2xl font-semibold text-[#416577]">
-                {summary?.averageUnsubscribeRate ?? 0}%
+                {summary?.averageUnsubscribeRate?.toFixed(2) ?? 0}%
               </div>
             </div>
           </Card>
