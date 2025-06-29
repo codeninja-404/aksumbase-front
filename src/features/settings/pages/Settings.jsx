@@ -83,29 +83,6 @@ const Settings = () => {
   const itemsPerPage = 5;
 
   // Static statistics
-  const statistics = {
-    sellCounts: { totalSold: 5, activeListings: 5, boostedProperties: 0 },
-    financial: {
-      totalRevenue: 2500000,
-      averageSalePrice: 500000,
-      pendingPayments: 150000,
-    },
-    sellDetails: [
-      {
-        id: "s1",
-        title: "Suburban House",
-        salePrice: 600000,
-        date: "2025-05-15",
-      },
-      { id: "s2", title: "City Loft", salePrice: 400000, date: "2025-04-20" },
-      {
-        id: "s3",
-        title: "Lake Cottage",
-        salePrice: 350000,
-        date: "2025-03-10",
-      },
-    ],
-  };
 
   const handleTwoFactorEnabled = async (checked) => {
     setIsLoadingTwoFac(true);
@@ -489,15 +466,29 @@ const Settings = () => {
                   key: "title",
                 },
                 {
-                  title: "Sale Price",
-                  dataIndex: "salePrice",
-                  key: "salePrice",
+                  title: "Listing Price",
+                  dataIndex: "price",
+                  key: "price",
                   render: (price) => `$${price?.toLocaleString() || "-"}`,
                 },
                 {
-                  title: "Date",
-                  dataIndex: "date",
-                  key: "date",
+                  title: "Sale Price",
+                  dataIndex: "soldPrice",
+                  key: "soldPrice",
+                  render: (soldPrice) =>
+                    `$${soldPrice?.toLocaleString() || "-"}`,
+                },
+                {
+                  title: "Sold Date",
+                  dataIndex: "soldAt",
+                  key: "soldAt",
+                  render: (soldAt) =>
+                    soldAt
+                      ? new Date(soldAt).toLocaleString("en-US", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })
+                      : "-",
                 },
               ]}
               dataSource={data?.recentSales || []}
