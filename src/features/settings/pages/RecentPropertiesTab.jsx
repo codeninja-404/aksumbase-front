@@ -42,8 +42,7 @@ function RecentPropertiesTab() {
   }
 
   return (
-    <div className="">
-      <Title level={4}>Recently Viewed Properties</Title>
+    <Card title="Recently Viewed Properties">
       <div className="relative">
         <Carousel
           dots={false}
@@ -87,7 +86,7 @@ function RecentPropertiesTab() {
           className="absolute right-[-8px] top-1/2 transform -translate-y-1/2 z-10"
         />
       </div>
-    </div>
+    </Card>
   );
 }
 

@@ -169,16 +169,30 @@ const Packages = () => {
     },
   ];
 
+  // const openRenewPurchaseModal = (pkg) => {
+  //   if (!currentUser || !currentUser.id) {
+  //     antdMessage.error("Please log in to make a purchase.");
+  //     navigate("/login");
+  //     return;
+  //   }
+  //   setSelectedPackage(pkg);
+  //   setModalRenewVisible(true);
+  // };
+
   const openRenewPurchaseModal = (pkg) => {
     if (!currentUser || !currentUser.id) {
       antdMessage.error("Please log in to make a purchase.");
       navigate("/login");
       return;
     }
-    setSelectedPackage(pkg);
+    // Ensure the selectedPackage has the correct rolePackageId and price
+    setSelectedPackage({
+      id: pkg.rolePackageId, // Use rolePackageId from userPurchase
+      name: pkg.rolePackage?.name || "Unknown Package",
+      price: pkg.rolePackage?.price || 0, // Use price from rolePackage
+    });
     setModalRenewVisible(true);
   };
-
   const handleRenewModalOk = async () => {
     setIsPurchasing(true);
     try {
@@ -642,7 +656,7 @@ const Packages = () => {
         )}
 
         {/* Advertisement Packages Section */}
-        <Col xs={24} style={{ marginTop: 32 }}>
+        {/* <Col xs={24} style={{ marginTop: 32 }}>
           <Title
             level={2}
             style={{ textAlign: "center", color: "#2C3E50", marginBottom: 32 }}
@@ -656,7 +670,7 @@ const Packages = () => {
               </Col>
             ))}
           </Row>
-        </Col>
+        </Col> */}
       </Row>
 
       {/* Purchase Modal */}
@@ -696,7 +710,7 @@ const Packages = () => {
       </Modal>
 
       {/* Renew Purchase Modal */}
-      <Modal
+      {/* <Modal
         title={`Renew ${selectedPackage?.name || ""}`}
         open={modalRenewVisible}
         onOk={handleRenewModalOk}
@@ -722,6 +736,40 @@ const Packages = () => {
           <Paragraph style={{ fontSize: 16, color: "#2C3E50" }}>
             Confirm your renew purchase of{" "}
             <strong>{selectedPackage?.name}</strong> for{" "}
+            <strong>${selectedPackage?.price?.toFixed(2)}</strong>.
+          </Paragraph>
+          <Paragraph style={{ fontSize: 13, color: "#7F8C8D" }}>
+            You'll be redirected to our secure payment processor to complete the
+            transaction.
+          </Paragraph>
+        </div>
+      </Modal> */}
+
+      <Modal
+        title={`Renew ${selectedPackage?.name || ""}`}
+        open={modalRenewVisible}
+        onOk={handleRenewModalOk}
+        onCancel={() => {
+          setModalRenewVisible(false);
+          form.resetFields();
+          setSelectedPackage(null);
+        }}
+        okText="Proceed to Payment"
+        cancelText="Cancel"
+        confirmLoading={isPurchasing}
+        okButtonProps={{
+          style: {
+            borderRadius: 6,
+            backgroundColor: "#005EFF",
+            borderColor: "#005EFF",
+            color: "#FFFFFF",
+          },
+        }}
+        cancelButtonProps={{ style: { borderRadius: 6 } }}
+      >
+        <div style={{ marginBottom: 20 }}>
+          <Paragraph style={{ fontSize: 16, color: "#2C3E50" }}>
+            Confirm your renewal of <strong>{selectedPackage?.name}</strong> for{" "}
             <strong>${selectedPackage?.price?.toFixed(2)}</strong>.
           </Paragraph>
           <Paragraph style={{ fontSize: 13, color: "#7F8C8D" }}>

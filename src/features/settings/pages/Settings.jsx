@@ -377,8 +377,163 @@ const Settings = () => {
     );
   };
 
+  // const renderStatisticsTab = () => {
+  //   const { data, loading, error, refetch } = useUserStatistics();
+
+  //   if (loading) {
+  //     return (
+  //       <Row gutter={[24, 24]}>
+  //         <Col xs={24}>
+  //           <Card>
+  //             <div className="space-y-4">
+  //               <div className="h-6 w-32 bg-gray-200 rounded animate-pulse"></div>
+  //               <div className="h-6 w-40 bg-gray-200 rounded animate-pulse"></div>
+  //               <div className="h-6 w-24 bg-gray-200 rounded animate-pulse"></div>
+  //             </div>
+  //           </Card>
+  //         </Col>
+  //       </Row>
+  //     );
+  //   }
+
+  //   if (error) {
+  //     return <p className="text-red-500">Failed to load statistics.</p>;
+  //   }
+
+  //   return (
+  //     <Row gutter={[24, 24]}>
+  //       <Col xs={24}>
+  //         <Card
+  //           title="Sale Counts"
+  //           style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+  //         >
+  //           <Row gutter={[16, 16]}>
+  //             <Col xs={24} sm={8}>
+  //               <Statistic
+  //                 title="Pending listings"
+  //                 value={data?.pendingCount || 0}
+  //                 valueStyle={{ color: "#722ed1" }}
+  //                 prefix={<ClockCircleOutlined />}
+  //               />
+  //             </Col>
+  //             <Col xs={24} sm={8}>
+  //               <Statistic
+  //                 title="Total Sold"
+  //                 value={data?.soldCount || 0}
+  //                 valueStyle={{ color: "#52c41a" }}
+  //                 prefix={<CheckCircleOutlined />}
+  //               />
+  //             </Col>
+  //             <Col xs={24} sm={8}>
+  //               <Statistic
+  //                 title="Active Listings"
+  //                 value={data?.activeCount || 0}
+  //                 valueStyle={{ color: "#1890ff" }}
+  //                 prefix={<HomeOutlined />}
+  //               />
+  //             </Col>
+  //           </Row>
+  //         </Card>
+  //       </Col>
+
+  //       <Col xs={24}>
+  //         <Card
+  //           title="Financial Statistics"
+  //           style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+  //         >
+  //           <Row gutter={[16, 16]}>
+  //             <Col xs={24} sm={8}>
+  //               <Statistic
+  //                 title="Total Revenue"
+  //                 value={data?.totalRevenue || 0}
+  //                 precision={0}
+  //                 valueStyle={{ color: "#52c41a" }}
+  //                 prefix="$"
+  //               />
+  //             </Col>
+  //           </Row>
+  //         </Card>
+  //       </Col>
+
+  //       <Col xs={24}>
+  //         <Card
+  //           title="Recent Sales"
+  //           style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+  //         >
+  //           <Table
+  //             columns={[
+  //               {
+  //                 title: "Property",
+  //                 dataIndex: "title",
+  //                 key: "title",
+  //               },
+  //               {
+  //                 title: "Listing Price",
+  //                 dataIndex: "price",
+  //                 key: "price",
+  //                 render: (price) => `$${price?.toLocaleString() || "-"}`,
+  //               },
+  //               {
+  //                 title: "Sale Price",
+  //                 dataIndex: "soldPrice",
+  //                 key: "soldPrice",
+  //                 render: (soldPrice) =>
+  //                   `$${soldPrice?.toLocaleString() || "-"}`,
+  //               },
+  //               {
+  //                 title: "Sold Date",
+  //                 dataIndex: "soldAt",
+  //                 key: "soldAt",
+  //                 render: (soldAt) =>
+  //                   soldAt
+  //                     ? new Date(soldAt).toLocaleString("en-US", {
+  //                         dateStyle: "medium",
+  //                         timeStyle: "short",
+  //                       })
+  //                     : "-",
+  //               },
+  //             ]}
+  //             dataSource={data?.recentSales || []}
+  //             rowKey="id"
+  //             pagination={false}
+  //             scroll={{ x: 600 }}
+  //           />
+  //         </Card>
+  //       </Col>
+  //     </Row>
+  //   );
+  // };
   const renderStatisticsTab = () => {
     const { data, loading, error, refetch } = useUserStatistics();
+
+    // Static rental data (for now, mirroring PropertiesTab)
+    const rentedProperties = [
+      {
+        id: "rented1",
+        title: "Downtown Apartment",
+        rentPrice: 1500,
+        rentedAt: "2025-05-15T00:00:00Z",
+      },
+      {
+        id: "rented2",
+        title: "Suburban House",
+        rentPrice: 2500,
+        rentedAt: "2025-04-20T00:00:00Z",
+      },
+      {
+        id: "rented3",
+        title: "City Loft",
+        rentPrice: 1800,
+        rentedAt: "2025-03-10T00:00:00Z",
+      },
+    ];
+
+    // Calculate Total Rented and Rental Revenue from static data
+    const totalRented = rentedProperties.length;
+    const rentalRevenue = rentedProperties.reduce(
+      (sum, property) => sum + property.rentPrice,
+      0
+    );
 
     if (loading) {
       return (
@@ -404,19 +559,19 @@ const Settings = () => {
       <Row gutter={[24, 24]}>
         <Col xs={24}>
           <Card
-            title="Sale Counts"
+            title="Property Statistics"
             style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
           >
             <Row gutter={[16, 16]}>
-              <Col xs={24} sm={8}>
+              <Col xs={24} sm={6}>
                 <Statistic
-                  title="Pending listings"
+                  title="Pending Listings"
                   value={data?.pendingCount || 0}
                   valueStyle={{ color: "#722ed1" }}
                   prefix={<ClockCircleOutlined />}
                 />
               </Col>
-              <Col xs={24} sm={8}>
+              <Col xs={24} sm={6}>
                 <Statistic
                   title="Total Sold"
                   value={data?.soldCount || 0}
@@ -424,11 +579,19 @@ const Settings = () => {
                   prefix={<CheckCircleOutlined />}
                 />
               </Col>
-              <Col xs={24} sm={8}>
+              <Col xs={24} sm={6}>
                 <Statistic
                   title="Active Listings"
                   value={data?.activeCount || 0}
                   valueStyle={{ color: "#1890ff" }}
+                  prefix={<HomeOutlined />}
+                />
+              </Col>
+              <Col xs={24} sm={6}>
+                <Statistic
+                  title="Total Rented"
+                  value={totalRented}
+                  valueStyle={{ color: "#fa8c16" }}
                   prefix={<HomeOutlined />}
                 />
               </Col>
@@ -442,12 +605,21 @@ const Settings = () => {
             style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
           >
             <Row gutter={[16, 16]}>
-              <Col xs={24} sm={8}>
+              <Col xs={24} sm={12}>
                 <Statistic
-                  title="Total Revenue"
+                  title="Total Revenue (Sales)"
                   value={data?.totalRevenue || 0}
                   precision={0}
                   valueStyle={{ color: "#52c41a" }}
+                  prefix="$"
+                />
+              </Col>
+              <Col xs={24} sm={12}>
+                <Statistic
+                  title="Total Revenue (Rentals)"
+                  value={rentalRevenue}
+                  precision={0}
+                  valueStyle={{ color: "#fa8c16" }}
                   prefix="$"
                 />
               </Col>
@@ -500,10 +672,49 @@ const Settings = () => {
             />
           </Card>
         </Col>
+
+        <Col xs={24}>
+          <Card
+            title="Recent Rentals"
+            style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
+          >
+            <Table
+              columns={[
+                {
+                  title: "Property",
+                  dataIndex: "title",
+                  key: "title",
+                },
+                {
+                  title: "Rent Price",
+                  dataIndex: "rentPrice",
+                  key: "rentPrice",
+                  render: (rentPrice) =>
+                    `$${rentPrice?.toLocaleString() || "-"}`,
+                },
+                {
+                  title: "Rented Date",
+                  dataIndex: "rentedAt",
+                  key: "rentedAt",
+                  render: (rentedAt) =>
+                    rentedAt
+                      ? new Date(rentedAt).toLocaleString("en-US", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })
+                      : "-",
+                },
+              ]}
+              dataSource={rentedProperties}
+              rowKey="id"
+              pagination={false}
+              scroll={{ x: 600 }}
+            />
+          </Card>
+        </Col>
       </Row>
     );
   };
-
   const tabItems = [
     {
       key: "profile",

@@ -327,7 +327,9 @@ const Settings = () => {
       toast.success("Billing information updated successfully");
       billingForm.resetFields();
     } catch (error) {
-      toast.error(error.message || "Failed to update billing information");
+      toast.error(
+        error.response.data.message || "Failed to update billing information"
+      );
       console.error("Billing update error:", error);
     } finally {
       setIsLoading(false);
@@ -347,7 +349,10 @@ const Settings = () => {
       await updateUser({ notifications: notificationData });
       toast.success("Notification preferences updated successfully");
     } catch (error) {
-      toast.error(error.message || "Failed to update notification preferences");
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to update notification preferences"
+      );
       console.error("Notification update error:", error);
     } finally {
       setIsLoading(false);

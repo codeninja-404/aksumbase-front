@@ -401,8 +401,10 @@ const AdminManagement = () => {
                 setLoading(false);
               }
             } catch (err) {
-              console.error(err);
-              message.error("Failed to create admin");
+              console.log(err.response.data.message);
+              message.error(
+                err.response.data.message || "Failed to create admin"
+              );
               setLoading(false);
             }
           }}
