@@ -418,8 +418,8 @@ const Newsletter = () => {
         return (
           <div className="text-sm text-[#416577]/60">
             <div>Recipients: {recipients}</div>
-            <div>Open Rate: {openRate}%</div>
-            <div>Click Rate: {clickRate}%</div>
+            <div>Open Rate: {openRate.toFixed(2)}%</div>
+            <div>Click Rate: {clickRate.toFixed(2)}%</div>
           </div>
         );
       },
