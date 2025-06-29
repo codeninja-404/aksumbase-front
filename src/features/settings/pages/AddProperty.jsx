@@ -1127,8 +1127,8 @@ const AddProperty = ({ onCloseDrawer }) => {
                 display: "block",
               }}
             >
-              Upload high-quality images of your property. You can upload
-              multiple images (max 10).
+              Upload high-quality images of your property. You can upload up to
+              10 images in JPG, JPEG, PNG, or SVG format.
             </Text>
 
             <Alert
