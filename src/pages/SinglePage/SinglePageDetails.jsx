@@ -2191,7 +2191,10 @@ function SinglePageDetails() {
               {/* Location & Neighborhood */}
               <div className="p-6 border-b">
                 <Title level={4}>Location & Neighborhood</Title>
-                <div className="h-80 rounded-lg overflow-hidden mb-4">
+                <div
+                  id="map"
+                  className="h-64 lg:h-80 rounded-lg overflow-hidden mb-4 bg-gray-200 z-0 relative"
+                >
                   <Map items={[post]} />
                 </div>
                 <Row gutter={[16, 16]}>
