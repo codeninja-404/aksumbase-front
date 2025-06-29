@@ -1636,6 +1636,8 @@ function SinglePageDetails() {
     phone: "",
     message: "I am interested in this property",
   });
+  const formatLabel = (str) =>
+    str.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   useEffect(() => {
     const trackPropertyView = async () => {
@@ -2300,10 +2302,9 @@ function SinglePageDetails() {
                       {post.user?.username || "Property Agent"}
                     </Text>
                     <br />
+
                     <Text type="secondary">
-                      {post.type === "buy"
-                        ? `${config?.name || "AksumBase"} Agent`
-                        : "Property Manager"}
+                      {formatLabel(post.listingType)}
                     </Text>
                   </div>
                 </Space>
