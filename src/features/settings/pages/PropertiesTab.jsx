@@ -369,6 +369,7 @@ import EditProperty from "./EditProperty";
 import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
 import apiRequest from "../../../lib/apiRequest";
 import SoldModal from "./SoldModal";
+import RentedModal from "./RentedModal";
 
 const { TabPane } = Tabs;
 
@@ -378,6 +379,7 @@ const PropertiesTab = () => {
   const [editDrawerVisible, setEditDrawerVisible] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen2, setIsModalOpen2] = useState(false);
 
   // Active Properties
   const [activeSearch, setActiveSearch] = useState("");
@@ -390,6 +392,7 @@ const PropertiesTab = () => {
     refetch: refetchActive,
   } = useGetUserProperty({
     isSold: "false",
+    isRent: "false",
     search: activeSearch,
     page: activePage,
     limit: itemsPerPage,
@@ -397,6 +400,7 @@ const PropertiesTab = () => {
 
   // Sold Properties
   const [soldSearch, setSoldSearch] = useState("");
+  const [rentedSearch, setRentedSearch] = useState("");
   const [soldPage, setSoldPage] = useState(1);
 
   const {
@@ -411,28 +415,24 @@ const PropertiesTab = () => {
     limit: itemsPerPage,
   });
 
-  // Static Rented Properties
-  const rentedProperties = [
-    {
-      id: "rented1",
-      name: "Downtown Apartment",
-      price: 1500,
-      rentedDate: "2025-05-15T00:00:00Z",
-    },
-    {
-      id: "rented2",
-      name: "Suburban House",
-      price: 2500,
-      rentedDate: "2025-04-20T00:00:00Z",
-    },
-  ];
+  const {
+    properties: rentedProperties,
+    pagination: rentedPagination,
+    isLoading: isRentedLoading,
+    refetch: refetchRented,
+  } = useGetUserProperty({
+    isRent: "true",
+    search: rentedSearch,
+    page: soldPage,
+    limit: itemsPerPage,
+  });
 
   // Shared Columns for Active Listings
   const getActiveColumns = () => [
     {
       title: "Title",
-      dataIndex: "name",
-      key: "name",
+      dataIndex: "title",
+      key: "title",
       width: 200,
       ellipsis: true,
     },
@@ -471,16 +471,32 @@ const PropertiesTab = () => {
       width: 200,
       render: (_, record) => (
         <Space wrap>
-          <Button
-            icon={<CheckCircle size={16} />}
-            disabled={record.isSold || record.status === "pending"}
-            onClick={() => {
-              setSelectedPropertyId(record.id);
-              setIsModalOpen(true);
-            }}
-          >
-            Sold
-          </Button>
+          {record.type === "buy" && (
+            <Button
+              icon={<CheckCircle size={16} />}
+              disabled={record.isSold || record.status === "pending"}
+              onClick={() => {
+                setSelectedPropertyId(record.id);
+                setIsModalOpen(true);
+              }}
+            >
+              Sold
+            </Button>
+          )}
+
+          {record.type === "rent" && (
+            <Button
+              icon={<CheckCircle size={16} />}
+              disabled={record.isSold || record.status === "pending"}
+              onClick={() => {
+                setSelectedPropertyId(record.id);
+                setIsModalOpen2(true);
+              }}
+            >
+              Rented
+            </Button>
+          )}
+
           <Button
             icon={<Edit size={16} />}
             onClick={() => {
@@ -488,6 +504,7 @@ const PropertiesTab = () => {
               setEditDrawerVisible(true);
             }}
           />
+
           <Button>
             <Popconfirm
               title="Delete this property?"
@@ -524,8 +541,8 @@ const PropertiesTab = () => {
   const getSoldColumns = () => [
     {
       title: "Title",
-      dataIndex: "name",
-      key: "name",
+      dataIndex: "title",
+      key: "title",
       width: 200,
       ellipsis: true,
     },
@@ -556,8 +573,8 @@ const PropertiesTab = () => {
   const getRentedColumns = () => [
     {
       title: "Title",
-      dataIndex: "name",
-      key: "name",
+      dataIndex: "title",
+      key: "title",
       width: 200,
       ellipsis: true,
     },
@@ -569,9 +586,16 @@ const PropertiesTab = () => {
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
+      title: "Rented Price",
+      dataIndex: "price",
+      key: "price",
+      width: 120,
+      render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
+    },
+    {
       title: "Rented Date",
-      dataIndex: "rentedDate",
-      key: "rentedDate",
+      dataIndex: "updatedAt",
+      key: "updatedAt",
       width: 120,
       render: (date) => new Date(date).toLocaleDateString(),
     },
@@ -693,10 +717,10 @@ const PropertiesTab = () => {
             extra={
               <Input.Search
                 placeholder="Search rented properties..."
-                value={soldSearch} // Reusing soldSearch for consistency
+                value={rentedSearch}
                 onChange={(e) => {
-                  setSoldSearch(e.target.value); // Reusing soldSearch state
-                  setSoldPage(1);
+                  setRentedSearch(e.target.value);
+                  setRentedPage(1);
                 }}
                 style={{ width: 200 }}
               />
@@ -704,20 +728,25 @@ const PropertiesTab = () => {
             style={{ borderRadius: "6px", border: "1px solid #E0E0E0" }}
             bodyStyle={{ padding: 0 }}
           >
-            <div style={{ overflowX: "auto" }}>
-              <Table
-                columns={getRentedColumns()}
-                dataSource={rentedProperties.filter((property) =>
-                  property.name.toLowerCase().includes(soldSearch.toLowerCase())
-                )}
-                rowKey="id"
-                pagination={{
-                  pageSize: itemsPerPage,
-                  showSizeChanger: false,
-                }}
-                scroll={{ x: 600 }}
-              />
-            </div>
+            {isRentedLoading ? (
+              <Skeleton active style={{ padding: 24 }} />
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <Table
+                  columns={getRentedColumns()}
+                  dataSource={rentedProperties}
+                  rowKey="id"
+                  pagination={{
+                    current: soldPage,
+                    pageSize: itemsPerPage,
+                    total: rentedPagination?.total || 0,
+                    onChange: setSoldPage,
+                    showSizeChanger: false,
+                  }}
+                  scroll={{ x: 600 }}
+                />
+              </div>
+            )}
           </Card>
         </TabPane>
       </Tabs>
@@ -765,6 +794,12 @@ const PropertiesTab = () => {
         id={selectedPropertyId}
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+      />
+      <RentedModal
+        id={selectedPropertyId}
+        open={isModalOpen2}
+        onClose={() => setIsModalOpen2(false)}
+        onSold={refetchActive}
       />
     </Card>
   );
