@@ -1,5 +1,7 @@
 import {
+  Button,
   Card,
+  Modal,
   Pagination,
   Skeleton,
   Space,
@@ -13,6 +15,8 @@ import { MessageSquare } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { message } from "antd";
 import apiRequest from "../../../lib/apiRequest";
+import { EditOutlined } from "@ant-design/icons";
+import { ChangeStatusButton } from "./ChangeStatusButton";
 
 const { Text } = Typography;
 
@@ -90,6 +94,8 @@ const Requests = () => {
 
     fetchContactRequests();
   }, [contactPage]);
+
+  console.log(contactData);
 
   const tourColumns = [
     {
@@ -179,6 +185,18 @@ const Requests = () => {
           {(status || "pending").toUpperCase()}
         </Tag>
       ),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      fixed: "right",
+      width: 200,
+      render: (_, record) => {
+        if (record.tourTimes?.length > 0) {
+          return <ChangeStatusButton record={record} />;
+        }
+        return null;
+      },
     },
   ];
 

@@ -506,34 +506,7 @@ const Settings = () => {
   const renderStatisticsTab = () => {
     const { data, loading, error, refetch } = useUserStatistics();
 
-    // Static rental data (for now, mirroring PropertiesTab)
-    const rentedProperties = [
-      {
-        id: "rented1",
-        title: "Downtown Apartment",
-        rentPrice: 1500,
-        rentedAt: "2025-05-15T00:00:00Z",
-      },
-      {
-        id: "rented2",
-        title: "Suburban House",
-        rentPrice: 2500,
-        rentedAt: "2025-04-20T00:00:00Z",
-      },
-      {
-        id: "rented3",
-        title: "City Loft",
-        rentPrice: 1800,
-        rentedAt: "2025-03-10T00:00:00Z",
-      },
-    ];
-
-    // Calculate Total Rented and Rental Revenue from static data
-    const totalRented = rentedProperties.length;
-    const rentalRevenue = rentedProperties.reduce(
-      (sum, property) => sum + property.rentPrice,
-      0
-    );
+    console.log(data);
 
     if (loading) {
       return (
@@ -590,7 +563,7 @@ const Settings = () => {
               <Col xs={24} sm={6}>
                 <Statistic
                   title="Total Rented"
-                  value={totalRented}
+                  value={data?.RentCount || data?.recentRented?.length}
                   valueStyle={{ color: "#fa8c16" }}
                   prefix={<HomeOutlined />}
                 />
@@ -617,7 +590,7 @@ const Settings = () => {
               <Col xs={24} sm={12}>
                 <Statistic
                   title="Total Revenue (Rentals)"
-                  value={rentalRevenue}
+                  value={data?.totalRentRevenue}
                   precision={0}
                   valueStyle={{ color: "#fa8c16" }}
                   prefix="$"
@@ -694,18 +667,18 @@ const Settings = () => {
                 },
                 {
                   title: "Rented Date",
-                  dataIndex: "rentedAt",
-                  key: "rentedAt",
-                  render: (rentedAt) =>
-                    rentedAt
-                      ? new Date(rentedAt).toLocaleString("en-US", {
+                  dataIndex: "rentAt",
+                  key: "rentAt",
+                  render: (rentAt) =>
+                    rentAt
+                      ? new Date(rentAt).toLocaleString("en-US", {
                           dateStyle: "medium",
                           timeStyle: "short",
                         })
                       : "-",
                 },
               ]}
-              dataSource={rentedProperties}
+              dataSource={data?.recentRented}
               rowKey="id"
               pagination={false}
               scroll={{ x: 600 }}

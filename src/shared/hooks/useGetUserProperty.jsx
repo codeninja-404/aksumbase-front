@@ -5,6 +5,7 @@ import apiRequest from "../../lib/apiRequest";
 function useGetUserProperty({
   statusFilter = "",
   isSold = "",
+  isRent = "",
   search = "",
   page = 1,
   limit = 10,
@@ -28,27 +29,23 @@ function useGetUserProperty({
           ...(statusFilter && { status: statusFilter }),
           ...(search && { search }),
           ...(isSold && { isSold: isSold }),
+          ...(isRent && { isRent: isRent }),
         }).toString();
 
         const response = await apiRequest.get(`/user/property?${query}`);
-        const { data, pagination } = response.data;
+        let { data, pagination: serverPagination } = response.data;
 
-        console.log();
+        // If isRent filter is enabled, exclude rented properties
+        if (isRent) {
+          data = data?.filter((property) => !property.isRent);
+          serverPagination = {
+            ...serverPagination,
+            total: data.length,
+          };
+        }
 
-        const transformed = data.map((item) => ({
-          id: item.id,
-          name: item.title || "Unnamed Property",
-          location: item.location || "Unknown",
-          slug: item.slug,
-          price: item.price,
-          status: item.status,
-          isSold: item.isSold,
-          createdAt: item.createdAt,
-          updatedAt: item.updatedAt,
-        }));
-
-        setProperties(transformed);
-        setPagination(pagination);
+        setProperties(data);
+        setPagination(serverPagination);
       } catch (error) {
         console.error(error);
         message.error("Failed to load user properties");
@@ -58,7 +55,7 @@ function useGetUserProperty({
     };
 
     fetchProperties();
-  }, [statusFilter, search, page, limit, isSold]);
+  }, [statusFilter, search, page, limit, isSold, isRent]);
 
   return { properties, pagination, isLoading };
 }
