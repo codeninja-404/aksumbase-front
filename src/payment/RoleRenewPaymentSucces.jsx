@@ -104,7 +104,7 @@ export default function RoleRenewPaymentSucces() {
             <span className="font-medium">Payment Method:</span>
             <span>{paymentInfo.payment_method_types?.[0] || "N/A"}</span>
           </div>
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <span className="font-medium">Invoice:</span>
             {paymentInfo.invoice ? (
               <a
@@ -118,7 +118,7 @@ export default function RoleRenewPaymentSucces() {
             ) : (
               "N/A"
             )}
-          </div>
+          </div> */}
         </div>
 
         <div className="mt-8 text-right">

@@ -538,7 +538,7 @@ const Packages = () => {
                   />
 
                   {/* Invoice */}
-                  {userPurchaseData?.transactions?.[0]?.invoiceUrl && (
+                  {/* {userPurchaseData?.transactions?.[0]?.invoiceUrl && (
                     <Text
                       type="secondary"
                       style={{ fontSize: 13, display: "block", marginTop: 8 }}
@@ -552,7 +552,7 @@ const Packages = () => {
                         View Invoice
                       </a>
                     </Text>
-                  )}
+                  )} */}
                 </div>
 
                 {/* CTA Button */}
