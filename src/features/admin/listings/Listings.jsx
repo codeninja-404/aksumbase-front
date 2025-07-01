@@ -82,9 +82,20 @@ const Listings = () => {
       ),
     },
     {
+      key: "homeowner_landlord",
+      label: <span className="flex items-center text-sm">{`Homeowner`}</span>,
+    },
+
+    {
       key: "agent_broker",
       label: (
         <span className="flex items-center text-sm">{`Agent Accounts`}</span>
+      ),
+    },
+    {
+      key: "property_manager",
+      label: (
+        <span className="flex items-center text-sm">{`Property Manager`}</span>
       ),
     },
     {
