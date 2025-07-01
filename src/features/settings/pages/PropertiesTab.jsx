@@ -368,6 +368,7 @@ import AddProperty from "./AddProperty";
 import EditProperty from "./EditProperty";
 import RentedModal from "./RentedModal";
 import SoldModal from "./SoldModal";
+import PropertyViewModal from "../../admin/moderation/PropertyViewModal";
 
 const { TabPane } = Tabs;
 
@@ -442,7 +443,7 @@ const PropertiesTab = () => {
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
-      title: "Approval",
+      title: "Status",
       dataIndex: "status",
       key: "status",
       width: 100,
@@ -466,7 +467,7 @@ const PropertiesTab = () => {
     {
       title: "Actions",
       key: "actions",
-      width: 200,
+      width: 250,
       render: (_, record) => (
         <Space wrap>
           {record.type === "buy" && (
@@ -502,6 +503,7 @@ const PropertiesTab = () => {
               setEditDrawerVisible(true);
             }}
           />
+          <PropertyViewModal isIcon={true} property={record} />
 
           <Button>
             <Popconfirm
@@ -559,11 +561,32 @@ const PropertiesTab = () => {
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      width: 100,
+      render: (status) => (
+        <Tag color={status === "approved" ? "green" : "orange"}>
+          {status?.toUpperCase()}
+        </Tag>
+      ),
+    },
+    {
       title: "Sale Date",
       dataIndex: "updatedAt",
       key: "updatedAt",
       width: 120,
       render: (date) => new Date(date).toLocaleDateString(),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      width: 100,
+      render: (_, record) => (
+        <Space wrap>
+          <PropertyViewModal isIcon={true} property={record} />
+        </Space>
+      ),
     },
   ];
 
@@ -591,11 +614,32 @@ const PropertiesTab = () => {
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      width: 100,
+      render: (status) => (
+        <Tag color={status === "approved" ? "green" : "orange"}>
+          {status?.toUpperCase()}
+        </Tag>
+      ),
+    },
+    {
       title: "Rented Date",
       dataIndex: "updatedAt",
       key: "updatedAt",
       width: 120,
       render: (date) => new Date(date).toLocaleDateString(),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      width: 100,
+      render: (_, record) => (
+        <Space wrap>
+          <PropertyViewModal isIcon={true} property={record} />
+        </Space>
+      ),
     },
   ];
 
