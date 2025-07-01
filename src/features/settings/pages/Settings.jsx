@@ -59,6 +59,7 @@ import {
 } from "@ant-design/icons";
 import Newsletters from "./Newsletters";
 import { IoNewspaperOutline } from "react-icons/io5";
+import PropertyViewModal from "../../admin/moderation/PropertyViewModal";
 
 const { Title, Text } = Typography;
 
@@ -611,6 +612,8 @@ const Settings = () => {
                   title: "Property",
                   dataIndex: "title",
                   key: "title",
+                  ellipsis: true,
+                  width: 200,
                 },
                 {
                   title: "Listing Price",
@@ -626,9 +629,21 @@ const Settings = () => {
                     `$${soldPrice?.toLocaleString() || "-"}`,
                 },
                 {
+                  title: "Status",
+                  dataIndex: "status",
+                  key: "status",
+
+                  render: (status) => (
+                    <Tag color={status === "approved" ? "green" : "orange"}>
+                      {status?.toUpperCase()}
+                    </Tag>
+                  ),
+                },
+                {
                   title: "Sold Date",
                   dataIndex: "soldAt",
                   key: "soldAt",
+                  width: 200,
                   render: (soldAt) =>
                     soldAt
                       ? new Date(soldAt).toLocaleString("en-US", {
@@ -636,6 +651,16 @@ const Settings = () => {
                           timeStyle: "short",
                         })
                       : "-",
+                },
+                {
+                  title: "Actions",
+                  key: "actions",
+
+                  render: (_, record) => (
+                    <Space wrap>
+                      <PropertyViewModal isIcon={true} property={record} />
+                    </Space>
+                  ),
                 },
               ]}
               dataSource={data?.recentSales || []}
@@ -657,6 +682,8 @@ const Settings = () => {
                   title: "Property",
                   dataIndex: "title",
                   key: "title",
+                  ellipsis: true,
+                  width: 250,
                 },
                 {
                   title: "Rent Price",
@@ -666,9 +693,20 @@ const Settings = () => {
                     `$${rentPrice?.toLocaleString() || "-"}`,
                 },
                 {
+                  title: "Status",
+                  dataIndex: "status",
+                  key: "status",
+                  render: (status) => (
+                    <Tag color={status === "approved" ? "green" : "orange"}>
+                      {status?.toUpperCase()}
+                    </Tag>
+                  ),
+                },
+                {
                   title: "Rented Date",
                   dataIndex: "rentAt",
                   key: "rentAt",
+                  width: 200,
                   render: (rentAt) =>
                     rentAt
                       ? new Date(rentAt).toLocaleString("en-US", {
@@ -676,6 +714,16 @@ const Settings = () => {
                           timeStyle: "short",
                         })
                       : "-",
+                },
+                {
+                  title: "Actions",
+                  key: "actions",
+
+                  render: (_, record) => (
+                    <Space wrap>
+                      <PropertyViewModal isIcon={true} property={record} />
+                    </Space>
+                  ),
                 },
               ]}
               dataSource={data?.recentRented}
