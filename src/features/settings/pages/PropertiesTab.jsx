@@ -709,9 +709,9 @@ const PropertiesTab = () => {
         </TabPane>
 
         {/* Already Rented Tab */}
-        <TabPane tab="Already Rented" key="rented">
+        <TabPane tab="Rented Properties" key="rented">
           <Card
-            title="Already Rented Properties"
+            title="Rented Properties"
             extra={
               <Input.Search
                 placeholder="Search rented properties..."
