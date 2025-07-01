@@ -468,27 +468,27 @@
 // };
 
 // export default HomeLoans;
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import {
-  Form,
-  Input,
-  Button,
-  Card,
-  Tabs,
-  Row,
-  Col,
-  List,
-  Typography,
-  Statistic,
-  Select,
-} from "antd";
-import {
-  FileTextOutlined,
   CalculatorOutlined,
   CheckCircleOutlined,
+  FileTextOutlined,
 } from "@ant-design/icons";
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  List,
+  Row,
+  Select,
+  Tabs,
+  Typography,
+} from "antd";
 import Paragraph from "antd/es/typography/Paragraph";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import MortgageCalculator from "./MortgageCalculator";
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -564,116 +564,118 @@ const HomeLoans = () => {
         <div className="max-w-7xl mx-auto py-8">
           {/* Mortgage Calculator */}
           {selectedTab === "calculator" && (
-            <Row justify="center">
-              <Col xs={24} md={16}>
-                <Card style={{ padding: 16 }}>
-                  <Title level={4} style={{ color: "#1890FF" }}>
-                    Mortgage Calculator
-                  </Title>
-                  <Row gutter={[8, 8]}>
-                    <Col xs={24} md={12}>
-                      <Form
-                        form={form}
-                        layout="vertical"
-                        onFinish={handleCalculatorSubmit}
-                        style={{ marginBottom: 0 }}
-                      >
-                        <Form.Item
-                          name="loanAmount"
-                          label="Home Price"
-                          rules={[
-                            { required: true, message: "Enter home price" },
-                          ]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input
-                            prefix="$"
-                            value={loanAmount}
-                            onChange={(e) => setLoanAmount(e.target.value)}
-                            placeholder="Enter home price"
-                            size="middle"
-                          />
-                        </Form.Item>
-                        <Form.Item
-                          name="downPayment"
-                          label="Down Payment"
-                          rules={[
-                            { required: true, message: "Enter down payment" },
-                          ]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input
-                            prefix="$"
-                            value={downPayment}
-                            onChange={(e) => setDownPayment(e.target.value)}
-                            placeholder="Enter down payment"
-                            size="middle"
-                          />
-                        </Form.Item>
-                        <Form.Item
-                          name="interestRate"
-                          label="Interest Rate"
-                          rules={[
-                            { required: true, message: "Enter interest rate" },
-                          ]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Input
-                            suffix="%"
-                            value={interestRate}
-                            onChange={(e) => setInterestRate(e.target.value)}
-                            placeholder="Enter interest rate"
-                            size="middle"
-                          />
-                        </Form.Item>
-                        <Form.Item
-                          name="loanTerm"
-                          label="Loan Term"
-                          rules={[
-                            { required: true, message: "Select loan term" },
-                          ]}
-                          style={{ marginBottom: 8 }}
-                        >
-                          <Select
-                            value={loanTerm}
-                            onChange={(value) => setLoanTerm(value)}
-                            size="middle"
-                          >
-                            <Option value="30">30 years</Option>
-                            <Option value="20">20 years</Option>
-                            <Option value="15">15 years</Option>
-                            <Option value="10">10 years</Option>
-                          </Select>
-                        </Form.Item>
-                      </Form>
-                    </Col>
-                    <Col xs={24} md={12}>
-                      <Card style={{ padding: 16 }}>
-                        <Title level={5} style={{ color: "#1890FF" }}>
-                          Monthly Payment
-                        </Title>
-                        <Statistic
-                          value={`$${calculateMonthlyPayment()}`}
-                          valueStyle={{ color: "#1890FF", fontSize: 24 }}
-                        />
-                        <Button
-                          type="primary"
-                          size="middle"
-                          block
-                          style={{
-                            marginTop: 16,
-                            backgroundColor: "#1890FF",
-                            borderColor: "#1890FF",
-                          }}
-                        >
-                          Get Pre-Qualified
-                        </Button>
-                      </Card>
-                    </Col>
-                  </Row>
-                </Card>
-              </Col>
-            </Row>
+            // <Row justify="center">
+            //   <Col xs={24} md={16}>
+            //     <Card style={{ padding: 16 }}>
+            //       <Title level={4} style={{ color: "#1890FF" }}>
+            //         Mortgage Calculator
+            //       </Title>
+            //       <Row gutter={[8, 8]}>
+            //         <Col xs={24} md={12}>
+            //           <Form
+            //             form={form}
+            //             layout="vertical"
+            //             onFinish={handleCalculatorSubmit}
+            //             style={{ marginBottom: 0 }}
+            //           >
+            //             <Form.Item
+            //               name="loanAmount"
+            //               label="Home Price"
+            //               rules={[
+            //                 { required: true, message: "Enter home price" },
+            //               ]}
+            //               style={{ marginBottom: 8 }}
+            //             >
+            //               <Input
+            //                 prefix="$"
+            //                 value={loanAmount}
+            //                 onChange={(e) => setLoanAmount(e.target.value)}
+            //                 placeholder="Enter home price"
+            //                 size="middle"
+            //               />
+            //             </Form.Item>
+            //             <Form.Item
+            //               name="downPayment"
+            //               label="Down Payment"
+            //               rules={[
+            //                 { required: true, message: "Enter down payment" },
+            //               ]}
+            //               style={{ marginBottom: 8 }}
+            //             >
+            //               <Input
+            //                 prefix="$"
+            //                 value={downPayment}
+            //                 onChange={(e) => setDownPayment(e.target.value)}
+            //                 placeholder="Enter down payment"
+            //                 size="middle"
+            //               />
+            //             </Form.Item>
+            //             <Form.Item
+            //               name="interestRate"
+            //               label="Interest Rate"
+            //               rules={[
+            //                 { required: true, message: "Enter interest rate" },
+            //               ]}
+            //               style={{ marginBottom: 8 }}
+            //             >
+            //               <Input
+            //                 suffix="%"
+            //                 value={interestRate}
+            //                 onChange={(e) => setInterestRate(e.target.value)}
+            //                 placeholder="Enter interest rate"
+            //                 size="middle"
+            //               />
+            //             </Form.Item>
+            //             <Form.Item
+            //               name="loanTerm"
+            //               label="Loan Term"
+            //               rules={[
+            //                 { required: true, message: "Select loan term" },
+            //               ]}
+            //               style={{ marginBottom: 8 }}
+            //             >
+            //               <Select
+            //                 value={loanTerm}
+            //                 onChange={(value) => setLoanTerm(value)}
+            //                 size="middle"
+            //               >
+            //                 <Option value="30">30 years</Option>
+            //                 <Option value="20">20 years</Option>
+            //                 <Option value="15">15 years</Option>
+            //                 <Option value="10">10 years</Option>
+            //               </Select>
+            //             </Form.Item>
+            //           </Form>
+            //         </Col>
+            //         <Col xs={24} md={12}>
+            //           <Card style={{ padding: 16 }}>
+            //             <Title level={5} style={{ color: "#1890FF" }}>
+            //               Monthly Payment
+            //             </Title>
+            //             <Statistic
+            //               value={`$${calculateMonthlyPayment()}`}
+            //               valueStyle={{ color: "#1890FF", fontSize: 24 }}
+            //             />
+            //             <Button
+            //               type="primary"
+            //               size="middle"
+            //               block
+            //               style={{
+            //                 marginTop: 16,
+            //                 backgroundColor: "#1890FF",
+            //                 borderColor: "#1890FF",
+            //               }}
+            //             >
+            //               Get Pre-Qualified
+            //             </Button>
+            //           </Card>
+            //         </Col>
+            //       </Row>
+            //     </Card>
+            //   </Col>
+            // </Row>
+
+            <MortgageCalculator />
           )}
 
           {/* Compare Rates */}
