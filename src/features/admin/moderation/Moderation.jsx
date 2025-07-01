@@ -1324,6 +1324,7 @@ import {
   Plus,
   AlertCircle,
   MoreVertical,
+  Eye,
 } from "lucide-react";
 import {
   Table,
@@ -1343,6 +1344,7 @@ import {
 } from "antd";
 import AddProperty from "../../settings/pages/AddProperty";
 import EditProperty from "../../settings/pages/EditProperty";
+import PropertyViewModal from "./PropertyViewModal";
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -1935,6 +1937,9 @@ const Moderation = () => {
                 <Pencil size={16} className="text-[#E1C521] mr-2" />
                 <span className="text-[#E1C521]">Edit</span>
               </Button>
+            </Menu.Item>
+            <Menu.Item key="view" className="flex items-center">
+              <PropertyViewModal property={record} />
             </Menu.Item>
             <Menu.Item
               key="delete"
