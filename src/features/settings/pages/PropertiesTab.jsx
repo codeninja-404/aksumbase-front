@@ -346,30 +346,28 @@
 
 // export default PropertiesTab;
 
-import React, { useState } from "react";
 import {
   Button,
   Card,
-  Col,
   Drawer,
   Input,
   message,
   Popconfirm,
-  Row,
   Skeleton,
   Space,
   Table,
-  Tag,
   Tabs,
+  Tag,
 } from "antd";
-import { Rocket, CheckCircle, Plus, Edit, Trash } from "lucide-react";
+import { CheckCircle, Edit, Plus, Trash } from "lucide-react";
+import { useState } from "react";
 
+import apiRequest from "../../../lib/apiRequest";
+import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
 import AddProperty from "./AddProperty";
 import EditProperty from "./EditProperty";
-import useGetUserProperty from "../../../shared/hooks/useGetUserProperty";
-import apiRequest from "../../../lib/apiRequest";
-import SoldModal from "./SoldModal";
 import RentedModal from "./RentedModal";
+import SoldModal from "./SoldModal";
 import PropertyViewModal from "../../admin/moderation/PropertyViewModal";
 
 const { TabPane } = Tabs;
@@ -427,7 +425,7 @@ const PropertiesTab = () => {
     page: soldPage,
     limit: itemsPerPage,
   });
-
+  console.log(rentedProperties, "rentedProperties");
   // Shared Columns for Active Listings
   const getActiveColumns = () => [
     {
@@ -755,9 +753,9 @@ const PropertiesTab = () => {
         </TabPane>
 
         {/* Already Rented Tab */}
-        <TabPane tab="Already Rented" key="rented">
+        <TabPane tab="Rented Properties" key="rented">
           <Card
-            title="Already Rented Properties"
+            title="Rented Properties"
             extra={
               <Input.Search
                 placeholder="Search rented properties..."

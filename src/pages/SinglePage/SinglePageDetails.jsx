@@ -1678,9 +1678,8 @@ function SinglePageDetails() {
             setPost({
               ...propertyData,
               user: {
-                username: propertyData.userName || "Property Agent",
-                avatar:
-                  propertyData.userAvatar || "https://via.placeholder.com/40",
+                username: propertyData.user.username || "Property Agent",
+                avatar: propertyData.user?.avatar,
                 email: propertyData.userEmail || "",
               },
               post: {
@@ -1838,8 +1837,7 @@ function SinglePageDetails() {
         selectedTimes: [{ date: "", time: "" }],
       });
     } catch (err) {
-      console.error("Error submitting tour request:", err.message);
-      toast.error("Failed to submit tour request");
+      toast.error(err.response.data.message || "Failed to submit tour request");
     }
   };
 

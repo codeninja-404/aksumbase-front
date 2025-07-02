@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { message } from "antd";
+import { useEffect, useState } from "react";
 import apiRequest from "../../lib/apiRequest";
 
 function useGetUserProperty({
@@ -36,13 +36,13 @@ function useGetUserProperty({
         let { data, pagination: serverPagination } = response.data;
 
         // If isRent filter is enabled, exclude rented properties
-        if (isRent) {
-          data = data?.filter((property) => !property.isRent);
-          serverPagination = {
-            ...serverPagination,
-            total: data.length,
-          };
-        }
+        // if (isRent) {
+        //   data = data?.filter((property) => !property.isRent);
+        //   serverPagination = {
+        //     ...serverPagination,
+        //     total: data.length,
+        //   };
+        // }
 
         setProperties(data);
         setPagination(serverPagination);
