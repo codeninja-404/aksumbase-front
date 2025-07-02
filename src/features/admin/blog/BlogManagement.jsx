@@ -118,7 +118,7 @@ const BlogManagement = () => {
       location: post.location || "",
       isFeatured: post.isFeatured || false,
       authorName: post.authorName || "",
-      authorImage: post.authorImage || "",
+      // authorImage: post.authorImage || "",
       image: post.image
         ? [
             {
