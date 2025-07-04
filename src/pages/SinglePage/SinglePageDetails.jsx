@@ -1776,34 +1776,68 @@ function SinglePageDetails() {
     }
   };
 
+  // const handleContactSubmit = async (values) => {
+  //   // if (!currentUser) {
+  //   //   navigate("/login");
+  //   //   return;
+  //   // }
+  //   const captchaValue = recaptcha.current.getValue();
+  //   if (!captchaValue) {
+  //     message.error("Please verify the reCAPTCHA!");
+  //   } else {
+  //     try {
+  //       const payload = {
+  //         name: values.name,
+  //         phone: values.phone,
+  //         message: values.message,
+  //         propertyId: post.id,
+  //       };
+  //       await apiRequest.post("/property/contact-user", payload, {
+  //         headers: { "Content-Type": "application/json" },
+  //       });
+  //       toast.success("Message sent successfully!");
+  //       form.resetFields();
+  //     } catch (err) {
+  //       console.error("Error sending message:", err.message);
+  //       toast.error("Failed to send message");
+  //     }
+  //   }
+  // };
   const handleContactSubmit = async (values) => {
-    // if (!currentUser) {
-    //   navigate("/login");
-    //   return;
-    // }
     const captchaValue = recaptcha.current.getValue();
     if (!captchaValue) {
       message.error("Please verify the reCAPTCHA!");
-    } else {
-      try {
-        const payload = {
-          name: values.name,
-          phone: values.phone,
-          message: values.message,
-          propertyId: post.id,
-        };
-        await apiRequest.post("/property/contact-user", payload, {
+      return;
+    }
+
+    try {
+      const payload = {
+        name: values.name,
+        phone: values.phone,
+        message: values.message,
+        propertyId: post.id,
+        recaptchaToken: captchaValue, // Include reCAPTCHA token
+      };
+      const response = await apiRequest.post(
+        "/property/contact-user",
+        payload,
+        {
           headers: { "Content-Type": "application/json" },
-        });
+        }
+      );
+
+      if (response.data.success) {
         toast.success("Message sent successfully!");
         form.resetFields();
-      } catch (err) {
-        console.error("Error sending message:", err.message);
-        toast.error("Failed to send message");
+        recaptcha.current.reset(); // Reset reCAPTCHA after successful submission
+      } else {
+        throw new Error(response.data.message || "Failed to send message");
       }
+    } catch (err) {
+      console.error("Error sending message:", err.message);
+      toast.error(err.response?.data?.message || "Failed to send message");
     }
   };
-
   const handleTourSubmit = async () => {
     if (tourStep === 1) {
       const validTimes = tourForm.selectedTimes.filter(
@@ -2735,13 +2769,14 @@ function SinglePageDetails() {
                   rows={4}
                 />
               </Form.Item>
-              <div className="mx-auto flex justify-center pb-4">
-                {" "}
-                <ReCAPTCHA
-                  ref={recaptcha}
-                  sitekey={import.meta.env.VITE_REACT_APP_SITE_KEY}
-                />
-              </div>
+              <Form.Item>
+                <div className="flex justify-center">
+                  <ReCAPTCHA
+                    ref={recaptcha}
+                    sitekey={import.meta.env.VITE_REACT_APP_SITE_KEY}
+                  />
+                </div>
+              </Form.Item>
               <Button type="primary" htmlType="submit" block>
                 Contact Agent
               </Button>
