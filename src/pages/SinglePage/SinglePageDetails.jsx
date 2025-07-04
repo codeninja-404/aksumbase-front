@@ -3237,28 +3237,6 @@ function SinglePageDetails() {
           <div className="absolute top-4 left-4 flex gap-2 z-10">
             <Button
               shape="circle"
-              icon={<ShareAltOutlined />}
-              onClick={() =>
-                navigator.clipboard.writeText(window.location.href)
-              }
-              title="Copy Link"
-            />
-            <Button
-              shape="circle"
-              icon={<ShareAltOutlined />}
-              href={`mailto:?subject=Check out this property&body=${window.location.href}`}
-              title="Share by Email"
-            />
-            <Button
-              shape="circle"
-              icon={<ShareAltOutlined />}
-              href={socialLinks?.facebookLink || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Share on Facebook"
-            />
-            <Button
-              shape="circle"
               icon={<Box size={16} />}
               title="3D Tour (Coming Soon)"
             />
