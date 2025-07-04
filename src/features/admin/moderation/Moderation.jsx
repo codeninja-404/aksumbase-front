@@ -1729,6 +1729,8 @@ const Moderation = () => {
     setEditDrawerVisible(false);
     setSelectedPropertyId(null);
   };
+  const formatLabel = (str) =>
+    str.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   const renderFilters = () => (
     <Card className="shadow-sm">
@@ -1820,6 +1822,25 @@ const Moderation = () => {
   );
 
   const listingsColumns = [
+    {
+      title: "Added By",
+      dataIndex: "title",
+      key: "title",
+      render: (_, record) => (
+        <div className="text-sm font-medium text-[#416577] truncate text-xs">
+          <span className="flex gap-2 items-center">
+            Name: <p>{record.userName}</p>
+          </span>
+          <span className="flex gap-2 items-center">
+            {" "}
+            Email: <p>{record.userEmail}</p>
+          </span>
+          <span className="flex gap-2 items-center">
+            Role: <p>{formatLabel(record.listingType)}</p>
+          </span>
+        </div>
+      ),
+    },
     {
       title: "Listing",
       dataIndex: "title",
