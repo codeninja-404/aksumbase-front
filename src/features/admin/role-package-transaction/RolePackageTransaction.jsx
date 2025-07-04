@@ -268,7 +268,8 @@ const RolePackageTransaction = () => {
       render: (_, record) => (
         <Space size="small">
           <Button
-            type="text"
+            // type="text"
+            variant="outlined"
             icon={<EyeOutlined className="text-blue-600" />}
             onClick={() => {
               setViewRecord(record || {});
@@ -280,7 +281,8 @@ const RolePackageTransaction = () => {
 
           {record?.isActive ? (
             <Button
-              type="text"
+              // type="text"
+              variant="outlined"
               icon={<CheckCircleFilled className="text-orange-500" />}
               onClick={() => handleApprove(record, type)}
               title="Already Approve"
@@ -288,7 +290,8 @@ const RolePackageTransaction = () => {
             />
           ) : (
             <Button
-              type="text"
+              // type="text"
+              variant="outlined"
               icon={<CheckCircleFilled className="text-[#1677ff]" />}
               onClick={() => handleApprove(record, type)}
               title="Approve"
@@ -313,11 +316,13 @@ const RolePackageTransaction = () => {
 
   return (
     <div className="p-3 space-y-3">
-      <Title level={4}>Package Transactions</Title>
-      <Tabs activeKey={activeTab} onChange={handleTabChange} type="card">
-        <Tabs.TabPane tab="Role Package Transactions" key="role" />
-        {/* <Tabs.TabPane tab="Boosting Package Transactions" key="boosting" /> */}
-      </Tabs>
+      <Card className="shadow-sm">
+        {" "}
+        <Tabs activeKey={activeTab} onChange={handleTabChange}>
+          <Tabs.TabPane tab="Role Package Transactions" key="role" />
+          {/* <Tabs.TabPane tab="Boosting Package Transactions" key="boosting" /> */}
+        </Tabs>
+      </Card>
 
       {error[activeTab] && (
         <Card className="shadow-sm">

@@ -317,7 +317,7 @@ const CMSmenu = () => {
         }
       } else if (section === "trends") {
         if (isUpdate) {
-          response = await apiRequest.put(`/market-trends/${id}`, formData, {
+          response = await apiRequest.put(`/market-trends`, formData, {
             headers: { "Content-Type": "multipart/form-data" },
           });
           if (response.data.success) {
@@ -335,7 +335,7 @@ const CMSmenu = () => {
         }
       } else if (section === "mortgage") {
         if (isUpdate) {
-          response = await apiRequest.put(`/mortage-tools/${id}`, formData, {
+          response = await apiRequest.put(`/mortage-tools`, formData, {
             headers: { "Content-Type": "multipart/form-data" },
           });
           if (response.data.success) {

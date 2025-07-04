@@ -619,12 +619,14 @@ const Settings = () => {
                   title: "Listing Price",
                   dataIndex: "price",
                   key: "price",
+                  width: 200,
                   render: (price) => `$${price?.toLocaleString() || "-"}`,
                 },
                 {
                   title: "Sale Price",
                   dataIndex: "soldPrice",
                   key: "soldPrice",
+                  width: 200,
                   render: (soldPrice) =>
                     `$${soldPrice?.toLocaleString() || "-"}`,
                 },
@@ -632,12 +634,9 @@ const Settings = () => {
                   title: "Status",
                   dataIndex: "status",
                   key: "status",
+                  width: 80,
 
-                  render: (status) => (
-                    <Tag color={status === "approved" ? "green" : "orange"}>
-                      {status?.toUpperCase()}
-                    </Tag>
-                  ),
+                  render: (status) => <Tag color={"green"}>Sold</Tag>,
                 },
                 {
                   title: "Sold Date",
@@ -655,7 +654,7 @@ const Settings = () => {
                 {
                   title: "Actions",
                   key: "actions",
-
+                  width: 100,
                   render: (_, record) => (
                     <Space wrap>
                       <PropertyViewModal isIcon={true} property={record} />
@@ -689,6 +688,7 @@ const Settings = () => {
                   title: "Rent Price",
                   dataIndex: "rentPrice",
                   key: "rentPrice",
+                  width: 200,
                   render: (rentPrice) =>
                     `$${rentPrice?.toLocaleString() || "-"}`,
                 },
@@ -696,11 +696,8 @@ const Settings = () => {
                   title: "Status",
                   dataIndex: "status",
                   key: "status",
-                  render: (status) => (
-                    <Tag color={status === "approved" ? "green" : "orange"}>
-                      {status?.toUpperCase()}
-                    </Tag>
-                  ),
+                  width: 80,
+                  render: (status) => <Tag color={"green"}>Rented</Tag>,
                 },
                 {
                   title: "Rented Date",
@@ -718,7 +715,7 @@ const Settings = () => {
                 {
                   title: "Actions",
                   key: "actions",
-
+                  width: 100,
                   render: (_, record) => (
                     <Space wrap>
                       <PropertyViewModal isIcon={true} property={record} />

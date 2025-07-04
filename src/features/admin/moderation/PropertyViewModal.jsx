@@ -31,7 +31,7 @@ function PropertyViewModal({ property, isIcon = false }) {
         open={open}
         onCancel={() => setOpen(false)}
         footer={null}
-        width={900}
+        width={700}
       >
         <div className="space-y-4">
           {/* Images */}
@@ -51,7 +51,7 @@ function PropertyViewModal({ property, isIcon = false }) {
           {/* Basic Info */}
           <Descriptions
             bordered
-            column={2}
+            column={1}
             size="middle"
             className="bg-white rounded-md"
           >
@@ -134,7 +134,7 @@ function PropertyViewModal({ property, isIcon = false }) {
           )}
 
           {/* Status Info */}
-          <div className="text-lg font-bold">Status Info</div>
+          {/* <div className="text-lg font-bold">Status Info</div>
           <div className="flex flex-wrap gap-4">
             <Tag
               color={
@@ -150,7 +150,7 @@ function PropertyViewModal({ property, isIcon = false }) {
             {property.flagged && (
               <Tag color="red">Flagged: {property.flagReason}</Tag>
             )}
-          </div>
+          </div> */}
         </div>
       </Modal>
     </>

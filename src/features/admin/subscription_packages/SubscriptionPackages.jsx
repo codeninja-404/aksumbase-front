@@ -1,3 +1,4 @@
+import React from "react";
 import {
   message as antdMessage,
   Button,
@@ -375,7 +376,19 @@ const SubscriptionPackages = () => {
             label="Duration (days)"
             rules={[{ required: true, message: "Please enter duration" }]}
           >
-            <Input type="number" min={1} placeholder="Number of days" />
+            <Input
+              disabled
+              type="number"
+              min={1}
+              placeholder="Number of days"
+            />
+          </Form.Item>
+          <Form.Item
+            name="limits"
+            label="Listing limit"
+            rules={[{ required: true, message: "Please enter listing limit" }]}
+          >
+            <Input placeholder="Listing Limit" />
           </Form.Item>
           <Form.Item
             name="features"
@@ -439,11 +452,7 @@ const SubscriptionPackages = () => {
         destroyOnClose
         width={480}
       >
-        <Card
-          bordered={false}
-          className="rounded-lg shadow hover:shadow-lg transition-shadow duration-300 flex flex-col p-5"
-          bodyStyle={{ flexGrow: 1 }}
-        >
+        <div>
           <img
             src={selectedPackage?.image}
             alt={selectedPackage?.name}
@@ -498,7 +507,7 @@ const SubscriptionPackages = () => {
               </Tag>
             )}
           </div>
-        </Card>
+        </div>
       </Modal>
     </div>
   );

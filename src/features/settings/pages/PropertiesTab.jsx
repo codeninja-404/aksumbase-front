@@ -345,7 +345,7 @@
 // };
 
 // export default PropertiesTab;
-
+import React from "react";
 import {
   Button,
   Card,
@@ -443,56 +443,54 @@ const PropertiesTab = () => {
       render: (price) => `${price ? `$${price.toLocaleString()}` : "N/A"}`,
     },
     {
-      title: "Status",
+      title: "Approve Status",
       dataIndex: "status",
       key: "status",
-      width: 100,
+      width: 150,
       render: (status) => (
         <Tag color={status === "approved" ? "green" : "orange"}>
           {status?.toUpperCase()}
         </Tag>
       ),
     },
-    {
-      title: "Sold",
-      dataIndex: "isSold",
-      key: "isSold",
-      width: 100,
-      render: (isSold) => (
-        <Tag color={isSold ? "blue" : "default"}>
-          {isSold ? "SOLD" : "AVAILABLE"}
-        </Tag>
-      ),
-    },
+    // {
+    //   title: "Sold",
+    //   dataIndex: "isSold",
+    //   key: "isSold",
+    //   width: 100,
+    //   render: (isSold) => (
+    //     <Tag color={isSold ? "blue" : "default"}>
+    //       {isSold ? "SOLD" : "AVAILABLE"}
+    //     </Tag>
+    //   ),
+    // },
     {
       title: "Actions",
       key: "actions",
-      width: 250,
+      width: 280,
       render: (_, record) => (
         <Space wrap>
           {record.type === "buy" && (
             <Button
-              icon={<CheckCircle size={16} />}
               disabled={record.isSold || record.status === "pending"}
               onClick={() => {
                 setSelectedPropertyId(record.id);
                 setIsModalOpen(true);
               }}
             >
-              Sold
+              Mark as Sold
             </Button>
           )}
 
           {record.type === "rent" && (
             <Button
-              icon={<CheckCircle size={16} />}
               disabled={record.isSold || record.status === "pending"}
               onClick={() => {
                 setSelectedPropertyId(record.id);
                 setIsModalOpen2(true);
               }}
             >
-              Rented
+              Mark as Rented
             </Button>
           )}
 
@@ -565,11 +563,7 @@ const PropertiesTab = () => {
       dataIndex: "status",
       key: "status",
       width: 100,
-      render: (status) => (
-        <Tag color={status === "approved" ? "green" : "orange"}>
-          {status?.toUpperCase()}
-        </Tag>
-      ),
+      render: (status) => <Tag color={"green"}>Sold</Tag>,
     },
     {
       title: "Sale Date",
@@ -618,11 +612,7 @@ const PropertiesTab = () => {
       dataIndex: "status",
       key: "status",
       width: 100,
-      render: (status) => (
-        <Tag color={status === "approved" ? "green" : "orange"}>
-          {status?.toUpperCase()}
-        </Tag>
-      ),
+      render: (status) => <Tag color={"green"}>Rented</Tag>,
     },
     {
       title: "Rented Date",
