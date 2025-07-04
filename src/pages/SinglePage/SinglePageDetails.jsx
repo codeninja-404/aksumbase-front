@@ -3015,10 +3015,10 @@ function SinglePageDetails() {
   };
 
   const handleModalContactSubmit = async () => {
-    if (!currentUser) {
-      navigate("/login");
-      return;
-    }
+    // if (!currentUser) {
+    //   navigate("/login");
+    //   return;
+    // }
     if (!modalRecaptchaValue) {
       toast.error("Please complete the reCAPTCHA verification");
       return;
