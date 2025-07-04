@@ -1562,7 +1562,7 @@
 // }
 
 // export default SinglePageDetails;
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext, useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import DOMPurify from "dompurify";
 import { AuthContext } from "../../context/AuthContext";
@@ -1585,6 +1585,7 @@ import {
   Col,
   Statistic,
   Tag,
+  message,
 } from "antd";
 import { Box, Camera, UserCircleIcon } from "lucide-react";
 import {
@@ -1600,6 +1601,7 @@ import PropertyCard from "../../components/PropertyCard";
 import useSiteConfiguration from "../../shared/hooks/useSiteConfiguration";
 import useSocialNetwork from "../../shared/hooks/useSocialNetwork";
 import Slider from "./Slider";
+import ReCAPTCHA from "react-google-recaptcha";
 
 const { Text, Title, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -1616,7 +1618,7 @@ function SinglePageDetails() {
   const navigate = useNavigate();
   const { config } = useSiteConfiguration();
   const { socialLinks } = useSocialNetwork();
-
+  const recaptcha = useRef();
   // Modal states
   const [isTourModalOpen, setIsTourModalOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
@@ -1775,25 +1777,30 @@ function SinglePageDetails() {
   };
 
   const handleContactSubmit = async (values) => {
-    if (!currentUser) {
-      navigate("/login");
-      return;
-    }
-    try {
-      const payload = {
-        name: values.name,
-        phone: values.phone,
-        message: values.message,
-        propertyId: post.id,
-      };
-      await apiRequest.post("/property/contact-user", payload, {
-        headers: { "Content-Type": "application/json" },
-      });
-      toast.success("Message sent successfully!");
-      form.resetFields();
-    } catch (err) {
-      console.error("Error sending message:", err.message);
-      toast.error("Failed to send message");
+    // if (!currentUser) {
+    //   navigate("/login");
+    //   return;
+    // }
+    const captchaValue = recaptcha.current.getValue();
+    if (!captchaValue) {
+      message.error("Please verify the reCAPTCHA!");
+    } else {
+      try {
+        const payload = {
+          name: values.name,
+          phone: values.phone,
+          message: values.message,
+          propertyId: post.id,
+        };
+        await apiRequest.post("/property/contact-user", payload, {
+          headers: { "Content-Type": "application/json" },
+        });
+        toast.success("Message sent successfully!");
+        form.resetFields();
+      } catch (err) {
+        console.error("Error sending message:", err.message);
+        toast.error("Failed to send message");
+      }
     }
   };
 
@@ -2728,6 +2735,13 @@ function SinglePageDetails() {
                   rows={4}
                 />
               </Form.Item>
+              <div className="mx-auto flex justify-center pb-4">
+                {" "}
+                <ReCAPTCHA
+                  ref={recaptcha}
+                  sitekey={import.meta.env.VITE_REACT_APP_SITE_KEY}
+                />
+              </div>
               <Button type="primary" htmlType="submit" block>
                 Contact Agent
               </Button>

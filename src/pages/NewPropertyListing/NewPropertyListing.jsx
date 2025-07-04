@@ -2427,7 +2427,8 @@ const NewPropertyListing = () => {
       console.error("Error creating post:", error);
       notification.error({
         message: "Error",
-        description: "Failed to create property listing",
+        description:
+          error.response.data.message || "Failed to create property listing",
       });
     } finally {
       setLoading(false);
