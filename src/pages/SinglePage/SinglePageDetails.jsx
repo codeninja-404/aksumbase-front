@@ -3269,23 +3269,29 @@ function SinglePageDetails() {
                 <Row justify="space-between" align="middle">
                   <Col>
                     <Title level={3}>{post.title}</Title>
-                    <Space>
-                      <EnvironmentOutlined />
-                      <Text>
-                        {post.address}, {post.city}, {post.state} {post.zip}
-                      </Text>
-                    </Space>
-                    <Space className="mt-2">
-                      <Text>{post.bedrooms} beds</Text>
-                      <Text>• {post.bathrooms} baths</Text>
-                      <Text>• {post.size} sqft</Text>
-                      {post.lotSize && <Text>• Lot: {post.lotSize} sqft</Text>}
-                      {post.yearBuilt && <Text>• Built: {post.yearBuilt}</Text>}
-                    </Space>
+                    <div className="flex flex-col pr-2">
+                      <Space>
+                        <EnvironmentOutlined />
+                        <Text>
+                          {post.address}, {post.city}, {post.state} {post.zip}
+                        </Text>
+                      </Space>
+                      <Space className="mt-2">
+                        <Text>{post.bedrooms} beds</Text>
+                        <Text>• {post.bathrooms} baths</Text>
+                        <Text>• {post.size} sqft</Text>
+                        {post.lotSize && (
+                          <Text>• Lot: {post.lotSize} sqft</Text>
+                        )}
+                        {post.yearBuilt && (
+                          <Text>• Built: {post.yearBuilt}</Text>
+                        )}
+                      </Space>
+                    </div>
                   </Col>
                   <Col>
                     <Statistic
-                      title={post.type === "rent" ? "Monthly Rent" : "Price"}
+                      // title={post.type === "rent" ? "Monthly Rent" : "Price"}
                       value={post.price}
                       prefix="$"
                       valueStyle={{ color: "#1677ff" }}
