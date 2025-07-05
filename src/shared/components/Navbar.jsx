@@ -207,7 +207,7 @@ const Navbar = () => {
               : ""
           }`}
         >
-          Advertise
+          Packages
         </Link>
       ),
     },
@@ -305,7 +305,7 @@ const Navbar = () => {
                       : ""
                   }`}
                 >
-                  Advertise
+                  Packages
                 </Link>
                 <Link
                   to="/bookmarks"

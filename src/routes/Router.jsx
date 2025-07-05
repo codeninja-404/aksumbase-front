@@ -45,6 +45,7 @@ import EstimateManagement from "../features/admin/estimateManagement/EstimateMan
 import AdminManagement from "../features/admin/admin-management/AdminManagement";
 import AboutUs from "../pages/about-us/AboutUs";
 import ReviewManagement from "../features/admin/user-review-management/ReviewManagement";
+import PackageDetails from "../pages/advertise/PackageDetails";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -201,6 +202,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <Advertise />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "package-details/:slug",
+        element: (
+          <SuspenseWrapper>
+            <PackageDetails />
           </SuspenseWrapper>
         ),
       },
