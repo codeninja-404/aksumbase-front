@@ -2291,6 +2291,8 @@ const AddProperty = ({ onCloseDrawer }) => {
         duration: 0,
       });
     } catch (error) {
+      console.log(error);
+
       console.error("Error initiating submission:", error);
       notification.error({
         message: "Error",
@@ -2349,9 +2351,11 @@ const AddProperty = ({ onCloseDrawer }) => {
       onCloseDrawer();
     } catch (error) {
       console.error("Error creating post:", error);
+
       notification.error({
         message: "Error",
-        description: "Failed to create property listing",
+        description:
+          error.response.data.message || "Failed to create property listing",
       });
     } finally {
       setLoading(false);
