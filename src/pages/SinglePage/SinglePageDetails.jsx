@@ -2824,9 +2824,7 @@ function SinglePageDetails() {
   });
 
   // Replace with your actual reCAPTCHA site key
-  const RECAPTCHA_SITE_KEY =
-    import.meta.env.VITE_REACT_APP_RECAPTCHA_SITE_KEY ||
-    "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"; // Test key
+  const captchakey = "6LeVw3grAAAAAGZPeNSp8FB0v99986u5Tuifv0wQ";
 
   const formatLabel = (str) =>
     str.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -3528,10 +3526,10 @@ function SinglePageDetails() {
                         defaultValue={`I'm interested in ${post.title} at ${post.address}`}
                       />
                     </Form.Item>
-                    <Form.Item>
+                    <Form.Item className="flex justify-center pb-4 mx-auto">
                       <ReCAPTCHA
                         ref={(ref) => setSidebarRecaptchaRef(ref)}
-                        sitekey={RECAPTCHA_SITE_KEY}
+                        sitekey={captchakey}
                         onChange={handleSidebarRecaptchaChange}
                       />
                     </Form.Item>
@@ -3933,7 +3931,7 @@ function SinglePageDetails() {
               <Form.Item className="flex justify-center pb-4 mx-auto">
                 <ReCAPTCHA
                   ref={(ref) => setModalRecaptchaRef(ref)}
-                  sitekey={RECAPTCHA_SITE_KEY}
+                  sitekey={captchakey}
                   onChange={handleModalRecaptchaChange}
                 />
               </Form.Item>
