@@ -1924,12 +1924,18 @@ import { apiRequest } from "../../lib/apiRequest";
 import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import cn from "classnames";
 import { MapPin } from "lucide-react";
+import imageCompression from "browser-image-compression";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 const { Step } = Steps;
 
-const GOOGLE_MAPS_LIBRARIES = ["places"];
+const GOOGLE_MAPS_LIBRARIES = [
+  "drawing",
+  "visualization",
+  "geometry",
+  "places",
+];
 
 const InputLocation = ({
   locationName = "",
@@ -1950,6 +1956,9 @@ const InputLocation = ({
     googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
     libraries: GOOGLE_MAPS_LIBRARIES,
     preventGoogleFontsLoading: true,
+    version: "weekly",
+    language: "en",
+    region: "US",
   });
 
   useEffect(() => {
@@ -2052,6 +2061,7 @@ const NewPropertyListing = () => {
   const [previewImage, setPreviewImage] = useState("");
   const [amenities, setAmenities] = useState([]);
   const { currentUser } = useContext(AuthContext);
+  const [listingType, setListingType] = useState("buy");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -2131,7 +2141,7 @@ const NewPropertyListing = () => {
     setFileList(newFileList);
   };
 
-  const beforeUpload = (file) => {
+  const beforeUpload = async (file) => {
     const allowedTypes = [
       "image/jpeg",
       "image/jpg",
@@ -2139,26 +2149,67 @@ const NewPropertyListing = () => {
       "image/gif",
       "image/svg+xml",
     ];
+
     const isValidType = allowedTypes.includes(file.type);
     if (!isValidType) {
       message.error("You can only upload JPG, JPEG, PNG, GIF, or SVG files!");
-      return false;
+      return Upload.LIST_IGNORE;
     }
 
-    const isLt10M = file.size / 1024 / 1024 < 10;
-    if (!isLt10M) {
-      message.error("Image must be smaller than 10MB!");
-      return false;
+    const sizeBytes = file.size;
+
+    if (sizeBytes > 5 * 1024 * 1024) {
+      message.error("Image must be smaller than 5MB!");
+      return Upload.LIST_IGNORE;
     }
 
-    const isLarge = file.size / 1024 / 1024 >= 5;
-    if (isLarge) {
-      message.warning(
-        "Large image file detected. Consider using a smaller file for faster upload."
-      );
+    if (sizeBytes < 100 * 1024) {
+      message.error("Image must be at least 100KB for good quality.");
+      return Upload.LIST_IGNORE;
     }
 
-    return false;
+    if (sizeBytes > 500 * 1024) {
+      try {
+        const options = {
+          maxSizeMB: 0.5, // target ~500KB
+          maxWidthOrHeight: 1920,
+          useWebWorker: true,
+        };
+
+        const compressedFile = await imageCompression(file, options);
+
+        if (compressedFile.size < 100 * 1024) {
+          message.error("Compressed image is too small (under 100KB).");
+          return Upload.LIST_IGNORE;
+        }
+
+        // generate preview
+        const base64 = await getBase64(compressedFile);
+
+        compressedFile.url = base64;
+        compressedFile.originFileObj = compressedFile;
+        compressedFile.uid = file.uid;
+        compressedFile.name = file.name;
+
+        handleUploadChange({
+          file: compressedFile,
+          fileList: [...fileList, compressedFile],
+        });
+
+        return Upload.LIST_IGNORE;
+      } catch (error) {
+        console.error("Compression failed:", error);
+        message.error("Failed to compress image.");
+        return Upload.LIST_IGNORE;
+      }
+    }
+
+    // generate preview for uncompressed files
+    const base64 = await getBase64(file);
+    file.url = base64;
+    file.originFileObj = file;
+
+    return true;
   };
 
   const validateRequiredFields = (values) => {
@@ -2179,7 +2230,6 @@ const NewPropertyListing = () => {
       state: values.state,
       zip: values.zip,
       neighborhood: values.neighborhood,
-      lotSize: values.lotSize,
       yearBuilt: values.yearBuilt,
     };
 
@@ -2227,7 +2277,6 @@ const NewPropertyListing = () => {
           !form.getFieldValue("size") ||
           !form.getFieldValue("bedrooms") ||
           !form.getFieldValue("bathrooms") ||
-          !form.getFieldValue("lotSize") ||
           !form.getFieldValue("yearBuilt")
         ) {
           message.error("Please fill in all required fields in Specifications");
@@ -2274,6 +2323,8 @@ const NewPropertyListing = () => {
       type: form.getFieldValue("type"),
       property: form.getFieldValue("property"),
       address: form.getFieldValue("address"),
+      isForeclosure: form.getFieldValue("isForeclosure") || false,
+      isNewConstruction: form.getFieldValue("isNewConstruction") || false,
       city: form.getFieldValue("city"),
       state: form.getFieldValue("state"),
       zip: form.getFieldValue("zip"),
@@ -2592,7 +2643,11 @@ const NewPropertyListing = () => {
                     },
                   ]}
                 >
-                  <Select size="large">
+                  <Select
+                    size="large"
+                    onChange={(value) => setListingType(value)}
+                    value={listingType}
+                  >
                     <Option value="rent">For Rent</Option>
                     <Option value="buy">For Sale</Option>
                   </Select>
@@ -2757,29 +2812,34 @@ const NewPropertyListing = () => {
                   />
                 </Form.Item>
               </Col>
+              {listingType === "buy" && (
+                <Col xs={24} md={8}>
+                  <Form.Item
+                    label={
+                      <span>
+                        Lot Size (sqft) <span style={{ color: "red" }}>*</span>
+                      </span>
+                    }
+                    name="lotSize"
+                    rules={[
+                      { required: true, message: "Please enter lot size" },
+                    ]}
+                  >
+                    <InputNumber
+                      placeholder="0"
+                      style={{ width: "100%" }}
+                      size="large"
+                      min={0}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
               <Col xs={24} md={8}>
                 <Form.Item
                   label={
                     <span>
-                      Lot Size (sqft) <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="lotSize"
-                  rules={[{ required: true, message: "Please enter lot size" }]}
-                >
-                  <InputNumber
-                    placeholder="0"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Year Built <span style={{ color: "red" }}>*</span>
+                      Year Built {listingType}{" "}
+                      <span style={{ color: "red" }}>*</span>
                     </span>
                   }
                   name="yearBuilt"
@@ -2796,31 +2856,58 @@ const NewPropertyListing = () => {
                   />
                 </Form.Item>
               </Col>
+              {listingType === "rent" && (
+                <Col xs={24} md={8}>
+                  <Form.Item
+                    label={
+                      <span>
+                        Bedrooms <span style={{ color: "red" }}>*</span>
+                      </span>
+                    }
+                    name="bedrooms"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please enter bedrooms",
+                      },
+                    ]}
+                  >
+                    <InputNumber
+                      placeholder="1"
+                      style={{ width: "100%" }}
+                      size="large"
+                      min={1}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
             </Row>
             <Row gutter={16}>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Bedrooms <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="bedrooms"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter bedrooms",
-                    },
-                  ]}
-                >
-                  <InputNumber
-                    placeholder="1"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={1}
-                  />
-                </Form.Item>
-              </Col>
+              {listingType === "buy" && (
+                <Col xs={24} md={8}>
+                  <Form.Item
+                    label={
+                      <span>
+                        Bedrooms <span style={{ color: "red" }}>*</span>
+                      </span>
+                    }
+                    name="bedrooms"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please enter bedrooms",
+                      },
+                    ]}
+                  >
+                    <InputNumber
+                      placeholder="1"
+                      style={{ width: "100%" }}
+                      size="large"
+                      min={1}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
               <Col xs={24} md={8}>
                 <Form.Item
                   label={
@@ -2844,16 +2931,18 @@ const NewPropertyListing = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={8}>
-                <Form.Item label="HOA Fees ($)" name="hoaFees">
-                  <InputNumber
-                    placeholder="0"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                  />
-                </Form.Item>
-              </Col>
+              {listingType === "buy" && (
+                <Col xs={24} md={8}>
+                  <Form.Item label="HOA Fees ($)" name="hoaFees">
+                    <InputNumber
+                      placeholder="0"
+                      style={{ width: "100%" }}
+                      size="large"
+                      min={0}
+                    />
+                  </Form.Item>
+                </Col>
+              )}
             </Row>
           </div>
         );
@@ -2878,47 +2967,74 @@ const NewPropertyListing = () => {
                 style={{ height: "200px", marginBottom: "50px" }}
               />
             </Form.Item>
-
-            <Row gutter={16} style={{ marginTop: "50px" }}>
-              <Col xs={24} md={12}>
-                <Form.Item label="Lease Length (months)" name="leaseLength">
-                  <InputNumber
-                    placeholder="12"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={1}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Security Deposit ($)" name="deposit">
-                  <InputNumber
-                    placeholder="0"
-                    style={{ width: "100%" }}
-                    size="large"
-                    min={0}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Move-in Date" name="moveInDate">
-                  <DatePicker
-                    style={{ width: "100%" }}
-                    size="large"
-                    placeholder="Select move-in date"
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label="Furnished"
-                  name="furnished"
-                  valuePropName="checked"
-                >
-                  <Switch />
-                </Form.Item>
-              </Col>
-            </Row>
+            {listingType === "rent" && (
+              <Row gutter={16} style={{ marginTop: "50px" }}>
+                <Col xs={24} md={12}>
+                  <Form.Item label="Lease Length (months)" name="leaseLength">
+                    <InputNumber
+                      placeholder="12"
+                      style={{ width: "100%" }}
+                      size="large"
+                      min={1}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item label="Security Deposit ($)" name="deposit">
+                    <InputNumber
+                      placeholder="0"
+                      style={{ width: "100%" }}
+                      size="large"
+                      min={0}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item label="Move-in Date" name="moveInDate">
+                    <DatePicker
+                      style={{ width: "100%" }}
+                      size="large"
+                      placeholder="Select move-in date"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    label="Furnished"
+                    name="furnished"
+                    valuePropName="checked"
+                  >
+                    <Switch />
+                  </Form.Item>
+                </Col>
+              </Row>
+            )}
+            {listingType === "buy" && (
+              <>
+                <Row gutter={16} style={{ marginTop: "32px" }}>
+                  <Col xs={24} md={12}>
+                    <Form.Item
+                      label="Foreclosure"
+                      name="isForeclosure"
+                      valuePropName="checked"
+                      initialValue={false}
+                    >
+                      <Switch />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item
+                      label="New Construction"
+                      name="isNewConstruction"
+                      valuePropName="checked"
+                      initialValue={false}
+                    >
+                      <Switch />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </>
+            )}
 
             <Row gutter={16}>
               <Col xs={24}>
@@ -2973,19 +3089,24 @@ const NewPropertyListing = () => {
                   </Select>
                 </Form.Item>
               </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Pet Policy" name="pet">
-                  <Input placeholder="Pet policy details" size="large" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Income Policy" name="income">
-                  <Input
-                    placeholder="e.g. 3x monthly rent required"
-                    size="large"
-                  />
-                </Form.Item>
-              </Col>
+              {listingType === "rent" && (
+                <>
+                  <Col xs={24} md={12}>
+                    <Form.Item label="Pet Policy" name="pet">
+                      <Input placeholder="Pet policy details" size="large" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item label="Income Policy" name="income">
+                      <Input
+                        placeholder="e.g. 3x monthly rent required"
+                        size="large"
+                      />
+                    </Form.Item>
+                  </Col>
+                </>
+              )}
+
               <Col xs={24} md={12}>
                 <Form.Item label="Distance to School (miles)" name="school">
                   <Input placeholder="Distance to school" size="large" />
@@ -3162,28 +3283,32 @@ const NewPropertyListing = () => {
                 </Descriptions>
               </Card>
 
-              <Card title="Rental & Lease Information" size="small">
-                <Descriptions column={2} size="small">
-                  <Descriptions.Item label="Lease Length">
-                    {form.getFieldValue("leaseLength")
-                      ? `${form.getFieldValue("leaseLength")} months`
-                      : "Not specified"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Security Deposit">
-                    {form.getFieldValue("deposit")
-                      ? `$${form.getFieldValue("deposit").toLocaleString()}`
-                      : "Not specified"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Move-in Date">
-                    {form.getFieldValue("moveInDate")
-                      ? form.getFieldValue("moveInDate").format("MMMM DD, YYYY")
-                      : "Not specified"}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Furnished">
-                    {form.getFieldValue("furnished") ? "Yes" : "No"}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
+              {listingType === "rent" && (
+                <Card title="Rental & Lease Information" size="small">
+                  <Descriptions column={2} size="small">
+                    <Descriptions.Item label="Lease Length">
+                      {form.getFieldValue("leaseLength")
+                        ? `${form.getFieldValue("leaseLength")} months`
+                        : "Not specified"}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Security Deposit">
+                      {form.getFieldValue("deposit")
+                        ? `$${form.getFieldValue("deposit").toLocaleString()}`
+                        : "Not specified"}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Move-in Date">
+                      {form.getFieldValue("moveInDate")
+                        ? form
+                            .getFieldValue("moveInDate")
+                            .format("MMMM DD, YYYY")
+                        : "Not specified"}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Furnished">
+                      {form.getFieldValue("furnished") ? "Yes" : "No"}
+                    </Descriptions.Item>
+                  </Descriptions>
+                </Card>
+              )}
 
               <Card title="Property Features" size="small">
                 <Descriptions column={4} size="small">
@@ -3229,6 +3354,34 @@ const NewPropertyListing = () => {
                       }}
                     >
                       {form.getFieldValue("pool") ? "✓ Yes" : "✗ No"}
+                    </span>
+                  </Descriptions.Item>
+
+                  {/* Added Foreclosure */}
+                  <Descriptions.Item label="Foreclosure">
+                    <span
+                      style={{
+                        color: form.getFieldValue("isForeclosure")
+                          ? "#52c41a"
+                          : "#8c8c8c",
+                      }}
+                    >
+                      {form.getFieldValue("isForeclosure") ? "✓ Yes" : "✗ No"}
+                    </span>
+                  </Descriptions.Item>
+
+                  {/* Added New Construction */}
+                  <Descriptions.Item label="New Construction">
+                    <span
+                      style={{
+                        color: form.getFieldValue("isNewConstruction")
+                          ? "#52c41a"
+                          : "#8c8c8c",
+                      }}
+                    >
+                      {form.getFieldValue("isNewConstruction")
+                        ? "✓ Yes"
+                        : "✗ No"}
                     </span>
                   </Descriptions.Item>
                 </Descriptions>
