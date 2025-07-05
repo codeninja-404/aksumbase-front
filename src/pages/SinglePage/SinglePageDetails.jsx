@@ -2973,10 +2973,10 @@ function SinglePageDetails() {
   };
 
   const handleContactSubmit = async (values) => {
-    if (!currentUser) {
-      navigate("/login");
-      return;
-    }
+    // if (!currentUser) {
+    //   navigate("/login");
+    //   return;
+    // }
     if (!sidebarRecaptchaValue) {
       toast.error("Please complete the reCAPTCHA verification");
       return;
