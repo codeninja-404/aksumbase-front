@@ -1,3 +1,4 @@
+import React from "react";
 import { CheckCircleOutlined, InfoCircleOutlined } from "@ant-design/icons";
 import {
   message as antdMessage,
@@ -14,22 +15,11 @@ import {
   Typography,
 } from "antd";
 import { useContext, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
 import apiRequest from "../../../lib/apiRequest";
 
 const { Title, Text, Paragraph } = Typography;
-
-// Countdown function
-const getCountdown = (endDate) => {
-  if (!endDate) return "N/A";
-  const now = new Date();
-  const expiry = new Date(endDate);
-  const diffTime = expiry - now;
-  if (diffTime <= 0) return "Expired";
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return `${diffDays} days`;
-};
 
 // Loading Card Component
 const LoadingCard = () => (
@@ -91,94 +81,6 @@ const Packages = () => {
     fetchPackagesData();
   }, [currentUser?.id]);
 
-  // Map API packages
-  const packages = Array.isArray(apiPackages?.allPackages)
-    ? apiPackages.allPackages.map((pkg) => ({
-        id: pkg.id,
-        name: pkg.name,
-        role: pkg.roleName,
-        price: pkg.price,
-        duration: `${pkg.durationDays} days`,
-        features: Array.isArray(pkg.features) ? pkg.features : [],
-        type: "subscription",
-      }))
-    : [];
-
-  // Map active subscription
-  const activeSubscription = apiPackages?.userPurchase
-    ? {
-        id: apiPackages.userPurchase.id,
-        packageId: apiPackages.userPurchase.rolePackageId,
-        type: "subscription",
-        isActive: apiPackages.userPurchase.isActive,
-        price: apiPackages.rolePackage?.price,
-        roleName: apiPackages.rolePackage?.roleName,
-        durationDays: apiPackages.rolePackage?.durationDays,
-        startDate: apiPackages.userPurchase.startDate,
-        endDate: apiPackages.userPurchase.endDate,
-        amount: apiPackages.userPurchase.transaction?.amount,
-        currency: apiPackages.userPurchase.transaction?.currency,
-        paymentMethod: apiPackages.userPurchase.transaction?.method,
-        transactionStatus: apiPackages.userPurchase.transaction?.status,
-        invoiceUrl: apiPackages.userPurchase.transaction?.invoiceUrl,
-      }
-    : null;
-
-  // Determine if subscription packages should be shown
-  const showSubscriptionPackages =
-    !apiPackages?.userPurchase?.isActive ||
-    apiPackages?.userPurchase?.isExpired;
-
-  // Static advertisement packages
-  const adPackages = [
-    {
-      id: "listing_boost",
-      name: "Listing Boost",
-      price: 9.99,
-      duration: "7 days",
-      features: [
-        "Top placement in search results and maps",
-        "Premium sponsored badge",
-        "Enhanced listing visibility",
-      ],
-      type: "advertisement",
-    },
-    {
-      id: "profile_boost",
-      name: "Profile Boost",
-      price: 14.99,
-      duration: "7 days",
-      features: [
-        "Highlighted in Agent Finder",
-        "Premium sponsored badge",
-        "Priority profile placement",
-      ],
-      type: "advertisement",
-    },
-    {
-      id: "combo_boost",
-      name: "Combo Boost",
-      price: 19.99,
-      duration: "7 days",
-      features: [
-        "Combined listing and profile boost",
-        "Premium sponsored badge",
-        "Maximum visibility package",
-      ],
-      type: "advertisement",
-    },
-  ];
-
-  // const openRenewPurchaseModal = (pkg) => {
-  //   if (!currentUser || !currentUser.id) {
-  //     antdMessage.error("Please log in to make a purchase.");
-  //     navigate("/login");
-  //     return;
-  //   }
-  //   setSelectedPackage(pkg);
-  //   setModalRenewVisible(true);
-  // };
-
   const openRenewPurchaseModal = (pkg) => {
     if (!currentUser || !currentUser.id) {
       antdMessage.error("Please log in to make a purchase.");
@@ -225,165 +127,6 @@ const Packages = () => {
     }
   };
 
-  const openPurchaseModal = (pkg) => {
-    if (!currentUser || !currentUser.id) {
-      antdMessage.error("Please log in to make a purchase.");
-      navigate("/login");
-      return;
-    }
-    setSelectedPackage(pkg);
-    setModalVisible(true);
-  };
-
-  const handleModalOk = async () => {
-    setIsPurchasing(true);
-    try {
-      const formData = new FormData();
-      formData.append("rolePackageId", selectedPackage.id);
-
-      const res = await apiRequest.post("/purchase-intent", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      if (res.data.success) {
-        window.location.href = res.data.url;
-        antdMessage.success("Redirecting to payment...");
-        setModalVisible(false);
-        setSelectedPackage(null);
-        form.resetFields();
-      }
-    } catch (error) {
-      console.error("Purchase error:", error);
-      antdMessage.error(
-        error?.response?.data?.error?.toString() ||
-          "Failed to complete the purchase. Please try again."
-      );
-    } finally {
-      setIsPurchasing(false);
-    }
-  };
-
-  const renderPackageCard = (pkg, isAd = false, isActive = false) => (
-    <Card
-      key={pkg.id}
-      hoverable={!isActive}
-      bordered={true}
-      style={{
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        borderRadius: "6px",
-        border: "1px solid #E0E0E0",
-        padding: 16,
-        background: "#FFFFFF",
-      }}
-    >
-      <div style={{ position: "relative" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 8,
-          }}
-        >
-          <Title
-            level={4}
-            style={{ margin: 0, fontWeight: 600, color: "#2C3E50" }}
-            className="capitalize"
-          >
-            {pkg.name}
-          </Title>
-          <InfoCircleOutlined style={{ fontSize: 14, color: "#7F8C8D" }} />
-        </div>
-        {isActive && (
-          <Badge
-            status="success"
-            text="Active"
-            style={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              fontSize: 12,
-              color: "#52C41A",
-            }}
-          />
-        )}
-        <Text
-          type="secondary"
-          style={{
-            fontSize: 13,
-            display: "block",
-            marginBottom: 8,
-            color: "#7F8C8D",
-          }}
-        >
-          {pkg.duration}
-        </Text>
-        <Divider style={{ margin: "8px 0", borderColor: "#E0E0E0" }} />
-        <Title
-          level={2}
-          style={{
-            color: "#005EFF",
-            margin: "0 0 12px 0",
-            fontWeight: 700,
-            fontSize: 24,
-          }}
-        >
-          ${pkg.price.toFixed(2)}
-          {pkg.price > 0 && (
-            <Text
-              type="secondary"
-              style={{ fontSize: 13, marginLeft: 6, color: "#7F8C8D" }}
-            >
-              {isAd ? " / 7 days" : " / mo"}
-            </Text>
-          )}
-        </Title>
-        <List
-          dataSource={pkg.features}
-          size="small"
-          renderItem={(feature) => (
-            <List.Item style={{ padding: "6px 0", border: "none" }}>
-              <CheckCircleOutlined
-                style={{ color: "#52C41A", marginRight: 8, fontSize: 14 }}
-              />
-              <Text style={{ fontSize: 13, color: "#333333" }}>{feature}</Text>
-            </List.Item>
-          )}
-        />
-      </div>
-      <div style={{ marginTop: 16 }}>
-        <Button
-          type="primary"
-          block
-          size="middle"
-          loading={isPurchasing}
-          disabled={
-            isPurchasing || (isActive && !apiPackages?.userPurchase?.isExpired)
-          }
-          onClick={() => openPurchaseModal(pkg)}
-          style={{
-            borderRadius: 6,
-            padding: "6px 12px",
-            fontWeight: 500,
-            fontSize: 13,
-            height: 36,
-            backgroundColor: "#005EFF",
-            borderColor: "#005EFF",
-            color: "#FFFFFF",
-          }}
-          className="hover:bg-[#52C41A] hover:border-[#52C41A]"
-        >
-          {isActive && apiPackages?.userPurchase?.isExpired
-            ? "Renew Now"
-            : "Purchase Now"}
-        </Button>
-      </div>
-    </Card>
-  );
-
   if (error) {
     return (
       <div className="py-12 max-w-6xl mx-auto">
@@ -426,12 +169,8 @@ const Packages = () => {
           }}
         >
           Connect with millions of buyers, sellers, and renters on the largest
-          real estate network on the web. Choose a plan that suits your needs
-          and start growing today.
+          real estate network on the web.
         </Paragraph>
-        <Text style={{ fontSize: 16, color: "#005EFF" }}>
-          Select a package to get started
-        </Text>
       </div>
 
       {/* Active Subscription Section */}
@@ -451,6 +190,142 @@ const Packages = () => {
             {isPlansLoading ? (
               <Text style={{ fontSize: 13, color: "#7F8C8D" }}>Loading...</Text>
             ) : userPurchaseData ? (
+              // <Card
+              //   bordered
+              //   style={{
+              //     height: "100%",
+              //     borderRadius: 6,
+              //     padding: 16,
+              //     display: "flex",
+              //     flexDirection: "column",
+              //     justifyContent: "space-between",
+              //     background: "#FFFFFF",
+              //     border: "1px solid #E0E0E0",
+              //   }}
+              // >
+              //   <div>
+              //     {/* Header */}
+              //     <div
+              //       style={{
+              //         display: "flex",
+              //         justifyContent: "space-between",
+              //         alignItems: "center",
+              //       }}
+              //     >
+              //       <Title
+              //         level={5}
+              //         style={{ margin: 0, fontWeight: 600, color: "#2C3E50" }}
+              //         className="capitalize"
+              //       >
+              //         {userPurchaseData?.rolePackage?.name || "No Package"}
+              //       </Title>
+              //       <Tooltip title="Package Info">
+              //         <InfoCircleOutlined
+              //           style={{ fontSize: 16, color: "#7F8C8D" }}
+              //         />
+              //       </Tooltip>
+              //     </div>
+
+              //     {/* Status Badge */}
+              //     <div className="mt-1 mb-2">
+              //       {userPurchaseData?.isActive ? (
+              //         <Badge status="success" text="Active" />
+              //       ) : userPurchaseData?.isExpired ? (
+              //         <Badge status="error" text="Expired" />
+              //       ) : (
+              //         <Badge status="warning" text="Pending Approval" />
+              //       )}
+              //     </div>
+
+              //     {/* Duration */}
+              //     <Text type="secondary" style={{ fontSize: 13 }}>
+              //       Duration: {userPurchaseData?.rolePackage?.durationDays || 0}{" "}
+              //       Days
+              //     </Text>
+
+              //     <Divider
+              //       style={{ margin: "12px 0", borderColor: "#E0E0E0" }}
+              //     />
+
+              //     {/* Pricing */}
+              //     <Title
+              //       level={3}
+              //       style={{ color: "#005EFF", marginBottom: 12 }}
+              //     >
+              //       $
+              //       {userPurchaseData?.rolePackage?.price?.toFixed(2) || "0.00"}
+              //     </Title>
+
+              //     {/* Features */}
+              //     <List
+              //       dataSource={userPurchaseData?.rolePackage?.features || []}
+              //       size="small"
+              //       renderItem={(feature) => (
+              //         <List.Item style={{ padding: "6px 0", border: "none" }}>
+              //           <CheckCircleOutlined
+              //             style={{
+              //               color: "#52C41A",
+              //               marginRight: 8,
+              //               fontSize: 14,
+              //             }}
+              //           />
+              //           <Text style={{ fontSize: 13, color: "#333" }}>
+              //             {feature}
+              //           </Text>
+              //         </List.Item>
+              //       )}
+              //     />
+              //   </div>
+
+              //   {/* CTA Button */}
+              //   <div style={{ marginTop: 16 }}>
+              //     {userPurchaseData?.isActive ? (
+              //       <Button
+              //         type="primary"
+              //         block
+              //         style={{
+              //           height: 38,
+              //           borderRadius: 6,
+              //           fontWeight: 500,
+              //           backgroundColor: "#52C41A",
+              //           borderColor: "#52C41A",
+              //         }}
+              //       >
+              //         Active Package
+              //       </Button>
+              //     ) : userPurchaseData?.isExpired ? (
+              //       <Button
+              //         type="primary"
+              //         block
+              //         onClick={() => openRenewPurchaseModal(userPurchaseData)}
+              //         style={{
+              //           height: 38,
+              //           borderRadius: 6,
+              //           fontWeight: 500,
+              //           backgroundColor: "#E91E63",
+              //           borderColor: "#E91E63",
+              //         }}
+              //       >
+              //         Renew Subscription
+              //       </Button>
+              //     ) : (
+              //       <Button
+              //         block
+              //         disabled
+              //         style={{
+              //           height: 38,
+              //           borderRadius: 6,
+              //           fontWeight: 500,
+              //           backgroundColor: "#FFA500",
+              //           borderColor: "#FFA500",
+              //           color: "#fff",
+              //         }}
+              //       >
+              //         Pending Approval
+              //       </Button>
+              //     )}
+              //   </div>
+              // </Card>
               <Card
                 bordered
                 style={{
@@ -498,10 +373,14 @@ const Packages = () => {
                     )}
                   </div>
 
-                  {/* Duration */}
+                  {/* Duration and Listing Limit */}
                   <Text type="secondary" style={{ fontSize: 13 }}>
-                    Duration: {userPurchaseData?.rolePackage?.durationDays || 0}{" "}
-                    Days
+                    Duration: {userPurchaseData?.durationDays || 0} Days
+                  </Text>
+                  <br />
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    Listing Limit: {userPurchaseData?.listingLimit || 0}{" "}
+                    Listings
                   </Text>
 
                   <Divider
@@ -511,11 +390,26 @@ const Packages = () => {
                   {/* Pricing */}
                   <Title
                     level={3}
-                    style={{ color: "#005EFF", marginBottom: 12 }}
+                    style={{ color: "#005EFF", marginBottom: 8 }}
                   >
-                    $
-                    {userPurchaseData?.rolePackage?.price?.toFixed(2) || "0.00"}
+                    Total Transaction Amount: $
+                    {Number(userPurchaseData?.transactions[0]?.amount).toFixed(
+                      2
+                    ) || "0.00"}
                   </Title>
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    Single Listing Price: $
+                    {Number(
+                      userPurchaseData?.rolePackage?.singleListingPrice
+                    ).toFixed(2) || "0.00"}
+                  </Text>
+                  <br />
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    Total Package Price: $
+                    {Number(userPurchaseData?.rolePackage?.totalPrice).toFixed(
+                      2
+                    ) || "0.00"}
+                  </Text>
 
                   {/* Features */}
                   <List
@@ -536,23 +430,6 @@ const Packages = () => {
                       </List.Item>
                     )}
                   />
-
-                  {/* Invoice */}
-                  {/* {userPurchaseData?.transactions?.[0]?.invoiceUrl && (
-                    <Text
-                      type="secondary"
-                      style={{ fontSize: 13, display: "block", marginTop: 8 }}
-                    >
-                      <a
-                        href={userPurchaseData.transactions[0].invoiceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: "#005EFF" }}
-                      >
-                        View Invoice
-                      </a>
-                    </Text>
-                  )} */}
                 </div>
 
                 {/* CTA Button */}
@@ -605,145 +482,39 @@ const Packages = () => {
                 </div>
               </Card>
             ) : (
-              <Text style={{ fontSize: 13, color: "#7F8C8D" }}>
-                No active subscriptions found.
-              </Text>
+              <Card
+                style={{
+                  margin: "0 auto",
+                  textAlign: "center",
+                  border: "1px solid #f0f0f0",
+                  borderRadius: 8,
+                  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
+                  padding: "24px",
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 14,
+                    color: "#7F8C8D",
+                    display: "block",
+                    marginBottom: 16,
+                  }}
+                >
+                  No active subscriptions found.
+                </Text>
+                <Link to="/advertise">
+                  {" "}
+                  <Button type="primary" size="middle">
+                    Buy Your Package
+                  </Button>
+                </Link>
+              </Card>
             )}
           </Card>
         </Col>
-
-        {/* Subscription Packages Section */}
-        {showSubscriptionPackages && (
-          <Col xs={24} style={{ marginTop: 32 }}>
-            <Title
-              level={2}
-              style={{
-                textAlign: "center",
-                color: "#2C3E50",
-                marginBottom: 32,
-              }}
-            >
-              Subscription Packages
-            </Title>
-            <Row gutter={[16, 16]} justify="center">
-              {isPlansLoading ? (
-                Array(3)
-                  .fill(null)
-                  .map((_, i) => (
-                    <Col xs={24} sm={12} lg={8} key={i}>
-                      <LoadingCard />
-                    </Col>
-                  ))
-              ) : packages.length === 0 ? (
-                <Col span={24}>
-                  <Paragraph style={{ textAlign: "center", color: "#7F8C8D" }}>
-                    No subscription packages available at the moment.
-                  </Paragraph>
-                </Col>
-              ) : (
-                packages.map((pkg) => (
-                  <Col xs={24} sm={12} lg={8} key={pkg.id}>
-                    {renderPackageCard(
-                      pkg,
-                      false,
-                      pkg.id === activeSubscription?.packageId
-                    )}
-                  </Col>
-                ))
-              )}
-            </Row>
-          </Col>
-        )}
-
-        {/* Advertisement Packages Section */}
-        {/* <Col xs={24} style={{ marginTop: 32 }}>
-          <Title
-            level={2}
-            style={{ textAlign: "center", color: "#2C3E50", marginBottom: 32 }}
-          >
-            Advertisement Packages
-          </Title>
-          <Row gutter={[16, 16]} justify="center">
-            {adPackages.map((pkg) => (
-              <Col xs={24} sm={12} lg={8} key={pkg.id}>
-                {renderPackageCard(pkg, true)}
-              </Col>
-            ))}
-          </Row>
-        </Col> */}
       </Row>
 
-      {/* Purchase Modal */}
-      <Modal
-        title={`Purchase ${selectedPackage?.name || ""}`}
-        open={modalVisible}
-        onOk={handleModalOk}
-        onCancel={() => {
-          setModalVisible(false);
-          form.resetFields();
-          setSelectedPackage(null);
-        }}
-        okText="Proceed to Payment"
-        cancelText="Cancel"
-        confirmLoading={isPurchasing}
-        okButtonProps={{
-          style: {
-            borderRadius: 6,
-            backgroundColor: "#005EFF",
-            borderColor: "#005EFF",
-            color: "#FFFFFF",
-          },
-        }}
-        cancelButtonProps={{ style: { borderRadius: 6 } }}
-      >
-        <div style={{ marginBottom: 20 }}>
-          <Paragraph style={{ fontSize: 16, color: "#2C3E50" }}>
-            Confirm your purchase of <strong>{selectedPackage?.name}</strong>{" "}
-            for <strong>${selectedPackage?.price?.toFixed(2)}</strong>
-            {selectedPackage?.type === "advertisement" ? " / 7 days" : " / mo"}.
-          </Paragraph>
-          <Paragraph style={{ fontSize: 13, color: "#7F8C8D" }}>
-            You'll be redirected to our secure payment processor to complete the
-            transaction.
-          </Paragraph>
-        </div>
-      </Modal>
-
       {/* Renew Purchase Modal */}
-      {/* <Modal
-        title={`Renew ${selectedPackage?.name || ""}`}
-        open={modalRenewVisible}
-        onOk={handleRenewModalOk}
-        onCancel={() => {
-          setModalRenewVisible(false);
-          form.resetFields();
-          setSelectedPackage(null);
-        }}
-        okText="Proceed to Payment"
-        cancelText="Cancel"
-        confirmLoading={isPurchasing}
-        okButtonProps={{
-          style: {
-            borderRadius: 6,
-            backgroundColor: "#005EFF",
-            borderColor: "#005EFF",
-            color: "#FFFFFF",
-          },
-        }}
-        cancelButtonProps={{ style: { borderRadius: 6 } }}
-      >
-        <div style={{ marginBottom: 20 }}>
-          <Paragraph style={{ fontSize: 16, color: "#2C3E50" }}>
-            Confirm your renew purchase of{" "}
-            <strong>{selectedPackage?.name}</strong> for{" "}
-            <strong>${selectedPackage?.price?.toFixed(2)}</strong>.
-          </Paragraph>
-          <Paragraph style={{ fontSize: 13, color: "#7F8C8D" }}>
-            You'll be redirected to our secure payment processor to complete the
-            transaction.
-          </Paragraph>
-        </div>
-      </Modal> */}
 
       <Modal
         title={`Renew ${selectedPackage?.name || ""}`}

@@ -789,7 +789,7 @@ const Settings = () => {
       label: (
         <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <CreditCard size={18} />
-          Packages
+          My Package
         </span>
       ),
       children: (
