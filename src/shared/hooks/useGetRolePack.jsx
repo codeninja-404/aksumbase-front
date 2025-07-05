@@ -19,6 +19,7 @@ function useGetRolePack() {
           features: pkg.features,
           role: pkg.roleName,
           image: pkg.image,
+          slug: pkg.slug,
           type: "subscription",
         }));
 

@@ -602,7 +602,7 @@ const Advertise = () => {
               ) {
                 return navigate("/admin/subscription_packages");
               }
-              navigate(`/package-details/${pkg.id}`, { state: { pkg } });
+              navigate(`/package-details/${pkg.slug}`);
             }}
             size="large"
             loading={isLoading}
