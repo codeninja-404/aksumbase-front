@@ -74,23 +74,6 @@ const Advertise = () => {
             }}
             className="hover:scale-105"
           />
-          {isAd && (
-            <div
-              style={{
-                position: "absolute",
-                top: 12,
-                right: 12,
-                background: "#ff4d4f",
-                color: "white",
-                padding: "4px 8px",
-                borderRadius: 6,
-                fontSize: 12,
-                fontWeight: 500,
-              }}
-            >
-              Ad Package
-            </div>
-          )}
         </div>
 
         {/* Card Content */}
@@ -116,7 +99,7 @@ const Advertise = () => {
             </Tooltip>
           </div>
           <Text style={{ color: "#4b5563", fontSize: 14 }}>
-            Starting at ${pkg.price || 30} for 30 days
+            Starting at ${pkg.price} for {pkg.day} days
           </Text>
         </div>
 
@@ -126,7 +109,7 @@ const Advertise = () => {
             type="primary"
             block
             onClick={() => {
-              if (!currentUser.email) {
+              if (!currentUser) {
                 return message.error("Please log in to proceed.");
               }
               if (

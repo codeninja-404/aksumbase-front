@@ -2158,17 +2158,8 @@ const NewPropertyListing = () => {
 
     const sizeBytes = file.size;
 
-    if (sizeBytes > 5 * 1024 * 1024) {
-      message.error("Image must be smaller than 5MB!");
-      return Upload.LIST_IGNORE;
-    }
-
-    if (sizeBytes < 100 * 1024) {
-      message.error("Image must be at least 100KB for good quality.");
-      return Upload.LIST_IGNORE;
-    }
-
     if (sizeBytes > 500 * 1024) {
+      // File too big, try compressing it:
       try {
         const options = {
           maxSizeMB: 0.5, // target ~500KB
@@ -2178,12 +2169,11 @@ const NewPropertyListing = () => {
 
         const compressedFile = await imageCompression(file, options);
 
-        if (compressedFile.size < 100 * 1024) {
-          message.error("Compressed image is too small (under 100KB).");
+        if (compressedFile.size > 500 * 1024) {
+          message.error("Even after compression, image exceeds 500KB.");
           return Upload.LIST_IGNORE;
         }
 
-        // generate preview
         const base64 = await getBase64(compressedFile);
 
         compressedFile.url = base64;
@@ -2202,14 +2192,20 @@ const NewPropertyListing = () => {
         message.error("Failed to compress image.");
         return Upload.LIST_IGNORE;
       }
+    } else {
+      // File under or equal to 500KB — validate minimum size:
+      if (sizeBytes < 100 * 1024) {
+        message.error("Image must be at least 100KB for good quality.");
+        return Upload.LIST_IGNORE;
+      }
+
+      // generate preview for the original file
+      const base64 = await getBase64(file);
+      file.url = base64;
+      file.originFileObj = file;
+
+      return true;
     }
-
-    // generate preview for uncompressed files
-    const base64 = await getBase64(file);
-    file.url = base64;
-    file.originFileObj = file;
-
-    return true;
   };
 
   const validateRequiredFields = (values) => {
@@ -3174,7 +3170,7 @@ const NewPropertyListing = () => {
               }}
             >
               Upload high-quality images of your property. You can upload up to
-              10 images in JPG, JPEG, PNG, GIF, or SVG format (max 10MB each).
+              10 images in JPG, JPEG, PNG, GIF, or SVG format (max 500KB each).
             </Text>
 
             <Alert
@@ -3186,7 +3182,7 @@ const NewPropertyListing = () => {
                   <li>Highlight unique features and amenities</li>
                   <li>Ensure good lighting and clear images</li>
                   <li>
-                    File size should be under 10MB (recommended under 5MB)
+                    File size should be under 1MB (recommended under 500KB)
                   </li>
                   <li>Supported formats: JPG, JPEG, PNG, GIF, SVG</li>
                 </ul>

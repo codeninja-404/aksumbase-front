@@ -14,12 +14,14 @@ function useGetRolePack() {
         const transformed = response?.data?.allPackages?.map((pkg) => ({
           id: pkg.id,
           name: pkg.name,
-          price: pkg.price,
+
           duration: `${pkg.durationDays} days`,
           features: pkg.features,
           role: pkg.roleName,
           image: pkg.image,
           slug: pkg.slug,
+          price: pkg.totalPrice,
+          day: pkg.durationDays,
           type: "subscription",
         }));
 
