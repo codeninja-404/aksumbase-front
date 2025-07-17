@@ -223,12 +223,12 @@
 // };
 
 // export default PackageDetails;
-import React, { useContext, useEffect, useState } from "react";
+import { Button, message, Modal, Select, Typography } from "antd";
+import { useContext, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Button, message, Select, Modal, Typography } from "antd";
 import { AuthContext } from "../../context/AuthContext";
-import useSiteConfiguration from "../../shared/hooks/useSiteConfiguration";
 import useGetRolePackDetails from "../../shared/hooks/useGetRolePackDetails";
+import useSiteConfiguration from "../../shared/hooks/useSiteConfiguration";
 
 import { CheckCircle } from "lucide-react";
 import apiRequest from "../../lib/apiRequest";
@@ -431,7 +431,9 @@ const PackageDetails = () => {
                   className="rounded-lg"
                   size="large"
                 >
-                  {[30, 60, 90, 120, 150, 180].map((days) => (
+                  {[
+                    30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360,
+                  ].map((days) => (
                     <Option key={days} value={days}>
                       {days} Days
                     </Option>
