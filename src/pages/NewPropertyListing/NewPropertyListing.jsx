@@ -1925,6 +1925,7 @@ import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import cn from "classnames";
 import { MapPin } from "lucide-react";
 import imageCompression from "browser-image-compression";
+import { countryList } from "./countryData";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -2158,17 +2159,8 @@ const NewPropertyListing = () => {
 
     const sizeBytes = file.size;
 
-    if (sizeBytes > 5 * 1024 * 1024) {
-      message.error("Image must be smaller than 5MB!");
-      return Upload.LIST_IGNORE;
-    }
-
-    if (sizeBytes < 100 * 1024) {
-      message.error("Image must be at least 100KB for good quality.");
-      return Upload.LIST_IGNORE;
-    }
-
     if (sizeBytes > 500 * 1024) {
+      // File too big, try compressing it:
       try {
         const options = {
           maxSizeMB: 0.5, // target ~500KB
@@ -2178,12 +2170,11 @@ const NewPropertyListing = () => {
 
         const compressedFile = await imageCompression(file, options);
 
-        if (compressedFile.size < 100 * 1024) {
-          message.error("Compressed image is too small (under 100KB).");
+        if (compressedFile.size > 500 * 1024) {
+          message.error("Even after compression, image exceeds 500KB.");
           return Upload.LIST_IGNORE;
         }
 
-        // generate preview
         const base64 = await getBase64(compressedFile);
 
         compressedFile.url = base64;
@@ -2202,14 +2193,20 @@ const NewPropertyListing = () => {
         message.error("Failed to compress image.");
         return Upload.LIST_IGNORE;
       }
+    } else {
+      // File under or equal to 500KB — validate minimum size:
+      if (sizeBytes < 100 * 1024) {
+        message.error("Image must be at least 100KB for good quality.");
+        return Upload.LIST_IGNORE;
+      }
+
+      // generate preview for the original file
+      const base64 = await getBase64(file);
+      file.url = base64;
+      file.originFileObj = file;
+
+      return true;
     }
-
-    // generate preview for uncompressed files
-    const base64 = await getBase64(file);
-    file.url = base64;
-    file.originFileObj = file;
-
-    return true;
   };
 
   const validateRequiredFields = (values) => {
@@ -2230,6 +2227,7 @@ const NewPropertyListing = () => {
       state: values.state,
       zip: values.zip,
       neighborhood: values.neighborhood,
+      country: values.country,
       yearBuilt: values.yearBuilt,
     };
 
@@ -2266,7 +2264,8 @@ const NewPropertyListing = () => {
           !form.getFieldValue("city") ||
           !form.getFieldValue("state") ||
           !form.getFieldValue("zip") ||
-          !form.getFieldValue("neighborhood")
+          !form.getFieldValue("neighborhood") ||
+          !form.getFieldValue("country")
         ) {
           message.error("Please fill in all required fields in Location");
           return false;
@@ -2331,6 +2330,7 @@ const NewPropertyListing = () => {
       latitude: form.getFieldValue("latitude"),
       longitude: form.getFieldValue("longitude"),
       neighborhood: form.getFieldValue("neighborhood"),
+      country: form.getFieldValue("country"),
       size: form.getFieldValue("size"),
       bedrooms: form.getFieldValue("bedrooms"),
       bathrooms: form.getFieldValue("bathrooms"),
@@ -2774,6 +2774,34 @@ const NewPropertyListing = () => {
                   <Input placeholder="Neighborhood" size="large" />
                 </Form.Item>
               </Col>
+              <Col xs={24} md={8}>
+                <Form.Item
+                  label={
+                    <span>
+                      Country <span style={{ color: "red" }}>*</span>
+                    </span>
+                  }
+                  name="country"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please select a country",
+                    },
+                  ]}
+                >
+                  <Select
+                    placeholder="Select a country"
+                    size="large"
+                    showSearch
+                  >
+                    {countryList.map((country) => (
+                      <Option key={country} value={country}>
+                        {country}
+                      </Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
             </Row>
             <Row gutter={16}>
               <Col xs={24} md={8}>
@@ -3174,7 +3202,7 @@ const NewPropertyListing = () => {
               }}
             >
               Upload high-quality images of your property. You can upload up to
-              10 images in JPG, JPEG, PNG, GIF, or SVG format (max 10MB each).
+              10 images in JPG, JPEG, PNG, GIF, or SVG format (max 500KB each).
             </Text>
 
             <Alert
@@ -3186,7 +3214,7 @@ const NewPropertyListing = () => {
                   <li>Highlight unique features and amenities</li>
                   <li>Ensure good lighting and clear images</li>
                   <li>
-                    File size should be under 10MB (recommended under 5MB)
+                    File size should be under 1MB (recommended under 500KB)
                   </li>
                   <li>Supported formats: JPG, JPEG, PNG, GIF, SVG</li>
                 </ul>
@@ -3245,6 +3273,9 @@ const NewPropertyListing = () => {
                   </Descriptions.Item>
                   <Descriptions.Item label="Neighborhood">
                     {form.getFieldValue("neighborhood") || "Not provided"}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Country">
+                    {form.getFieldValue("country") || "Not provided"}
                   </Descriptions.Item>
                   <Descriptions.Item label="Coordinates">
                     {form.getFieldValue("latitude") &&
