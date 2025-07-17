@@ -1852,6 +1852,16 @@ const Moderation = () => {
       ),
     },
     {
+      title: "Country",
+      dataIndex: "country",
+      key: "country",
+      render: (country) => (
+        <span className="text-sm font-medium text-[#416577] truncate">
+          {country}
+        </span>
+      ),
+    },
+    {
       title: "Type",
       dataIndex: "type",
       key: "type",
