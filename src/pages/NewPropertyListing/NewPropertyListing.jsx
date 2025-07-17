@@ -1925,6 +1925,7 @@ import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import cn from "classnames";
 import { MapPin } from "lucide-react";
 import imageCompression from "browser-image-compression";
+import { countryList } from "./countryData";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -2226,6 +2227,7 @@ const NewPropertyListing = () => {
       state: values.state,
       zip: values.zip,
       neighborhood: values.neighborhood,
+      country: values.country,
       yearBuilt: values.yearBuilt,
     };
 
@@ -2262,7 +2264,8 @@ const NewPropertyListing = () => {
           !form.getFieldValue("city") ||
           !form.getFieldValue("state") ||
           !form.getFieldValue("zip") ||
-          !form.getFieldValue("neighborhood")
+          !form.getFieldValue("neighborhood") ||
+          !form.getFieldValue("country")
         ) {
           message.error("Please fill in all required fields in Location");
           return false;
@@ -2327,6 +2330,7 @@ const NewPropertyListing = () => {
       latitude: form.getFieldValue("latitude"),
       longitude: form.getFieldValue("longitude"),
       neighborhood: form.getFieldValue("neighborhood"),
+      country: form.getFieldValue("country"),
       size: form.getFieldValue("size"),
       bedrooms: form.getFieldValue("bedrooms"),
       bathrooms: form.getFieldValue("bathrooms"),
@@ -2768,6 +2772,34 @@ const NewPropertyListing = () => {
                   ]}
                 >
                   <Input placeholder="Neighborhood" size="large" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={8}>
+                <Form.Item
+                  label={
+                    <span>
+                      Country <span style={{ color: "red" }}>*</span>
+                    </span>
+                  }
+                  name="country"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please select a country",
+                    },
+                  ]}
+                >
+                  <Select
+                    placeholder="Select a country"
+                    size="large"
+                    showSearch
+                  >
+                    {countryList.map((country) => (
+                      <Option key={country} value={country}>
+                        {country}
+                      </Option>
+                    ))}
+                  </Select>
                 </Form.Item>
               </Col>
             </Row>
@@ -3241,6 +3273,9 @@ const NewPropertyListing = () => {
                   </Descriptions.Item>
                   <Descriptions.Item label="Neighborhood">
                     {form.getFieldValue("neighborhood") || "Not provided"}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Country">
+                    {form.getFieldValue("country") || "Not provided"}
                   </Descriptions.Item>
                   <Descriptions.Item label="Coordinates">
                     {form.getFieldValue("latitude") &&
