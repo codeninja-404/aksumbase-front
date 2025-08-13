@@ -1879,7 +1879,7 @@
 // };
 
 // export default NewPropertyListing;
-
+import React from "react";
 import { useState, useContext, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -1925,7 +1925,8 @@ import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import cn from "classnames";
 import { MapPin } from "lucide-react";
 import imageCompression from "browser-image-compression";
-import { countryList } from "./countryData";
+
+import useGetCountryData from "./usegetcountryData";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -2064,6 +2065,9 @@ const NewPropertyListing = () => {
   const { currentUser } = useContext(AuthContext);
   const [listingType, setListingType] = useState("buy");
   const navigate = useNavigate();
+  const { countries, loading2 } = useGetCountryData();
+
+  console.log(countries);
 
   useEffect(() => {
     const checkUserAuth = () => {
@@ -2692,6 +2696,36 @@ const NewPropertyListing = () => {
                 <Form.Item
                   label={
                     <span>
+                      Country <span style={{ color: "red" }}>*</span>
+                    </span>
+                  }
+                  name="country"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please select a country",
+                    },
+                  ]}
+                >
+                  <Select
+                    placeholder="Select a country"
+                    size="large"
+                    showSearch
+                    loading={loading2}
+                  >
+                    {!loading2 &&
+                      countries?.map((country) => (
+                        <Option key={country?.name} value={country?.name}>
+                          {country?.name}
+                        </Option>
+                      ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={8}>
+                <Form.Item
+                  label={
+                    <span>
                       Address <span style={{ color: "red" }}>*</span>
                     </span>
                   }
@@ -2736,8 +2770,6 @@ const NewPropertyListing = () => {
                   <Input placeholder="State name" size="large" />
                 </Form.Item>
               </Col>
-            </Row>
-            <Row gutter={16}>
               <Col xs={24} md={8}>
                 <Form.Item
                   label={
@@ -2774,35 +2806,8 @@ const NewPropertyListing = () => {
                   <Input placeholder="Neighborhood" size="large" />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={8}>
-                <Form.Item
-                  label={
-                    <span>
-                      Country <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
-                  name="country"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select a country",
-                    },
-                  ]}
-                >
-                  <Select
-                    placeholder="Select a country"
-                    size="large"
-                    showSearch
-                  >
-                    {countryList.map((country) => (
-                      <Option key={country} value={country}>
-                        {country}
-                      </Option>
-                    ))}
-                  </Select>
-                </Form.Item>
-              </Col>
             </Row>
+
             <Row gutter={16}>
               <Col xs={24} md={8}>
                 <Form.Item label="Latitude" name="latitude">
