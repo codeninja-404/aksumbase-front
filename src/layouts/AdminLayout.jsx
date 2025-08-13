@@ -739,12 +739,14 @@
 // };
 
 // export default AdminLayout;
-import React from "react";
+
+import React, { useEffect } from "react";
 
 import {
   HomeOutlined as BackHomeOutlined,
   BarChartOutlined,
   DollarCircleFilled,
+  FlagOutlined,
   HomeOutlined,
   LogoutOutlined,
   MailOutlined,
@@ -752,7 +754,6 @@ import {
   MenuUnfoldOutlined,
   SafetyOutlined,
   SettingOutlined,
-  SoundOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
 import {
@@ -764,28 +765,42 @@ import {
   Typography,
   theme as antdTheme,
 } from "antd";
-import { Lamp, List } from "lucide-react";
+import { Bell, Lamp, List } from "lucide-react";
 import { useContext, useState } from "react";
+import { GoPackage } from "react-icons/go";
+import { HiOutlineUserGroup } from "react-icons/hi";
+import { MdOutlineRateReview } from "react-icons/md";
+import { RiAdminLine } from "react-icons/ri";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import useScrollToTop from "../hooks/useScrollToTop";
 import apiRequest from "../lib/apiRequest";
-import { GoPackage } from "react-icons/go";
-import { RiAdminLine } from "react-icons/ri";
-import { HiOutlineUserGroup } from "react-icons/hi";
-import { MdOutlineRateReview } from "react-icons/md";
+import usePropertyNotifications from "../features/admin/notification/usePropertyNotifications";
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
 
 const AdminLayout = () => {
   useScrollToTop();
   const { currentUser, logout } = useContext(AuthContext);
+  const { loading, pagination, fetchNotifications } =
+    usePropertyNotifications();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false); // Default to collapsed on mobile
   const {
     token: { colorBgContainer },
   } = antdTheme.useToken();
+
+  useEffect(() => {
+    fetchNotifications();
+
+    // Optional polling
+    const interval = setInterval(() => {
+      fetchNotifications();
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [fetchNotifications]);
 
   const handleLogout = async () => {
     try {
@@ -821,6 +836,11 @@ const AdminLayout = () => {
       key: "/admin",
       icon: <HomeOutlined />,
       label: <Link to="/admin">Dashboard</Link>,
+    },
+    {
+      key: "/admin/country",
+      icon: <FlagOutlined />,
+      label: <Link to="/admin/country">Country</Link>,
     },
     {
       key: "/admin/moderation",
@@ -1025,6 +1045,19 @@ const AdminLayout = () => {
                 </Text>
               </div>
             </div> */}
+            <Link to="/admin/notifications-property">
+              <Button
+                icon={<Bell size={18} />}
+                loading={loading}
+                type="text"
+                className="hover:bg-gray-100 relative mt-2"
+              >
+                <span className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs">
+                  {pagination.total}
+                </span>
+              </Button>
+            </Link>
+
             <Button
               icon={<BackHomeOutlined />}
               onClick={handleBackToHome}

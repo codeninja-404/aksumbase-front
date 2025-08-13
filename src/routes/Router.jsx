@@ -1,8 +1,12 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
+import AdminManagement from "../features/admin/admin-management/AdminManagement";
 import BlogManagement from "../features/admin/blog/BlogManagement";
 import BuyGuidesManagement from "../features/admin/BuyingGuideManage/BuyingGuideManage";
 import CMSmenu from "../features/admin/CMSmenu/CMSmenu";
+import UserContactData from "../features/admin/contact_user_management/UserContactData";
+import Country from "../features/admin/country/Country";
+import EstimateManagement from "../features/admin/estimateManagement/EstimateManagement";
 import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
 import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
 import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
@@ -12,11 +16,14 @@ import RolePackageTransaction from "../features/admin/role-package-transaction/R
 import SellTipsManagement from "../features/admin/SellTipsManagement/SellTipsManagement";
 import SubscriptionPackages from "../features/admin/subscription_packages/SubscriptionPackages";
 import TermsOfUse from "../features/admin/terms-of-use/TermsOfUse";
+import ReviewManagement from "../features/admin/user-review-management/ReviewManagement";
 import UserSessions from "../features/admin/usersSessions/UsersSessions";
 import ForgetPassword from "../features/auth/ForgetPassword";
 import TwoFactorForm from "../features/auth/pages/TwoFactorModal";
 import ResetPassword from "../features/auth/ResetPassword";
+import AboutUs from "../pages/about-us/AboutUs";
 import Advertise from "../pages/advertise/Advertise";
+import PackageDetails from "../pages/advertise/PackageDetails";
 import AgentDetails from "../pages/AgentFinder/AgentDetails";
 import Blog from "../pages/Blogpage/Blog";
 import BlogDetails from "../pages/Blogpage/BlogDetails";
@@ -40,12 +47,7 @@ import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
 import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
-import UserContactData from "../features/admin/contact_user_management/UserContactData";
-import EstimateManagement from "../features/admin/estimateManagement/EstimateManagement";
-import AdminManagement from "../features/admin/admin-management/AdminManagement";
-import AboutUs from "../pages/about-us/AboutUs";
-import ReviewManagement from "../features/admin/user-review-management/ReviewManagement";
-import PackageDetails from "../pages/advertise/PackageDetails";
+import NotificationsProperty from "../features/admin/notification/NotificationsProperty";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -446,10 +448,26 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "country",
+        element: (
+          <SuspenseWrapper>
+            <Country />
+          </SuspenseWrapper>
+        ),
+      },
+      {
         path: "moderation",
         element: (
           <SuspenseWrapper>
             <Moderation />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "notifications-property",
+        element: (
+          <SuspenseWrapper>
+            <NotificationsProperty />
           </SuspenseWrapper>
         ),
       },

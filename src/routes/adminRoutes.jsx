@@ -2,12 +2,13 @@ import React from "react";
 import AdminLayout from "../layouts/AdminLayout";
 
 // Import admin components
-import Dashboard from "../features/admin/dashboard/Dashboard";
-import Moderation from "../features/admin/moderation/Moderation";
-import Listings from "../features/admin/listings/Listings";
 import Advertising from "../features/admin/advertising/Advertising";
-import Newsletter from "../features/admin/newsletter/Newsletter";
 import Analytics from "../features/admin/analytics/Analytics";
+import Country from "../features/admin/country/Country";
+import Dashboard from "../features/admin/dashboard/Dashboard";
+import Listings from "../features/admin/listings/Listings";
+import Moderation from "../features/admin/moderation/Moderation";
+import Newsletter from "../features/admin/newsletter/Newsletter";
 import Security from "../features/admin/security/Security";
 import Settings from "../features/admin/settings/Settings";
 import Tools from "../features/admin/tools/Tools";
@@ -109,8 +110,16 @@ export const adminRoutes = {
       element: <Dashboard />,
     },
     {
+      path: "country",
+      element: <Country />,
+    },
+    {
       path: "moderation",
       element: <Moderation />,
+    },
+    {
+      path: "notifications-property",
+      element: <Country />,
     },
     {
       path: "listings",
