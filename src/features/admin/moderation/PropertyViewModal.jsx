@@ -61,6 +61,9 @@ function PropertyViewModal({ property, isIcon = false }) {
             <Descriptions.Item label="Address">
               {property.address}, {property.zip}, {property.city}
             </Descriptions.Item>
+            <Descriptions.Item label="Country">
+              {property.country}
+            </Descriptions.Item>
             <Descriptions.Item label="Bedrooms">
               {property.bedrooms}
             </Descriptions.Item>
