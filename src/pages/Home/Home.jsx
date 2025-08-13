@@ -9,6 +9,7 @@ import {
   HomeIcon,
   KeyIcon,
 } from "@heroicons/react/24/outline";
+import { Input } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
@@ -17,7 +18,6 @@ import SearchResultsPopup from "../../components/SearchResultsPopup";
 import { AuthContext } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiRequest";
 import SearchBar from "./SearchBar";
-import { Input } from "antd";
 
 const Home = () => {
   const { currentUser } = useContext(AuthContext);
@@ -97,7 +97,7 @@ const Home = () => {
           setMarketTrends(
             trendsResponse.data.data.map((trend) => ({
               city: trend.name || "Unknown City",
-              medianPrice: `CHF ${trend.price || 0}`,
+              medianPrice: `$ ${trend.price || 0}`,
               daysOnMarket: `${trend.day || 0}`,
               status: trend.status || "Unknown",
             }))

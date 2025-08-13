@@ -1,23 +1,19 @@
-import { useState, useContext } from "react";
-import { Link } from "react-router-dom";
 import {
-  MagnifyingGlassIcon,
-  HomeIcon,
-  CurrencyDollarIcon,
-  KeyIcon,
-  MapPinIcon,
-  MicrophoneIcon,
+  AcademicCapIcon,
+  BuildingOfficeIcon,
   CalculatorIcon,
   ChartBarIcon,
-  BuildingOfficeIcon,
-  AcademicCapIcon,
-  BellIcon,
+  CurrencyDollarIcon,
   DevicePhoneMobileIcon,
+  HomeIcon,
+  KeyIcon,
 } from "@heroicons/react/24/outline";
+import axios from "axios";
+import { useContext, useState } from "react";
+import { toast } from "react-hot-toast";
+import { Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import SearchBar from "./SearchBar";
-import axios from "axios";
-import { toast } from "react-hot-toast";
 
 const DemoHome = () => {
   const { currentUser } = useContext(AuthContext);
@@ -77,19 +73,19 @@ const DemoHome = () => {
   const marketTrends = [
     {
       city: "Zurich",
-      medianPrice: "CHF 1,200,000",
+      medianPrice: "$ 1,200,000",
       daysOnMarket: "45",
       status: "Balanced",
     },
     {
       city: "Geneva",
-      medianPrice: "CHF 1,100,000",
+      medianPrice: "$ 1,100,000",
       daysOnMarket: "38",
       status: "Seller's Market",
     },
     {
       city: "Basel",
-      medianPrice: "CHF 950,000",
+      medianPrice: "$ 950,000",
       daysOnMarket: "52",
       status: "Buyer's Market",
     },

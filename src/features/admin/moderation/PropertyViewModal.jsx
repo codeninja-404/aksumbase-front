@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { Modal, Tag, Descriptions, Image, Button } from "antd";
+import { Button, Descriptions, Image, Modal, Tag } from "antd";
 import { Eye } from "lucide-react";
+import { useState } from "react";
 
 function PropertyViewModal({ property, isIcon = false }) {
   const [open, setOpen] = useState(false);
@@ -56,7 +56,7 @@ function PropertyViewModal({ property, isIcon = false }) {
             className="bg-white rounded-md"
           >
             <Descriptions.Item label="Price">
-              {property.price} CHF
+              $ {property.price}
             </Descriptions.Item>
             <Descriptions.Item label="Address">
               {property.address}, {property.zip}, {property.city}
@@ -83,7 +83,7 @@ function PropertyViewModal({ property, isIcon = false }) {
               {property.leaseLength} months
             </Descriptions.Item>
             <Descriptions.Item label="Deposit">
-              {property.deposit} CHF
+              $ {property.deposit}
             </Descriptions.Item>
             <Descriptions.Item label="Furnished">
               {property.furnished ? "Yes" : "No"}
