@@ -118,6 +118,10 @@ export const adminRoutes = {
       element: <Moderation />,
     },
     {
+      path: "notifications-property",
+      element: <Country />,
+    },
+    {
       path: "listings",
       element: <Listings />,
     },

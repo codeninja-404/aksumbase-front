@@ -1313,18 +1313,16 @@
 // };
 
 // export default Moderation;
-
+import React from "react";
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../../lib/apiRequest";
 import {
-  ClipboardList,
   Check,
   Pencil,
   Trash2,
   Plus,
   AlertCircle,
   MoreVertical,
-  Eye,
 } from "lucide-react";
 import {
   Table,
@@ -1827,7 +1825,7 @@ const Moderation = () => {
       dataIndex: "title",
       key: "title",
       render: (_, record) => (
-        <div className="text-sm font-medium text-[#416577] truncate text-xs">
+        <div className="font-medium text-[#416577] truncate text-xs">
           <span className="flex gap-2 items-center">
             Name: <p>{record.userName}</p>
           </span>

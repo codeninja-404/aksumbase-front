@@ -47,6 +47,7 @@ import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
 import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
+import NotificationsProperty from "../features/admin/notification/NotificationsProperty";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -459,6 +460,14 @@ export const router = createBrowserRouter([
         element: (
           <SuspenseWrapper>
             <Moderation />
+          </SuspenseWrapper>
+        ),
+      },
+      {
+        path: "notifications-property",
+        element: (
+          <SuspenseWrapper>
+            <NotificationsProperty />
           </SuspenseWrapper>
         ),
       },
