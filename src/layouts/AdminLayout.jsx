@@ -739,12 +739,12 @@
 // };
 
 // export default AdminLayout;
-import React from "react";
 
 import {
   HomeOutlined as BackHomeOutlined,
   BarChartOutlined,
   DollarCircleFilled,
+  FlagOutlined,
   HomeOutlined,
   LogoutOutlined,
   MailOutlined,
@@ -752,7 +752,6 @@ import {
   MenuUnfoldOutlined,
   SafetyOutlined,
   SettingOutlined,
-  SoundOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
 import {
@@ -766,14 +765,14 @@ import {
 } from "antd";
 import { Lamp, List } from "lucide-react";
 import { useContext, useState } from "react";
+import { GoPackage } from "react-icons/go";
+import { HiOutlineUserGroup } from "react-icons/hi";
+import { MdOutlineRateReview } from "react-icons/md";
+import { RiAdminLine } from "react-icons/ri";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import useScrollToTop from "../hooks/useScrollToTop";
 import apiRequest from "../lib/apiRequest";
-import { GoPackage } from "react-icons/go";
-import { RiAdminLine } from "react-icons/ri";
-import { HiOutlineUserGroup } from "react-icons/hi";
-import { MdOutlineRateReview } from "react-icons/md";
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
 
@@ -821,6 +820,11 @@ const AdminLayout = () => {
       key: "/admin",
       icon: <HomeOutlined />,
       label: <Link to="/admin">Dashboard</Link>,
+    },
+    {
+      key: "/admin/country",
+      icon: <FlagOutlined />,
+      label: <Link to="/admin/country">Country</Link>,
     },
     {
       key: "/admin/moderation",
