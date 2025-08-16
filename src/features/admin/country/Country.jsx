@@ -26,6 +26,14 @@ const Country = () => {
       ),
     },
     {
+      title: "Listing Count",
+      dataIndex: "listingCount",
+      key: "listingCount",
+      render: (listingCount) => (
+        <span className="text-sm text-[#416577]/60">{listingCount || 0}</span>
+      ),
+    },
+    {
       title: "Date",
       dataIndex: "createdAt",
       key: "createdAt",

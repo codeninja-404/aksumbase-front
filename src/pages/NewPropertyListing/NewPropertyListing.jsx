@@ -347,8 +347,9 @@ const NewPropertyListing = () => {
       address: values.address,
       city: values.city,
       state: values.state,
-      zip: values.zip,
-      neighborhood: values.neighborhood,
+      // zip: values.zip,
+      // neighborhood: values.neighborhood,
+      // hoaFees: values.hoaFees,
       country: values.country,
       yearBuilt: values.yearBuilt,
     };
@@ -385,8 +386,6 @@ const NewPropertyListing = () => {
           !form.getFieldValue("address") ||
           !form.getFieldValue("city") ||
           !form.getFieldValue("state") ||
-          !form.getFieldValue("zip") ||
-          !form.getFieldValue("neighborhood") ||
           !form.getFieldValue("country")
         ) {
           message.error("Please fill in all required fields in Location");
@@ -890,36 +889,28 @@ const NewPropertyListing = () => {
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item
-                  label={
-                    <span>
-                      Zip Code <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
+                  label={<span>Zip Code</span>}
                   name="zip"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter zip code",
-                    },
-                  ]}
+                  // rules={[
+                  //   {
+                  //     required: true,
+                  //     message: "Please enter zip code",
+                  //   },
+                  // ]}
                 >
                   <Input placeholder="Zip Code" size="large" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item
-                  label={
-                    <span>
-                      Neighborhood <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
+                  label={<span>Neighborhood</span>}
                   name="neighborhood"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter neighborhood",
-                    },
-                  ]}
+                  // rules={[
+                  //   {
+                  //     required: true,
+                  //     message: "Please enter neighborhood",
+                  //   },
+                  // ]}
                 >
                   <Input placeholder="Neighborhood" size="large" />
                 </Form.Item>
@@ -966,15 +957,11 @@ const NewPropertyListing = () => {
               {listingType === "buy" && (
                 <Col xs={24} md={8}>
                   <Form.Item
-                    label={
-                      <span>
-                        Lot Size (sqft) <span style={{ color: "red" }}>*</span>
-                      </span>
-                    }
+                    label={<span>Lot Size (sqft)</span>}
                     name="lotSize"
-                    rules={[
-                      { required: true, message: "Please enter lot size" },
-                    ]}
+                    // rules={[
+                    //   { required: true, message: "Please enter lot size" },
+                    // ]}
                   >
                     <InputNumber
                       placeholder="0"

@@ -1,4 +1,4 @@
-import { Button, Form, Input, message, Modal } from "antd";
+import { Button, Form, Input, message, Modal, Select } from "antd";
 import { useState } from "react";
 import apiRequest from "../../../lib/apiRequest";
 
@@ -59,13 +59,27 @@ const CreateCountryModal = ({ refetch }) => {
         className="rounded-lg"
         bodyStyle={{ padding: "1rem" }}
       >
-        <Form form={form} layout="vertical" initialValues={{ name: "" }}>
+        <Form
+          form={form}
+          layout="vertical"
+          initialValues={{ name: "", status: "active" }}
+        >
           <Form.Item
             name="name"
             label="Name"
             rules={[{ required: true, message: "Please enter name" }]}
           >
             <Input placeholder="Name" className="rounded-md" />
+          </Form.Item>
+          <Form.Item
+            name="status"
+            label="Status"
+            rules={[{ required: true, message: "Please select status" }]}
+          >
+            <Select>
+              <Select.Option value="active">Active</Select.Option>
+              <Select.Option value="inactive">Inactive</Select.Option>
+            </Select>
           </Form.Item>
         </Form>
       </Modal>

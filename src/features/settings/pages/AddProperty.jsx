@@ -265,9 +265,9 @@ const AddProperty = ({ onCloseDrawer }) => {
       address: values.address,
       city: values.city,
       state: values.state,
-      zip: values.zip,
-      neighborhood: values.neighborhood,
-      lotSize: values.lotSize,
+      // zip: values.zip,
+      // neighborhood: values.neighborhood,
+      // lotSize: values.lotSize,
       yearBuilt: values.yearBuilt,
     };
 
@@ -302,9 +302,7 @@ const AddProperty = ({ onCloseDrawer }) => {
         if (
           !form.getFieldValue("address") ||
           !form.getFieldValue("city") ||
-          !form.getFieldValue("state") ||
-          !form.getFieldValue("zip") ||
-          !form.getFieldValue("neighborhood")
+          !form.getFieldValue("state")
         ) {
           message.error("Please fill in all required fields in Location");
           return false;
@@ -315,7 +313,6 @@ const AddProperty = ({ onCloseDrawer }) => {
           !form.getFieldValue("size") ||
           !form.getFieldValue("bedrooms") ||
           !form.getFieldValue("bathrooms") ||
-          !form.getFieldValue("lotSize") ||
           !form.getFieldValue("yearBuilt")
         ) {
           message.error("Please fill in all required fields in Specifications");
@@ -765,28 +762,20 @@ const AddProperty = ({ onCloseDrawer }) => {
             <Row gutter={16}>
               <Col xs={24} md={8}>
                 <Form.Item
-                  label={
-                    <span>
-                      Zip Code <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
+                  label={<span>Zip Code</span>}
                   name="zip"
-                  rules={[{ required: true, message: "Please enter zip code" }]}
+                  // rules={[{ required: true, message: "Please enter zip code" }]}
                 >
                   <Input placeholder="Zip Code" size="large" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item
-                  label={
-                    <span>
-                      Neighborhood <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
+                  label={<span>Neighborhood</span>}
                   name="neighborhood"
-                  rules={[
-                    { required: true, message: "Please enter neighborhood" },
-                  ]}
+                  // rules={[
+                  //   { required: true, message: "Please enter neighborhood" },
+                  // ]}
                 >
                   <Input placeholder="Neighborhood" size="large" />
                 </Form.Item>
@@ -831,13 +820,9 @@ const AddProperty = ({ onCloseDrawer }) => {
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item
-                  label={
-                    <span>
-                      Lot Size (sqft) <span style={{ color: "red" }}>*</span>
-                    </span>
-                  }
+                  label={<span>Lot Size (sqft)</span>}
                   name="lotSize"
-                  rules={[{ required: true, message: "Please enter lot size" }]}
+                  // rules={[{ required: true, message: "Please enter lot size" }]}
                 >
                   <InputNumber
                     placeholder="0"

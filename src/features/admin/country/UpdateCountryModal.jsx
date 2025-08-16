@@ -1,4 +1,4 @@
-import { Button, Form, Input, message, Modal } from "antd";
+import { Button, Form, Input, message, Modal, Select } from "antd";
 import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import apiRequest from "../../../lib/apiRequest";
@@ -82,6 +82,17 @@ const UpdateCountryModal = ({ country, onUpdated }) => {
             rules={[{ required: true, message: "Please enter name" }]}
           >
             <Input placeholder="Name" className="rounded-md" />
+          </Form.Item>
+
+          <Form.Item
+            name="status"
+            label="Status"
+            rules={[{ required: true, message: "Please select status" }]}
+          >
+            <Select>
+              <Select.Option value="active">Active</Select.Option>
+              <Select.Option value="inactive">Inactive</Select.Option>
+            </Select>
           </Form.Item>
         </Form>
       </Modal>
