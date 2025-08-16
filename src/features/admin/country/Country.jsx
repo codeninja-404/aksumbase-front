@@ -44,6 +44,20 @@ const Country = () => {
       ),
     },
     {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (status) => (
+        <span
+          className={`text-sm  capitalize ${
+            status === "active" ? "text-green-500" : "text-red-500"
+          }`}
+        >
+          {status}
+        </span>
+      ),
+    },
+    {
       title: "Actions",
       key: "actions",
       render: (_, record) => (
