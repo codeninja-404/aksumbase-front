@@ -2,7 +2,7 @@ import { Button } from "antd";
 
 function GoogleLoginCompo() {
   const handleGoogleLogin = () => {
-    window.location.href = `https://aksumbase-server.vercel.app/api/auth/google`;
+    window.location.href = `http://144.91.123.60:8800/api/api/auth/google`;
   };
 
   return (
