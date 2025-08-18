@@ -1,9 +1,9 @@
 export const config = {
   development: {
-    apiUrl: "http://144.91.123.60:8800/api/",
+    apiUrl: "https://api.aksumbase.com/api/",
   },
   production: {
-    apiUrl: "http://144.91.123.60:8800/api/",
+    apiUrl: "https://api.aksumbase.com/api/",
   },
 };
 
