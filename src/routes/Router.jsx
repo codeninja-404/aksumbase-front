@@ -10,6 +10,7 @@ import EstimateManagement from "../features/admin/estimateManagement/EstimateMan
 import MarketAnalysisManage from "../features/admin/market-analysis/MarketAnalysisManage";
 import MarketInsightsManagement from "../features/admin/MarketInsightsManagement/MarketInsightsManagement";
 import NodeComponent from "../features/admin/NodeComponent/NodeComponent";
+import NotificationsProperty from "../features/admin/notification/NotificationsProperty";
 import PressManagement from "../features/admin/press/PressManagement";
 import PrivacyPolicyPage from "../features/admin/privacy-policy/PrivacyPolicyPage";
 import RolePackageTransaction from "../features/admin/role-package-transaction/RolePackageTransaction";
@@ -20,6 +21,7 @@ import ReviewManagement from "../features/admin/user-review-management/ReviewMan
 import UserSessions from "../features/admin/usersSessions/UsersSessions";
 import ForgetPassword from "../features/auth/ForgetPassword";
 import TwoFactorForm from "../features/auth/pages/TwoFactorModal";
+import UserEmailVerify from "../features/auth/pages/UserEmailVerify";
 import ResetPassword from "../features/auth/ResetPassword";
 import AboutUs from "../pages/about-us/AboutUs";
 import Advertise from "../pages/advertise/Advertise";
@@ -47,7 +49,6 @@ import RoleRenewPaymentCancelled from "../payment/RoleRenewPaymentCancelled";
 import RoleRenewPaymentSucces from "../payment/RoleRenewPaymentSucces";
 import ErrorBoundary from "../shared/components/ErrorBoundary";
 import ProtectedRoute from "./ProtectedRoute";
-import NotificationsProperty from "../features/admin/notification/NotificationsProperty";
 
 // Lazy load components
 const MainLayout = lazy(() => import("../layouts/MainLayout"));
@@ -393,6 +394,14 @@ export const router = createBrowserRouter([
     element: (
       <SuspenseWrapper>
         <Register />
+      </SuspenseWrapper>
+    ),
+  },
+  {
+    path: "/verify-email",
+    element: (
+      <SuspenseWrapper>
+        <UserEmailVerify />
       </SuspenseWrapper>
     ),
   },

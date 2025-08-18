@@ -78,19 +78,22 @@ export const AuthContextProvider = ({ children }) => {
       }
 
       const response = await apiRequest.post(endpoint, payload);
-
+      console.log(response, "response");
       if (response.data.success) {
-        const userData = {
-          id: response.data.payload._id,
-          email: response.data.payload.email,
-          username: response.data.payload.username,
-          role: response.data.payload.role,
-          status: response.data.payload.status,
-        };
-
-        setCurrentUser(userData);
-        localStorage.setItem("user", JSON.stringify(userData));
-        localStorage.setItem("token", response.data.payload.token);
+        if (role === "user") {
+          toast.success("Please verify your email!");
+        } else {
+          // const userData = {
+          //   id: response.data.payload._id,
+          //   email: response.data.payload.email,
+          //   username: response.data.payload.username,
+          //   role: response.data.payload.role,
+          //   status: response.data.payload.status,
+          // };
+          // setCurrentUser(userData);
+          // localStorage.setItem("user", JSON.stringify(userData));
+          // localStorage.setItem("token", response.data.payload.token);
+        }
       }
 
       return response.data;
