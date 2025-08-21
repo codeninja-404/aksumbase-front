@@ -18,6 +18,43 @@ function UserEmailVerify() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  // useEffect(() => {
+  //   const tokenParam = searchParams.get("token");
+
+  //   if (!tokenParam) {
+  //     setLoading(false);
+  //     setStatus("error");
+  //     setMsg("Invalid or missing token.");
+  //     return;
+  //   }
+
+  //   const verifyUserEmail = async () => {
+  //     try {
+  //       const res = await apiRequest.get(
+  //         `/authentication/user-verify?token=${tokenParam}`
+  //       );
+
+  //       const data = await res.json(); // parse JSON instead of text
+
+  //       if (!res.ok || !data.success) {
+  //         setStatus("error");
+  //         setMsg(data.message || "Token expired or invalid.");
+  //       } else {
+  //         setStatus("success");
+  //         setMsg(data.message || "Your email has been verified successfully!");
+  //         setToken(data.token); // store the JWT if needed for further use
+  //       }
+  //     } catch (error) {
+  //       console.error("Email verification error:", error);
+  //       setStatus("error");
+  //       setMsg("Something went wrong. Please try again later.");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   verifyUserEmail();
+  // }, [searchParams]);
   useEffect(() => {
     const tokenParam = searchParams.get("token");
 
@@ -34,20 +71,23 @@ function UserEmailVerify() {
           `/authentication/user-verify?token=${tokenParam}`
         );
 
-        const data = await res.json(); // parse JSON instead of text
+        const data = res.data; // <-- Axios style
 
-        if (!res.ok || !data.success) {
+        if (!data.success) {
           setStatus("error");
           setMsg(data.message || "Token expired or invalid.");
         } else {
           setStatus("success");
           setMsg(data.message || "Your email has been verified successfully!");
-          setToken(data.token); // store the JWT if needed for further use
+          setToken(data.token);
         }
       } catch (error) {
         console.error("Email verification error:", error);
         setStatus("error");
-        setMsg("Something went wrong. Please try again later.");
+        setMsg(
+          error.response?.data?.message ||
+            "Something went wrong. Please try again later."
+        );
       } finally {
         setLoading(false);
       }
