@@ -14,13 +14,14 @@ function UserEmailVerify() {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(""); // "success" | "error"
   const [msg, setMsg] = useState("");
+  const [token, setToken] = useState(""); // store JWT if needed
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = searchParams.get("token");
+    const tokenParam = searchParams.get("token");
 
-    if (!token) {
+    if (!tokenParam) {
       setLoading(false);
       setStatus("error");
       setMsg("Invalid or missing token.");
@@ -30,19 +31,18 @@ function UserEmailVerify() {
     const verifyUserEmail = async () => {
       try {
         const res = await apiRequest.get(
-          `/authentication/user-verify?token=${token}`
+          `/authentication/user-verify?token=${tokenParam}`
         );
 
-        const data = await res.text();
+        const data = await res.json(); // parse JSON instead of text
 
-        if (!res.ok) {
+        if (!res.ok || !data.success) {
           setStatus("error");
-          setMsg(data || "Token expired or invalid.");
+          setMsg(data.message || "Token expired or invalid.");
         } else {
           setStatus("success");
-          setMsg(
-            "Your email has been verified successfully! You can now log in."
-          );
+          setMsg(data.message || "Your email has been verified successfully!");
+          setToken(data.token); // store the JWT if needed for further use
         }
       } catch (error) {
         console.error("Email verification error:", error);
@@ -57,6 +57,10 @@ function UserEmailVerify() {
   }, [searchParams]);
 
   const handleLoginRedirect = () => {
+    // Optionally save token to localStorage or state if needed
+    if (token) {
+      localStorage.setItem("authToken", token);
+    }
     navigate("/login");
   };
 
